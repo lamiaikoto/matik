@@ -31,11 +31,11 @@ export const LEGAL_ENTITY = {
   email: 'contact@matikilou.com',
 
   // ── Identité de l'éditeur (vide = information non affichée) ───────────────
-  legalForm: legalValue('VITE_LEGAL_FORM', 'Entreprise individuelle (micro-entreprise)'),
-  capital: legalValue('VITE_LEGAL_CAPITAL', '— (pas de capital social pour une micro-entreprise)'),
+  legalForm: legalValue('VITE_LEGAL_FORM'),
+  capital: legalValue('VITE_LEGAL_CAPITAL'),
   siret: legalValue('VITE_LEGAL_SIRET'),
-  rcs: legalValue('VITE_LEGAL_RCS', 'Non immatriculée au RCS (micro-entreprise)'),
-  vat: legalValue('VITE_LEGAL_VAT', 'Non applicable — franchise en base de TVA (art. 293 B du CGI)'),
+  rcs: legalValue('VITE_LEGAL_RCS'),
+  vat: legalValue('VITE_LEGAL_VAT'),
   address: legalValue('VITE_LEGAL_ADDRESS'),
   publicationDirector: legalValue('VITE_LEGAL_PUBLICATION_DIRECTOR'),
   mediator: legalValue('VITE_LEGAL_MEDIATOR'),
