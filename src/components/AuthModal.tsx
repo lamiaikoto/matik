@@ -818,6 +818,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   setIsForgotPassword(false);
                   setForgotErrorMessage(null);
                   setForgotSuccessMessage(null);
+                  // Le bouton annonce « Revenir à la connexion » : on affiche
+                  // bien l'onglet de connexion, même si le panneau a été
+                  // ouvert depuis l'onglet d'inscription.
+                  setEmailAuthMode('login');
                 }}
                 className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition-colors cursor-pointer"
               >
@@ -1120,17 +1124,18 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
-              {emailAuthMode === 'login' && (
-                <div className="flex justify-end pt-1.5">
-                  <button
-                    type="button"
-                    onClick={openForgotPassword}
-                    className="text-[11px] font-semibold text-sky-600 hover:text-sky-700 underline underline-offset-2 cursor-pointer"
-                  >
-                    Mot de passe oublié ?
-                  </button>
-                </div>
-              )}
+              {/* Toujours proposé, dans les deux onglets : un compte a pu être
+                  ouvert avec Google, ou l'ancien mot de passe est simplement
+                  perdu — y compris sur l'écran d'inscription. */}
+              <div className="flex justify-end pt-1.5">
+                <button
+                  type="button"
+                  onClick={openForgotPassword}
+                  className="text-[11px] font-semibold text-sky-600 hover:text-sky-700 underline underline-offset-2 cursor-pointer"
+                >
+                  Mot de passe oublié ?
+                </button>
+              </div>
             </div>
 
             {emailAuthMode === 'register' && (
