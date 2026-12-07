@@ -1,4 +1,5 @@
 import { supabase } from './supabase';
+import { buildAuthRedirectUrl } from './authRedirect';
 
 /**
  * ════════════════════════════════════════════════════════════════════════════
@@ -70,16 +71,8 @@ export const getInitialRecoveryUrlState = (): RecoveryUrlState => initialRecover
  * (identique à la Site URL Supabase) quel que soit le sous-domaine visité.
  * En local, on conserve l'origine courante (localhost / 127.0.0.1 / preview).
  */
-export const buildPasswordRecoveryRedirectUrl = (): string => {
-  try {
-    const { hostname, origin } = window.location;
-    const isMatikilouDomain = /(^|\.)matikilou\.com$/i.test(hostname);
-    const canonicalOrigin = isMatikilouDomain ? 'https://matikilou.com' : origin;
-    return `${canonicalOrigin}${PASSWORD_RECOVERY_PATH}`;
-  } catch {
-    return `https://matikilou.com${PASSWORD_RECOVERY_PATH}`;
-  }
-};
+export const buildPasswordRecoveryRedirectUrl = (): string =>
+  buildAuthRedirectUrl(PASSWORD_RECOVERY_PATH);
 
 export type PasswordResetRequestResult =
   | { success: true }

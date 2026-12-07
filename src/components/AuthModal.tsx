@@ -3,6 +3,7 @@ import { CurrentUser, LoueurProProfile, LoueurParticulierProfile, ClientProfile,
 import { supabase, mapSupabaseUserToMatikProfile } from '../lib/supabase';
 import { LEGAL_ENTITY } from '../data/legal';
 import { requestPasswordResetEmail } from '../lib/passwordRecovery';
+import { buildEmailConfirmationRedirectUrl, resendConfirmationEmail } from '../lib/emailConfirmation';
 import {
   X,
   Building2,
@@ -78,6 +79,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  /** Adresse venant de recevoir un e-mail de confirmation : permet le renvoi. */
+  const [pendingConfirmationEmail, setPendingConfirmationEmail] = useState<string | null>(null);
+  const [isResendingConfirmation, setIsResendingConfirmation] = useState(false);
   const [termsAccepted, setTermsAccepted] = useState(false);
 
   // Initialisation à partir de la session existante si disponible
@@ -296,6 +300,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           email: targetEmail,
           password: password,
           options: {
+            // Retour sur le domaine canonique : le lien de confirmation doit
+            // ouvrir une session valide, quel que soit le sous-domaine utilisé.
+            emailRedirectTo: buildEmailConfirmationRedirectUrl(),
             data: {
               role,
               prenom,
@@ -315,6 +322,16 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           if (error.message.includes('User already registered')) {
             throw new Error('Un compte existe déjà avec cette adresse e-mail. Connectez-vous.');
           }
+          if (error.status === 429 || /rate limit/i.test(error.message)) {
+            throw new Error(
+              "Trop d'e-mails envoyés en peu de temps par le service d'authentification. Patientez quelques minutes avant de réessayer."
+            );
+          }
+          if (/error sending confirmation email/i.test(error.message)) {
+            throw new Error(
+              "Le compte n'a pas pu être finalisé : l'e-mail de confirmation n'a pas pu être envoyé. Réessayez dans quelques minutes."
+            );
+          }
           throw error;
         }
 
@@ -327,9 +344,18 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           // Confirmation par e-mail requise : Supabase n'ouvre AUCUNE session.
           // On ne connecte donc pas l'utilisateur localement : sinon il croit
           // être connecté alors que tous les appels authentifiés échouent.
+          //
+          // Adresse déjà enregistrée : Supabase renvoie un utilisateur factice
+          // avec `identities: []` pour éviter l'énumération des comptes — et
+          // n'envoie alors AUCUN e-mail. On le dit, et on propose un renvoi.
+          const alreadyRegistered = (data.user.identities?.length ?? 0) === 0;
+
           setSuccessMessage(
-            `Votre compte a été créé. Un e-mail de confirmation a été envoyé à ${targetEmail}. Cliquez sur le lien qu'il contient pour activer votre compte, puis revenez vous connecter.`
+            alreadyRegistered
+              ? `Un compte existe déjà avec l'adresse ${targetEmail}. Si vous n'avez jamais validé votre inscription, demandez un nouvel e-mail de confirmation ci-dessous ; sinon, connectez-vous avec votre mot de passe.`
+              : `Votre compte a été créé. Un e-mail de confirmation a été envoyé à ${targetEmail}. Cliquez sur le lien qu'il contient pour activer votre compte, puis revenez vous connecter.`
           );
+          setPendingConfirmationEmail(targetEmail);
           setPassword('');
           setEmailAuthMode('login');
         }
@@ -340,6 +366,31 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  /**
+   * Renvoi de l'e-mail de confirmation d'inscription.
+   * Indispensable : Supabase ne renvoie rien si le compte existe déjà, et le
+   * premier envoi peut avoir échoué ou être tombé dans les indésirables.
+   */
+  const handleResendConfirmation = async () => {
+    if (!pendingConfirmationEmail) return;
+
+    setErrorMessage(null);
+    setSuccessMessage(null);
+    setIsResendingConfirmation(true);
+
+    const result = await resendConfirmationEmail(pendingConfirmationEmail);
+    setIsResendingConfirmation(false);
+
+    if (result.success) {
+      setSuccessMessage(
+        `Un nouvel e-mail de confirmation a été envoyé à ${pendingConfirmationEmail}. Pensez à vérifier le dossier des indésirables.`
+      );
+      return;
+    }
+
+    setErrorMessage(result.error);
   };
 
   /**
@@ -557,7 +608,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   {emailAuthMode === 'register' ? 'Créer un compte Matik' : 'Connexion à votre compte'}
                 </h3>
                 <p className="text-xs text-slate-500">
-                  {emailAuthMode === 'register' ? 'Authentification sécurisée Supabase' : 'Accédez à votre espace'}
+                  {emailAuthMode === 'register' ? 'Connexion sécurisée' : 'Accédez à votre espace'}
                 </p>
               </div>
             </div>
@@ -763,6 +814,22 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
                 <span>{successMessage}</span>
               </div>
+            )}
+
+            {pendingConfirmationEmail && (
+              <button
+                type="button"
+                onClick={handleResendConfirmation}
+                disabled={isResendingConfirmation}
+                className="w-full inline-flex items-center justify-center gap-1.5 text-[11px] font-bold text-amber-700 hover:text-amber-800 underline underline-offset-2 disabled:opacity-60 cursor-pointer"
+              >
+                {isResendingConfirmation ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Mail className="w-3.5 h-3.5" />
+                )}
+                <span>Renvoyer l'e-mail de confirmation</span>
+              </button>
             )}
 
             {/* Champs d'inscription spécifiques au rôle */}
