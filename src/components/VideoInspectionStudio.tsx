@@ -18,9 +18,9 @@ import {
   UploadCloud,
   Video,
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import i18n from '../i18n';
 import {
-  VIDEO_INSPECTION_CATEGORY_LABELS,
-  VIDEO_INSPECTION_TYPE_SHORT,
   VideoInspection,
   VideoInspectionCategory,
   VideoInspectionPrefill,
@@ -59,6 +59,9 @@ interface RecordedClip {
   mimeType: string;
   durationSeconds: number;
 }
+
+const tr = (key: string, options?: Record<string, unknown>): string =>
+  String(i18n.t(key, { ns: 'video', ...(options || {}) }));
 
 const CANVAS_WIDTH = 1280;
 const CANVAS_HEIGHT = 720;
@@ -152,6 +155,7 @@ export const VideoInspectionStudio: React.FC<VideoInspectionStudioProps> = ({
   existingInspection = null,
   onReplaced,
 }) => {
+  const { t } = useTranslation('video');
   const lockedAfterValidation = Boolean(existingInspection?.client_validated_at);
 
   const [itemTitle, setItemTitle] = useState(prefill?.itemTitle || existingInspection?.item_title || '');
@@ -276,10 +280,10 @@ export const VideoInspectionStudio: React.FC<VideoInspectionStudioProps> = ({
 
     ctx.fillStyle = '#FFFFFF';
     ctx.font = '700 18px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
-    ctx.fillText('ÉTAT DES LIEUX VIDÉO HORODATÉ', 54, 100);
+    ctx.fillText(tr('studio.bannerSubtitle'), 54, 100);
 
     // ── Badge DÉPART / RETOUR ──
-    const badge = VIDEO_INSPECTION_TYPE_SHORT[type];
+    const badge = tr(`typeShort.${type}`);
     ctx.font = '900 26px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
     const badgeWidth = ctx.measureText(badge).width + 56;
     ctx.fillStyle = type === 'entree' ? '#F59E0B' : '#FFFFFF';
@@ -319,9 +323,10 @@ export const VideoInspectionStudio: React.FC<VideoInspectionStudioProps> = ({
     if (dateCacheRef.current.key !== secondKey) {
       const now = new Date(nowMs);
       const zone = timezone();
-      let label = now.toLocaleString('fr-FR');
+      const locale = i18n.language === 'fr' ? 'fr-FR' : 'en-GB';
+      let label = now.toLocaleString(locale);
       try {
-        label = new Intl.DateTimeFormat('fr-FR', {
+        label = new Intl.DateTimeFormat(locale, {
           dateStyle: 'full',
           timeStyle: 'medium',
           timeZone: zone,
@@ -337,7 +342,7 @@ export const VideoInspectionStudio: React.FC<VideoInspectionStudioProps> = ({
     ctx.font = '900 36px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
     const titleLines = drawWrappedText(
       ctx,
-      title || 'Bien sans nom',
+      title || tr('studio.defaultTitle'),
       54,
       canvas.height - 152,
       canvas.width - 108,
@@ -354,7 +359,7 @@ export const VideoInspectionStudio: React.FC<VideoInspectionStudioProps> = ({
     ctx.fillStyle = loc ? '#FDE68A' : '#CBD5E1';
     ctx.font = '600 20px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
     ctx.fillText(
-      loc ? `📍 ${loc.label}` : '📍 Localisation non partagée',
+      loc ? `📍 ${loc.label}` : `📍 ${tr('studio.noLocation')}`,
       54,
       dateY + 34
     );
@@ -363,7 +368,9 @@ export const VideoInspectionStudio: React.FC<VideoInspectionStudioProps> = ({
     ctx.font = '600 16px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
     ctx.textAlign = 'right';
     ctx.fillText(
-      `Horodatage synchronisé · ${VIDEO_INSPECTION_CATEGORY_LABELS[stateRef.current.category]}`,
+      tr('studio.syncedTimestamp', {
+        category: tr(`category.${stateRef.current.category}`),
+      }),
       canvas.width - 54,
       canvas.height - 26
     );
@@ -426,7 +433,7 @@ export const VideoInspectionStudio: React.FC<VideoInspectionStudioProps> = ({
     async (mode: 'environment' | 'user' = facingMode) => {
       if (!navigator.mediaDevices?.getUserMedia) {
         setCameraState('error');
-        setError("Votre navigateur ne permet pas l'accès à la caméra. Utilisez Chrome, Safari ou Firefox récent.");
+        setError(t('studio.cameraUnsupported'));
         return false;
       }
 
@@ -470,10 +477,10 @@ export const VideoInspectionStudio: React.FC<VideoInspectionStudioProps> = ({
         setCameraState('error');
         setError(
           name === 'NotAllowedError'
-            ? "L'accès à la caméra et au micro a été refusé. Autorisez-les dans les réglages du navigateur, puis réessayez."
+            ? t('studio.cameraDenied')
             : name === 'NotFoundError'
-            ? 'Aucune caméra détectée sur cet appareil.'
-            : "La caméra n'a pas pu démarrer. Vérifiez qu'aucune autre application ne l'utilise."
+            ? t('studio.cameraNotFound')
+            : t('studio.cameraFailed')
         );
         return false;
       }
@@ -508,7 +515,7 @@ export const VideoInspectionStudio: React.FC<VideoInspectionStudioProps> = ({
 
   const startRecording = useCallback(async () => {
     if (!itemTitle.trim()) {
-      setError('Renseignez le nom du bien ou de l’objet avant de filmer.');
+      setError(t('studio.titleRequired'));
       return;
     }
 
@@ -524,14 +531,12 @@ export const VideoInspectionStudio: React.FC<VideoInspectionStudioProps> = ({
       if (!ready || !streamRef.current) return;
 
       if (typeof MediaRecorder === 'undefined' || !canvasRef.current) {
-        setError("L'enregistrement vidéo n'est pas pris en charge par ce navigateur.");
+        setError(t('studio.recordingUnsupported'));
         return;
       }
 
       if (typeof canvasRef.current.captureStream !== 'function') {
-        setError(
-          "Ce navigateur ne permet pas d'incruster le bandeau horodaté dans la vidéo. Utilisez Chrome, Edge ou un Safari récent."
-        );
+        setError(t('studio.captureUnsupported'));
         return;
       }
 
@@ -588,7 +593,7 @@ export const VideoInspectionStudio: React.FC<VideoInspectionStudioProps> = ({
       const msg =
         typeof raw === 'object' && raw !== null
           ? (raw as any).message || (raw as any).error || JSON.stringify(raw)
-          : String(raw || "L'enregistrement n'a pas pu démarrer.");
+          : String(raw || t('studio.recordingFailed'));
       setError(msg);
       setIsRecording(false);
     } finally {
@@ -608,7 +613,7 @@ export const VideoInspectionStudio: React.FC<VideoInspectionStudioProps> = ({
   const handlePublish = useCallback(async () => {
     if (!recorded) return;
     if (lockedAfterValidation) {
-      setError('Cet état des lieux est validé par le client : la vidéo ne peut plus être modifiée. Seule la suppression est possible.');
+      setError(t('studio.lockedError'));
       return;
     }
 
@@ -633,11 +638,11 @@ export const VideoInspectionStudio: React.FC<VideoInspectionStudioProps> = ({
           const msg =
             typeof rawErr === 'object' && rawErr !== null
               ? (rawErr as any).message || (rawErr as any).error || JSON.stringify(rawErr)
-              : String(rawErr || 'Le remplacement de la vidéo a échoué.');
+              : String(rawErr || t('studio.replaceFailed'));
           throw new Error(msg);
         }
         setPublished({ id: existingInspection.id, url: buildInspectionShareUrl(existingInspection.id) });
-        setNotice('Vidéo remplacée avant la validation du client.');
+        setNotice(t('studio.replacedNotice'));
         onReplaced?.();
         stopStream();
         return;
@@ -665,7 +670,7 @@ export const VideoInspectionStudio: React.FC<VideoInspectionStudioProps> = ({
       const msg =
         typeof raw === 'object' && raw !== null
           ? (raw as any).message || (raw as any).error || JSON.stringify(raw)
-          : String(raw || "La publication de l'état des lieux a échoué.");
+          : String(raw || t('studio.publishFailed'));
       setError(msg);
     } finally {
       setIsPublishing(false);
@@ -688,10 +693,10 @@ export const VideoInspectionStudio: React.FC<VideoInspectionStudioProps> = ({
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
-      setNotice('Lien copié. Vous pouvez le coller dans un SMS, WhatsApp, e-mail ou la messagerie Matik.');
+      setNotice(t('studio.linkCopied'));
       window.setTimeout(() => setCopied(false), 2500);
     } catch {
-      setError('Copie automatique impossible : sélectionnez le lien ci-dessous pour le copier manuellement.');
+      setError(t('studio.copyFailed'));
     }
   }, []);
 
@@ -739,23 +744,21 @@ export const VideoInspectionStudio: React.FC<VideoInspectionStudioProps> = ({
             <Video className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="text-sm sm:text-base font-black text-slate-950">Studio d’état des lieux vidéo</h3>
+            <h3 className="text-sm sm:text-base font-black text-slate-950">{t('studio.title')}</h3>
             <p className="text-[11px] sm:text-xs text-slate-500 leading-snug">
-              Bandeau horodaté incrusté dans l’image, caméra arrière par défaut, sans installation.
+              {t('studio.subtitle')}
             </p>
           </div>
         </div>
         <span className="inline-flex items-center gap-1.5 self-start sm:self-auto px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[10px] font-bold uppercase tracking-wider text-slate-600">
           <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-          Horodatage serveur
+          {t('studio.serverTimestamp')}
         </span>
       </div>
 
       {lockedAfterValidation && existingInspection && (
         <div className="mx-5 sm:mx-7 mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs leading-relaxed text-rose-800">
-          <strong>Preuve validée par le client.</strong> La vidéo ne peut plus être modifiée ni remplacée afin de
-          conserver la preuve intacte. Seule la suppression (liste des états des lieux ou page de partage) est
-          autorisée.
+          <strong>{t('studio.lockedTitle')}</strong> {t('studio.lockedText')}
         </div>
       )}
 
@@ -764,7 +767,7 @@ export const VideoInspectionStudio: React.FC<VideoInspectionStudioProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="sm:col-span-2 space-y-1.5">
             <label htmlFor="inspection-title" className="block text-[11px] font-bold uppercase tracking-wider text-slate-600">
-              Nom du bien ou de l’objet loué <span className="text-amber-600">*</span>
+              {t('studio.itemTitleLabel')} <span className="text-amber-600">*</span>
             </label>
             <input
               id="inspection-title"
@@ -772,7 +775,7 @@ export const VideoInspectionStudio: React.FC<VideoInspectionStudioProps> = ({
               value={itemTitle}
               maxLength={160}
               onChange={(event) => setItemTitle(event.target.value)}
-              placeholder="Ex. Appartement T2 Rue de la Paix, Shampouineuse Karcher…"
+              placeholder={t('studio.itemTitlePlaceholder')}
               disabled={isRecording || isPublishing}
               className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition-colors disabled:bg-slate-50"
             />
@@ -780,7 +783,7 @@ export const VideoInspectionStudio: React.FC<VideoInspectionStudioProps> = ({
 
           <div className="space-y-1.5">
             <label htmlFor="inspection-category" className="block text-[11px] font-bold uppercase tracking-wider text-slate-600">
-              Catégorie
+              {t('studio.categoryLabel')}
             </label>
             <select
               id="inspection-category"
@@ -789,17 +792,19 @@ export const VideoInspectionStudio: React.FC<VideoInspectionStudioProps> = ({
               disabled={isRecording || isPublishing}
               className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition-colors disabled:bg-slate-50"
             >
-              {(Object.keys(VIDEO_INSPECTION_CATEGORY_LABELS) as VideoInspectionCategory[]).map((key) => (
-                <option key={key} value={key}>
-                  {VIDEO_INSPECTION_CATEGORY_LABELS[key]}
-                </option>
-              ))}
+              {(['logement', 'outillage', 'evenementiel', 'vehicule', 'autre'] as VideoInspectionCategory[]).map(
+                (key) => (
+                  <option key={key} value={key}>
+                    {t(`category.${key}`)}
+                  </option>
+                )
+              )}
             </select>
           </div>
 
           <div className="space-y-1.5">
             <label htmlFor="inspection-type" className="block text-[11px] font-bold uppercase tracking-wider text-slate-600">
-              Moment de l’état des lieux
+              {t('studio.momentLabel')}
             </label>
             <select
               id="inspection-type"
@@ -808,14 +813,15 @@ export const VideoInspectionStudio: React.FC<VideoInspectionStudioProps> = ({
               disabled={isRecording || isPublishing}
               className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition-colors disabled:bg-slate-50"
             >
-              <option value="entree">Entrée / Avant (DÉPART)</option>
-              <option value="sortie">Sortie / Retour (RETOUR)</option>
+              <option value="entree">{t('type.entree')}</option>
+              <option value="sortie">{t('type.sortie')}</option>
             </select>
           </div>
 
           <div className="sm:col-span-2 space-y-1.5">
             <label htmlFor="inspection-notes" className="block text-[11px] font-bold uppercase tracking-wider text-slate-600">
-              Notes / observations rapides <span className="font-normal text-slate-400 normal-case">(facultatif)</span>
+              {t('studio.notesLabel')}{' '}
+              <span className="font-normal text-slate-400 normal-case">({t('studio.optional')})</span>
             </label>
             <textarea
               id="inspection-notes"
@@ -823,7 +829,7 @@ export const VideoInspectionStudio: React.FC<VideoInspectionStudioProps> = ({
               maxLength={2000}
               rows={2}
               onChange={(event) => setNotes(event.target.value)}
-              placeholder="Ex. Clés remises dans la boîte à code, légère trace sur le mur du salon…"
+              placeholder={t('studio.notesPlaceholder')}
               disabled={isRecording || isPublishing}
               className="w-full resize-none rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition-colors disabled:bg-slate-50"
             />
@@ -862,12 +868,12 @@ export const VideoInspectionStudio: React.FC<VideoInspectionStudioProps> = ({
               {locationState === 'granted' && location
                 ? location.label
                 : locationState === 'pending'
-                ? 'Localisation en cours…'
+                ? t('studio.locationPending')
                 : locationState === 'denied'
-                ? 'Localisation refusée (non bloquant)'
+                ? t('studio.locationDenied')
                 : locationState === 'unsupported'
-                ? 'Localisation indisponible'
-                : 'Géolocalisation optionnelle'}
+                ? t('studio.locationUnsupported')
+                : t('studio.locationOptional')}
             </span>
           </div>
         </div>
@@ -896,13 +902,10 @@ export const VideoInspectionStudio: React.FC<VideoInspectionStudioProps> = ({
                 </div>
                 <div className="space-y-1">
                   <p className="text-sm font-bold text-white">
-                    {cameraState === 'starting'
-                      ? 'Démarrage de la caméra…'
-                      : 'Caméra prête à filmer'}
+                    {cameraState === 'starting' ? t('studio.cameraStarting') : t('studio.cameraReady')}
                   </p>
                   <p className="text-[11px] text-slate-400 max-w-sm">
-                    Le bandeau Matikilou, la date/heure serveur et le lieu seront incrustés directement
-                    dans la vidéo.
+                    {t('studio.cameraHint')}
                   </p>
                 </div>
                 {cameraState !== 'starting' && (
@@ -912,7 +915,7 @@ export const VideoInspectionStudio: React.FC<VideoInspectionStudioProps> = ({
                     className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold uppercase tracking-wider transition-colors cursor-pointer"
                   >
                     <Camera className="w-4 h-4" />
-                    Activer la caméra
+                    {t('studio.enableCamera')}
                   </button>
                 )}
               </div>
@@ -936,10 +939,10 @@ export const VideoInspectionStudio: React.FC<VideoInspectionStudioProps> = ({
               >
                 <Camera className="w-4 h-4 text-amber-400" />
                 {lockedAfterValidation
-                  ? 'Vidéo verrouillée après validation'
+                  ? t('studio.videoLocked')
                   : isPreparing
-                    ? 'Synchronisation…'
-                    : 'Démarrer l’enregistrement'}
+                    ? t('studio.syncing')
+                    : t('studio.startRecording')}
               </button>
             ) : (
               <button
@@ -948,7 +951,7 @@ export const VideoInspectionStudio: React.FC<VideoInspectionStudioProps> = ({
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-extrabold uppercase tracking-wider transition-colors cursor-pointer"
               >
                 <Square className="w-4 h-4" />
-                Arrêter ({formatCounter(remaining)} restantes)
+                {t('studio.stopRecording', { time: formatCounter(remaining) })}
               </button>
             )}
 
@@ -959,7 +962,9 @@ export const VideoInspectionStudio: React.FC<VideoInspectionStudioProps> = ({
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <SwitchCamera className="w-4 h-4" />
-              Caméra {facingMode === 'environment' ? 'arrière' : 'avant'}
+              {t('studio.cameraLabel', {
+                side: facingMode === 'environment' ? t('studio.cameraBack') : t('studio.cameraFront'),
+              })}
             </button>
 
             {recorded && !isRecording && !lockedAfterValidation && (
@@ -967,20 +972,20 @@ export const VideoInspectionStudio: React.FC<VideoInspectionStudioProps> = ({
                 type="button"
                 onClick={resetAll}
                 disabled={isPublishing}
-                title="Supprime la prise en cours et relance la caméra avant publication"
+                title={t('studio.restartTitle')}
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
               >
                 <RefreshCw className="w-4 h-4" />
-                Recommencer la prise
+                {t('studio.restart')}
               </button>
             )}
 
             <span className="text-[11px] text-slate-500 ml-auto">
               {isRecording
-                ? 'La vidéo s’arrête automatiquement à la limite choisie.'
+                ? t('studio.autoStop')
                 : recorded
-                ? `Séquence de ${recorded.durationSeconds.toFixed(1)} s prête à être publiée.`
-                : 'Astuce : filmez chaque pièce / face de l’objet en un seul plan.'}
+                ? t('studio.clipReady', { seconds: recorded.durationSeconds.toFixed(1) })
+                : t('studio.tip')}
             </span>
           </div>
 
@@ -1003,9 +1008,9 @@ export const VideoInspectionStudio: React.FC<VideoInspectionStudioProps> = ({
                 ) : (
                   <UploadCloud className="w-4 h-4" />
                 )}
-                {isPublishing ? 'Envoi de la vidéo…' : existingInspection && !existingInspection.client_validated_at
-                  ? 'Remplacer la vidéo avant validation client'
-                  : 'Valider et générer le lien client'}
+                {isPublishing ? t('studio.uploading') : existingInspection && !existingInspection.client_validated_at
+                  ? t('studio.replaceCta')
+                  : t('studio.publishCta')}
               </button>
             </div>
           )}
@@ -1038,10 +1043,9 @@ export const VideoInspectionStudio: React.FC<VideoInspectionStudioProps> = ({
                 <Check className="w-5 h-5" />
               </div>
               <div>
-                <h4 className="text-sm font-black text-emerald-950">État des lieux publié</h4>
+                <h4 className="text-sm font-black text-emerald-950">{t('studio.publishedTitle')}</h4>
                 <p className="text-[11px] text-emerald-800 leading-relaxed">
-                  Partagez ce lien privé (non listé) avec votre client. Il pourra visionner la vidéo et
-                  valider l’état des lieux en un clic, sans créer de compte.
+                  {t('studio.publishedText')}
                 </p>
               </div>
             </div>
@@ -1057,14 +1061,14 @@ export const VideoInspectionStudio: React.FC<VideoInspectionStudioProps> = ({
                 className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-950 hover:bg-slate-800 text-white text-xs font-extrabold uppercase tracking-wider transition-colors cursor-pointer"
               >
                 {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
-                {copied ? 'Lien copié' : 'Copier le lien pour le client'}
+                {copied ? t('studio.copied') : t('studio.copyLink')}
               </button>
               <a
                 href={`/etat-des-lieux/${published.id}`}
                 className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 text-xs font-bold transition-colors"
               >
                 <ExternalLink className="w-4 h-4" />
-                Ouvrir la page de partage
+                {t('studio.openShare')}
               </a>
             </div>
 
@@ -1074,7 +1078,7 @@ export const VideoInspectionStudio: React.FC<VideoInspectionStudioProps> = ({
               className="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-900 hover:text-emerald-700 transition-colors cursor-pointer"
             >
               <ArrowRight className="w-3.5 h-3.5" />
-              Réaliser un autre état des lieux
+              {t('studio.another')}
             </button>
           </div>
         )}
@@ -1082,9 +1086,9 @@ export const VideoInspectionStudio: React.FC<VideoInspectionStudioProps> = ({
         {/* ── Rappel des garanties ── */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           {[
-            { icon: ShieldCheck, title: 'Horodatage serveur', text: 'Heure synchronisée, fuseau et date incrustés.' },
-            { icon: MapPin, title: 'Lieu optionnel', text: 'Géolocalisation facultative, jamais bloquante.' },
-            { icon: Video, title: 'Lien non listé', text: 'Accessible uniquement par son URL privée.' },
+            { icon: ShieldCheck, title: t('studio.g1Title'), text: t('studio.g1Text') },
+            { icon: MapPin, title: t('studio.g2Title'), text: t('studio.g2Text') },
+            { icon: Video, title: t('studio.g3Title'), text: t('studio.g3Text') },
           ].map((item) => (
             <div key={item.title} className="rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-3">
               <div className="flex items-center gap-2 text-[11px] font-extrabold text-slate-800">

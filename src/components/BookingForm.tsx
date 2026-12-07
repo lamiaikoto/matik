@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Equipment, BookingPayload, CurrentUser, BookingRecord } from '../types';
 import { submitBooking } from '../services/booking';
 import { supabase } from '../lib/supabase';
+import { translateCategoryLabel } from '../lib/categoryLabels';
 import { getEquipmentAvailability } from '../utils/availability';
 import { useTranslation } from 'react-i18next';
 import {
@@ -637,7 +638,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({
                 />
                 <div className="overflow-hidden space-y-1">
                   <div className="text-xs text-amber-700 font-semibold uppercase tracking-wider truncate">
-                    {selectedEquipment.category}
+                    {translateCategoryLabel(selectedEquipment.category)}
                   </div>
                   <div className="text-sm font-bold text-slate-950 leading-tight truncate">
                     {selectedEquipment.name}

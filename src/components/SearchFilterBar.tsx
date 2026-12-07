@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { Search, MapPin, RotateCcw } from 'lucide-react';
 import { FRENCH_REGIONS } from '../data/regions';
 import { CatalogFilters, hasActiveCatalogFilters } from '../data/catalogFilters';
+import { useLocale } from '../context/LocaleContext';
+import { translateCategoryLabel } from '../lib/categoryLabels';
 
 interface SearchFilterBarProps {
   filters: CatalogFilters;
@@ -30,6 +32,7 @@ export const SearchFilterBar: React.FC<SearchFilterBarProps> = ({
   className = '',
 }) => {
   const { t } = useTranslation('catalog');
+  const { lang } = useLocale();
   const isActive = hasActiveCatalogFilters(filters);
   const resolvedSubmitLabel = submitLabel || t('search.submit');
 
@@ -104,7 +107,7 @@ export const SearchFilterBar: React.FC<SearchFilterBarProps> = ({
           >
             {categories.map((category) => (
               <option key={category} value={category}>
-                {category === 'Tous' ? t('search.allCategories') : category}
+                {category === 'Tous' ? t('search.allCategories') : translateCategoryLabel(category, lang)}
               </option>
             ))}
           </select>

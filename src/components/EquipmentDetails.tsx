@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useModalDismiss } from '../hooks/useModalDismiss';
 import {
   X,
   ShieldCheck,
@@ -19,6 +20,8 @@ import { ReviewSystem } from './ReviewSystem';
 import { getEquipmentAvailability } from '../utils/availability';
 import { resolvePublicDisplayName } from '../lib/publicIdentity';
 import { useTranslation } from 'react-i18next';
+import { useLocale } from '../context/LocaleContext';
+import { translateCategoryLabel } from '../lib/categoryLabels';
 
 interface EquipmentDetailsProps {
   equipment: Equipment | null;
@@ -41,6 +44,8 @@ export const EquipmentDetails: React.FC<EquipmentDetailsProps> = ({
 }) => {
   const [activeTab, setActiveTab] = useState<'details' | 'avis'>('details');
   const { t } = useTranslation('catalog');
+  const { lang } = useLocale();
+  useModalDismiss(isOpen, onClose);
 
   // Libellés d'état hérités de utils/availability (français) → traduction ici.
   const translateBadge = (label: string): string => {
@@ -63,7 +68,12 @@ export const EquipmentDetails: React.FC<EquipmentDetailsProps> = ({
   );
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/75 backdrop-blur-sm animate-in fade-in duration-200">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={equipment?.name || (lang === 'en' ? 'Equipment details' : 'Détails de l’équipement')}
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/75 backdrop-blur-sm animate-in fade-in duration-200"
+    >
       <div className="relative w-full max-w-4xl bg-white rounded-3xl border border-slate-200 shadow-2xl overflow-hidden flex flex-col max-h-[94vh]">
         {/* Header Bar */}
         <div className="p-4 sm:p-6 bg-slate-900 text-white flex items-center justify-between border-b border-slate-800 shrink-0">
@@ -80,7 +90,10 @@ export const EquipmentDetails: React.FC<EquipmentDetailsProps> = ({
                 {equipment.name}
               </h2>
               <p className="text-xs text-slate-400 truncate">
-                {t('details.lenderLine', { category: equipment.category, name: publicDisplayName })}
+                {t('details.lenderLine', {
+                  category: translateCategoryLabel(equipment.category, lang),
+                  name: publicDisplayName,
+                })}
               </p>
             </div>
           </div>
@@ -223,7 +236,9 @@ export const EquipmentDetails: React.FC<EquipmentDetailsProps> = ({
                     <div className="space-y-1.5 text-xs text-slate-600">
                       <div className="flex justify-between py-1 border-b border-slate-200">
                         <span>{t('details.category')}</span>
-                        <strong className="text-slate-900">{equipment.category}</strong>
+                        <strong className="text-slate-900">
+                          {translateCategoryLabel(equipment.category, lang)}
+                        </strong>
                       </div>
                       <div className="flex justify-between py-1 border-b border-slate-200">
                         <span>{t('details.lender')}</span>

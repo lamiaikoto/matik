@@ -1,4 +1,6 @@
 import React, { useState, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
+import { translateCategoryLabel } from '../lib/categoryLabels';
 import {
   TrendingUp,
   Sparkles,
@@ -87,6 +89,7 @@ const PRESET_ITEMS: EquipmentPreset[] = [
 ];
 
 export const ProfitSimulator: React.FC<ProfitSimulatorProps> = ({ onStartDepot }) => {
+  const { t } = useTranslation('dashboard');
   const [selectedPresetId, setSelectedPresetId] = useState<string>(PRESET_ITEMS[0].id);
   const [daysPerMonth, setDaysPerMonth] = useState<number>(3);
   const [customPrice, setCustomPrice] = useState<number>(PRESET_ITEMS[0].defaultDailyRate);
@@ -116,13 +119,13 @@ export const ProfitSimulator: React.FC<ProfitSimulatorProps> = ({ onStartDepot }
         <div className="text-center max-w-3xl mx-auto space-y-3 mb-12 sm:mb-16">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-amber-50 text-amber-900 border border-amber-200 shadow-2xs">
             <Calculator className="w-3.5 h-3.5 text-amber-600" />
-            <span>Simulateur de Gains Interactif Matik</span>
+            <span>{t('sim.badge')}</span>
           </div>
           <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-950 tracking-tight">
-            Combien peut vous rapporter le matériel qui dort chez vous ?
+            {t('sim.title')}
           </h2>
           <p className="text-sm sm:text-base text-slate-600">
-            Sélectionnez votre type d'équipement ou ajustez le curseur pour estimer vos revenus locatifs, avec une empreinte de caution Stripe sans débit immédiat.
+            {t('sim.subtitle')}
           </p>
         </div>
 
@@ -133,10 +136,10 @@ export const ProfitSimulator: React.FC<ProfitSimulatorProps> = ({ onStartDepot }
             <div className="space-y-6">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                  1. Choisissez un exemple d'équipement
+                  {t('sim.step1')}
                 </span>
                 <span className="text-xs text-amber-800 font-semibold bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200">
-                  Idéal pour débuter
+                  {t('sim.idealToStart')}
                 </span>
               </div>
 
@@ -163,11 +166,13 @@ export const ProfitSimulator: React.FC<ProfitSimulatorProps> = ({ onStartDepot }
                         {preset.icon}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <div className="text-xs font-bold text-slate-900 truncate">{preset.name}</div>
-                        <div className="text-[11px] text-slate-500 truncate">{preset.category}</div>
+                        <div className="text-xs font-bold text-slate-900 truncate">
+                          {t(`preset.${preset.id}.name`)}
+                        </div>
+                        <div className="text-[11px] text-slate-500 truncate">{translateCategoryLabel(preset.category)}</div>
                         <div className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md mt-1">
                           <CheckCircle2 className="w-3 h-3 text-emerald-600 shrink-0" />
-                          <span>Tarif libre à fixer</span>
+                          <span>{t('sim.freePrice')}</span>
                         </div>
                       </div>
                     </button>
@@ -180,10 +185,10 @@ export const ProfitSimulator: React.FC<ProfitSimulatorProps> = ({ onStartDepot }
                 <div className="flex items-center justify-between text-xs sm:text-sm">
                   <span className="font-bold text-slate-800 flex items-center gap-2">
                     <Sliders className="w-4 h-4 text-amber-600" />
-                    Nombre de jours de location par mois :
+                    {t('sim.daysLabel')}
                   </span>
                   <span className="font-extrabold text-base text-slate-950 bg-slate-100 px-3 py-1 rounded-xl border border-slate-200">
-                    {daysPerMonth} {daysPerMonth > 1 ? 'jours' : 'jour'} / mois
+                    {t('sim.daysPerMonth', { count: daysPerMonth })}
                   </span>
                 </div>
                 <input
@@ -196,10 +201,10 @@ export const ProfitSimulator: React.FC<ProfitSimulatorProps> = ({ onStartDepot }
                   className="w-full h-2.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-amber-500"
                 />
                 <div className="flex justify-between text-[11px] text-slate-400 font-medium">
-                  <span>1 jour (Occasionnel)</span>
-                  <span>1 week-end (2-3 j)</span>
-                  <span>2 week-ends (4-5 j)</span>
-                  <span>Régulier (10-15 j)</span>
+                  <span>{t('sim.daysScale.occasional')}</span>
+                  <span>{t('sim.daysScale.weekend')}</span>
+                  <span>{t('sim.daysScale.twoWeekends')}</span>
+                  <span>{t('sim.daysScale.regular')}</span>
                 </div>
               </div>
 
@@ -207,7 +212,7 @@ export const ProfitSimulator: React.FC<ProfitSimulatorProps> = ({ onStartDepot }
               <div className="space-y-3 pt-2">
                 <div className="flex items-center justify-between text-xs sm:text-sm">
                   <span className="font-bold text-slate-800">
-                    Prix de location par jour fixé librement par vous :
+                    {t('sim.priceLabel')}
                   </span>
                   <div className="flex items-center gap-1.5">
                     <input
@@ -218,7 +223,7 @@ export const ProfitSimulator: React.FC<ProfitSimulatorProps> = ({ onStartDepot }
                       onChange={(e) => setCustomPrice(Math.max(5, Number(e.target.value)))}
                       className="w-20 px-2 py-1 text-right font-extrabold text-base text-slate-950 bg-slate-100 rounded-xl border border-slate-200 focus:outline-none focus:border-amber-500"
                     />
-                    <span className="text-xs font-bold text-slate-500">€ / j</span>
+                    <span className="text-xs font-bold text-slate-500">{t('sim.perDay')}</span>
                   </div>
                 </div>
                 <input
@@ -231,9 +236,9 @@ export const ProfitSimulator: React.FC<ProfitSimulatorProps> = ({ onStartDepot }
                   className="w-full h-2.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-amber-500"
                 />
                 <div className="flex justify-between text-[11px] text-slate-400 font-medium">
-                  <span>Accessible (10-25 €)</span>
-                  <span>Intermédiaire (30-50 €)</span>
-                  <span>Équipement Pro (60-100 €+)</span>
+                  <span>{t('sim.priceScale.accessible')}</span>
+                  <span>{t('sim.priceScale.mid')}</span>
+                  <span>{t('sim.priceScale.pro')}</span>
                 </div>
               </div>
             </div>
@@ -242,7 +247,7 @@ export const ProfitSimulator: React.FC<ProfitSimulatorProps> = ({ onStartDepot }
             <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-600 flex items-center gap-3">
               <ShieldCheck className="w-5 h-5 text-emerald-600 shrink-0" />
               <span>
-                Caution Stripe : bloquée en simple empreinte bancaire sans débit, ajustée selon la valeur réelle de votre équipement.
+                {t('sim.depositNote')}
               </span>
             </div>
           </div>
@@ -256,22 +261,26 @@ export const ProfitSimulator: React.FC<ProfitSimulatorProps> = ({ onStartDepot }
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold uppercase tracking-widest text-amber-400 flex items-center gap-1.5">
                   <Sparkles className="w-3.5 h-3.5" />
-                  Vos gains nets estimés
+                  {t('sim.estimatedEarnings')}
                 </span>
                 <span className="text-[11px] font-semibold text-slate-400 bg-slate-900 px-2.5 py-1 rounded-lg border border-slate-800">
-                  0 frais caché
+                  {t('sim.noHiddenFee')}
                 </span>
               </div>
 
               {/* Big Revenue Display */}
               <div className="space-y-1">
-                <div className="text-xs text-slate-400 font-medium">Revenu mensuel estimé</div>
+                <div className="text-xs text-slate-400 font-medium">{t('sim.monthlyRevenue')}</div>
                 <div className="text-5xl sm:text-6xl font-black text-amber-400 tracking-tight tabular-nums flex items-baseline gap-2">
                   <span>+{monthlyEarnings}</span>
-                  <span className="text-2xl sm:text-3xl font-extrabold text-white">€ / mois</span>
+                  <span className="text-2xl sm:text-3xl font-extrabold text-white">{t('sim.perMonth')}</span>
                 </div>
                 <p className="text-xs text-slate-400">
-                  Soit environ <strong className="text-white font-bold">{yearlyEarnings.toLocaleString('fr-FR')} €</strong> par an pour quelques jours d'inutilisation.
+                  {t('sim.yearlyBefore')}{' '}
+                  <strong className="text-white font-bold">
+                    {yearlyEarnings.toLocaleString('fr-FR')} €
+                  </strong>{' '}
+                  {t('sim.yearlyAfter')}
                 </p>
               </div>
 
@@ -280,19 +289,20 @@ export const ProfitSimulator: React.FC<ProfitSimulatorProps> = ({ onStartDepot }
                 <div className="flex items-start gap-2.5 text-xs text-slate-300">
                   <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
                   <span>
-                    <strong>Caution bancaire Stripe :</strong> Votre matériel est couvert jusqu'à {selectedPreset.typicalDeposit} € sans prélever le locataire.
+                    <strong>{t('sim.benefit.depositTitle')}</strong>{' '}
+                    {t('sim.benefit.depositText', { amount: selectedPreset.typicalDeposit })}
                   </span>
                 </div>
                 <div className="flex items-start gap-2.5 text-xs text-slate-300">
                   <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
                   <span>
-                    <strong>Contrat numérique horodaté :</strong> date et heure enregistrées avec la réservation, état des lieux photo inclus.
+                    <strong>{t('sim.benefit.contractTitle')}</strong> {t('sim.benefit.contractText')}
                   </span>
                 </div>
                 <div className="flex items-start gap-2.5 text-xs text-slate-300">
                   <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
                   <span>
-                    <strong>Passeport QR Code :</strong> Remise de clés en 10 secondes montre en main.
+                    <strong>{t('sim.benefit.passportTitle')}</strong> {t('sim.benefit.passportText')}
                   </span>
                 </div>
               </div>
@@ -311,11 +321,11 @@ export const ProfitSimulator: React.FC<ProfitSimulatorProps> = ({ onStartDepot }
                 }
                 className="w-full py-4 px-6 rounded-2xl text-xs sm:text-sm font-extrabold uppercase tracking-wider text-slate-950 bg-amber-400 hover:bg-amber-300 active:scale-98 shadow-lg shadow-amber-400/25 transition-all flex items-center justify-center gap-3 cursor-pointer group"
               >
-                <span>Déposer cette annonce maintenant</span>
+                <span>{t('sim.cta')}</span>
                 <ArrowRight className="w-4 h-4 stroke-[2.5] group-hover:translate-x-1 transition-transform" />
               </button>
               <p className="text-center text-[11px] text-slate-400 mt-2.5">
-                Dépôt gratuit en moins de 2 minutes · Loueur Pro ou Particulier
+                {t('sim.ctaNote')}
               </p>
             </div>
           </div>

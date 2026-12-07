@@ -1,0 +1,394 @@
+{
+  "field": {
+    "verified": "Field verified and valid"
+  },
+  "toast": {
+    "profileSaved": "Lender profile updated and validated successfully!",
+    "synced": "Synced"
+  },
+  "profile": {
+    "badge": "Status & legal details management",
+    "title": "Lender Profile Manager",
+    "subtitle": "Switch between Business and Private mode. Your details are automatically carried over to your digital rental contracts and your Stripe deposit holds.",
+    "completeness": "Completeness",
+    "rolePro": "Business Lender",
+    "rolePrivate": "Private Lender",
+    "siretRequired": "SIRET required",
+    "noSiretRequired": "No SIRET required",
+    "proDescription": "Tradespeople, construction, companies and workshops. B2B invoicing, VAT and pro statements.",
+    "privateDescription": "Private owners and individuals. Make your equipment pay with a Stripe deposit.",
+    "verifiedPrivate": "Verified Private Profile (no SIRET required)",
+    "verifiedPro": "Verified Business Account",
+    "nameFallback": "Workshop & Equipment",
+    "publicId": "Public ID",
+    "legalName": "Legal name (private):",
+    "email": "Email (protected):",
+    "phone": "Phone (protected):",
+    "area": "Pickup area:",
+    "privacyNote": "Direct contact details and address are protected: only the parties of a paid booking can access them.",
+    "editTitle": "Edit your details, switch between business and private, or change your contact information",
+    "edit": "Edit my details",
+    "logoutTitle": "Sign out of your account to change profile",
+    "logout": "Sign out",
+    "proShort": "Business",
+    "privateShort": "Private"
+  },
+  "pro": {
+    "bannerTitle": "Matik Business space:",
+    "bannerText": "Your SIRET number (14 digits) appears on your digital rental contracts and Stripe deposit holds, with no funds blocked.",
+    "displayName": {
+      "label": "Public display name / Trading name",
+      "placeholder": "e.g. BTP Moreau Workshop",
+      "helper": "Public name or trading name shown on listings and menus"
+    },
+    "company": {
+      "label": "Company name or workshop",
+      "placeholder": "e.g. BTP & Equipment Moreau",
+      "helper": "The trading name shown to renters",
+      "error": "The company name must contain at least 2 characters"
+    },
+    "siret": {
+      "label": "SIRET number (14 digits)",
+      "placeholder": "e.g. 834 920 194 00028",
+      "helper": "Official 14-digit format",
+      "error": "The SIRET must contain exactly 14 digits",
+      "badge": "14 digits"
+    },
+    "manager": {
+      "label": "Manager's full name",
+      "placeholder": "e.g. Thomas Moreau",
+      "helper": "Person authorised to hand over the keys",
+      "error": "The manager's name is required"
+    },
+    "email": {
+      "label": "Business email",
+      "placeholder": "contact@atelier-moreau.fr",
+      "helper": "Receives contracts and deposit alerts",
+      "error": "Invalid email address (e.g. contact@company.com)"
+    },
+    "phone": {
+      "label": "Business phone",
+      "placeholder": "01 45 67 89 00",
+      "helper": "To coordinate the handover",
+      "error": "Invalid phone format (at least 10 digits)"
+    },
+    "city": {
+      "label": "City / Pickup point",
+      "placeholder": "e.g. Paris & Île-de-France",
+      "helper": "Geographic area where the equipment is collected",
+      "error": "City or location is required"
+    }
+  },
+  "private": {
+    "bannerTitle": "Simplified Private space:",
+    "bannerText": "No SIRET number required. You get the same tools: a Stripe hold with no immediate charge and a time-stamped digital rental contract.",
+    "displayName": {
+      "label": "Nickname / Public name",
+      "placeholder": "e.g. Maxime R. or BricoMax",
+      "helper": "The only public identifier shown on your listings and conversations (your real contacts stay private)"
+    },
+    "firstName": {
+      "label": "First name (private)",
+      "placeholder": "e.g. Maxime",
+      "helper": "Your usual first name",
+      "error": "The first name must contain at least 2 characters"
+    },
+    "lastName": {
+      "label": "Last name",
+      "placeholder": "e.g. Robert",
+      "helper": "Your official last name",
+      "error": "The last name must contain at least 2 characters"
+    },
+    "email": {
+      "label": "Personal email",
+      "placeholder": "maxime.robert@email.com",
+      "helper": "Notifications and copies of signed contracts",
+      "error": "Invalid email address (e.g. name@email.com)"
+    },
+    "phone": {
+      "label": "Mobile phone",
+      "placeholder": "06 24 58 91 30",
+      "helper": "To arrange the handover appointment",
+      "error": "Invalid phone format (at least 10 digits)"
+    },
+    "city": {
+      "label": "City / Handover area",
+      "placeholder": "e.g. Lyon 3e / Part-Dieu",
+      "helper": "Where the renter will collect the equipment",
+      "error": "The city or area is required"
+    }
+  },
+  "preview": {
+    "label": "Live preview on your contracts:",
+    "companyFallback": "Company name",
+    "firstNameFallback": "First name",
+    "lastNameFallback": "Last name",
+    "cityFallback": "City",
+    "privateFallback": "Private"
+  },
+  "form": {
+    "cancel": "Cancel changes",
+    "save": "Save my {{role}} profile"
+  },
+  "actions": {
+    "addListing": "+ Post a listing"
+  },
+  "kpi": {
+    "activeListings": "Active listings online",
+    "ofCatalogue": "/ {{count}} in the catalogue",
+    "ready": "Ready for immediate booking",
+    "deposits": "Stripe deposit holds",
+    "preAuth": "Pre-authorisations with no immediate charge",
+    "contracts": "Time-stamped contracts",
+    "timestamped": "Date and time recorded",
+    "bookings": "Bookings tracked",
+    "realTime": "Real-time tracking"
+  },
+  "connect": {
+    "activeTitle": "Stripe Connect Express payments active",
+    "pendingTitle": "Payment setup needs completing (Stripe Express)",
+    "setupTitle": "Automatic bank payouts (Stripe Connect Express)",
+    "linked": "Express account linked",
+    "activeBefore": "Your bank account is connected. For every confirmed booking, the",
+    "activeFee": "10% platform fee",
+    "activeMiddle": "is automatically deducted and",
+    "activeShare": "90% of the amount",
+    "activeAfter": "is transferred straight to your Stripe account.",
+    "pendingText": "Your Express account has been created but needs additional information (IBAN, identity) before automatic payouts for your rentals (90% net) can be enabled.",
+    "pendingStrong": "Until this step is complete, your listings cannot be booked",
+    "pendingAfter": ": the platform blocks the rental because Stripe cannot pay you the rent yet.",
+    "setupBefore": "Link your bank account to receive your rent automatically by bank transfer. The platform applies the split automatically:",
+    "setupShare": "90% for you",
+    "setupMiddle": "and",
+    "setupFee": "10% Matik commission",
+    "setupAfter": "when a booking is confirmed.",
+    "setupStrong": "Without an active Stripe account, your listings cannot be booked.",
+    "dashboard": "Stripe dashboard",
+    "refresh": "Refresh Stripe status",
+    "finish": "Complete my Stripe signup",
+    "setupCta": "Set up my payments (Stripe Connect)",
+    "errors": {
+      "status": "Unable to retrieve the Stripe Connect status.",
+      "dashboard": "Unable to open the Stripe dashboard.",
+      "dashboardException": "Error while opening the Stripe dashboard."
+    }
+  },
+  "tabs": {
+    "listings": "My Listings",
+    "bookings": "Bookings & Stripe Deposits",
+    "videoTitle": "Record a time-stamped video inspection and share the link with the customer",
+    "video": "Video inspection",
+    "videoShort": "Video",
+    "addTitle": "Post a new equipment listing",
+    "simulator": "Simulator"
+  },
+  "listings": {
+    "title": "My Listings",
+    "count_one": "{{count}} listing",
+    "count_other": "{{count}} listings",
+    "subtitle": "Manage your listings, edit your rates and deposits, hide or delete your equipment at any time.",
+    "search": "Search my listings...",
+    "col": {
+      "equipment": "Equipment",
+      "category": "Category",
+      "price": "Price / Day",
+      "deposit": "Stripe Deposit",
+      "status": "Listing Status",
+      "actions": "Quick actions"
+    },
+    "perDayShort": "/day",
+    "status": {
+      "rented": "Rented out",
+      "hidden": "Hidden / Draft",
+      "available": "Available"
+    },
+    "video": "Video",
+    "videoTitle": "Record a time-stamped video inspection of this equipment",
+    "edit": "Edit",
+    "editTitle": "Edit the listing's details, price or deposit",
+    "hide": "Hide",
+    "reactivate": "Reactivate",
+    "toggleHideTitle": "Hide the listing from the public catalogue (keeps it as a draft)",
+    "toggleShowTitle": "Reactivate the listing so it is visible in the public catalogue",
+    "delete": "Delete",
+    "deleteTitle": "Permanently delete this listing",
+    "confirmDeleteLong": "⚠️ Confirm deletion?\n\nAre you sure you want to permanently delete the listing \"{{name}}\"?\n\nThis will remove the equipment from the public catalogue irreversibly.",
+    "confirmDeleteShort": "⚠️ Confirm deletion?\n\nAre you sure you want to permanently delete the listing \"{{name}}\"?",
+    "passportTitle": "View & print the QR Code passport",
+    "checkInTitle": "Start a photo inspection (check-in)",
+    "reviewsTitle": "See renter reviews & 5-star ratings",
+    "empty": {
+      "title": "No listing found",
+      "noMatch": "No equipment matches your search.",
+      "noListing": "You have not posted any equipment rental listing yet.",
+      "cta": "Post my first listing"
+    }
+  },
+  "bookings": {
+    "titleTenant": "My Bookings & Stripe Deposits",
+    "titleOwner": "Bookings received & Stripe Deposit Management",
+    "secure": "Secured",
+    "subtitleTenant": "Find your lenders' contact details (direct call & WhatsApp), the rental dates and the status of your Stripe deposits.",
+    "subtitleOwner": "Manage handovers, contact your renters in one click (call & WhatsApp) and release deposits on return with no bank charge.",
+    "automaticHolds": "Automatic Stripe card holds",
+    "empty": {
+      "titleTenant": "You have no booking in progress",
+      "titleOwner": "No active booking yet",
+      "descriptionTenant": "Browse the equipment catalogue to book gear with an instant digital contract and a Stripe deposit with no charge.",
+      "descriptionOwner": "As soon as a customer books your equipment from the catalogue, it will appear here with the dates, contact details and the matching Stripe deposit hold.",
+      "browse": "See listings in the catalogue"
+    },
+    "tenant": "Renter:",
+    "period": "Period",
+    "periodRange": "From {{start}} to {{end}} ({{days}} d)",
+    "rental": "Rental",
+    "deposit": "Stripe deposit",
+    "caution": {
+      "released": "· Deposit released",
+      "dispute": "· Dispute (blocked)",
+      "renewalFailed": "· Renewal failed",
+      "returnSignaled": "· Return reported",
+      "renewed": "· Renewed (x{{count}})",
+      "hold": "· Stripe hold"
+    },
+    "renewalAlert": {
+      "title": "Deposit alert: automatic renewal failed",
+      "text": "The periodic renewal of the card hold failed ({{error}}). Please contact the renter to regularise the deposit hold.",
+      "defaultError": "card limit reached or card expired",
+      "actionRequired": "Action required"
+    },
+    "returnAlert": {
+      "title": "📦 The renter reported the return",
+      "text": "The renter sent the return inspection. Check the photos and the condition of the equipment, then confirm to release the Stripe deposit hold of {{amount}} €.",
+      "check": "Check the return",
+      "release": "Confirm & release deposit",
+      "confirm": "Confirm the return of \"{{name}}\" and immediately release the Stripe deposit hold of {{amount}} €?"
+    },
+    "locked": {
+      "title": "Contact details and messaging locked",
+      "text": "The counterparty's name, phone, email and the handover location will be unlocked once the rental payment is confirmed. No contact details are exchanged before that step."
+    },
+    "status": {
+      "completed": "Rental completed · Return in order",
+      "returnPendingOwner": "Return reported — awaiting lender validation",
+      "returnSignaledByTenant": "📦 Return reported by the renter",
+      "inProgress": "Rental in progress",
+      "pendingPayment": "⏳ Stripe payment pending — listing available",
+      "awaitingHandover": "Awaiting key handover",
+      "awaitingStripePayment": "Awaiting Stripe payment"
+    },
+    "videoInspection": "Video inspection",
+    "videoInspectionTitle": "Record the time-stamped video inspection for this booking",
+    "actions": {
+      "signalReturn": "Report the return",
+      "returnAwaitingOwner": "Return reported · Awaiting lender",
+      "depositReleased": "Deposit released",
+      "depositDisputed": "Deposit blocked (dispute)",
+      "disputePrompt": "Describe the nature of the deduction or the dispute:",
+      "dispute": "Report a dispute",
+      "disputeTitle": "Report damage and retain the deposit",
+      "reviews": "Reviews",
+      "reviewsTitle": "Read and leave a review after the rental",
+      "inspectionReturn": "Return inspection",
+      "inspectionDeparture": "Departure inspection",
+      "validateReturn": "Confirm the return",
+      "confirmRelease": "Confirm the return and release the Stripe deposit of {{amount}} € for \"{{name}}\"?"
+    },
+    "postReturn": {
+      "label": "Equipment returned · Status of the equipment for future bookings:",
+      "available": "Make available again",
+      "availableTitle": "Puts the listing back in the public catalogue immediately",
+      "hide": "Disable / Hide",
+      "hideTitle": "Keeps the listing in your space but turns it into a hidden draft",
+      "confirmDelete": "Permanently delete the listing \"{{name}}\" from your account and the catalogue?",
+      "deleteTitle": "Permanently deletes the listing"
+    },
+    "defaultOwnerName": "Matik lender",
+    "defaultOwner": "your lender"
+  },
+  "info": {
+    "title": "How does Matik protect every lender (private or business)?",
+    "text": "For each rental, the customer authorises a Stripe pre-authorisation equal to your set deposit. In case of damage or non-return, you can claim a partial or full capture within 48 hours with a joint inspection report.",
+    "cta": "See the customer view (Catalogue)"
+  },
+  "sim": {
+    "badge": "Matik Interactive Earnings Simulator",
+    "title": "How much can the equipment sitting idle at home earn you?",
+    "subtitle": "Pick your equipment type or adjust the slider to estimate your rental income, with a Stripe deposit hold and no immediate charge.",
+    "step1": "1. Choose an example of equipment",
+    "idealToStart": "Ideal to get started",
+    "freePrice": "You set the price",
+    "daysLabel": "Number of rental days per month:",
+    "daysPerMonth_one": "{{count}} day / month",
+    "daysPerMonth_other": "{{count}} days / month",
+    "daysScale": {
+      "occasional": "1 day (Occasional)",
+      "weekend": "1 weekend (2-3 d)",
+      "twoWeekends": "2 weekends (4-5 d)",
+      "regular": "Regular (10-15 d)"
+    },
+    "priceLabel": "Daily rental price set freely by you:",
+    "perDay": "€ / day",
+    "priceScale": {
+      "accessible": "Affordable (€10-25)",
+      "mid": "Mid-range (€30-50)",
+      "pro": "Pro equipment (€60-100+)"
+    },
+    "depositNote": "Stripe deposit: held as a simple card authorisation with no charge, adjusted to the real value of your equipment.",
+    "estimatedEarnings": "Your estimated net earnings",
+    "noHiddenFee": "No hidden fees",
+    "monthlyRevenue": "Estimated monthly revenue",
+    "perMonth": "€ / month",
+    "yearlyBefore": "That is about",
+    "yearlyAfter": "per year for a few days of idle time.",
+    "benefit": {
+      "depositTitle": "Stripe card hold:",
+      "depositText": "Your equipment is covered up to {{amount}} € without charging the renter.",
+      "contractTitle": "Time-stamped digital contract:",
+      "contractText": "date and time recorded with the booking, photo inspection included.",
+      "passportTitle": "QR Code passport:",
+      "passportText": "Key handover in 10 seconds flat."
+    },
+    "cta": "Post this listing now",
+    "ctaNote": "Free posting in under 2 minutes · Business or private lender"
+  },
+  "preset": {
+    "perfo": { "name": "SDS Max Pro Demolition Hammer" },
+    "drone": { "name": "DJI Mini Pro 4K Stabilised Drone" },
+    "sono": { "name": "1500W Bluetooth PA System + Mics" },
+    "motoculteur": { "name": "7HP Petrol Rotary Tiller" },
+    "remorque": { "name": "750kg Twin-Axle Box Trailer" },
+    "vtt": { "name": "Full-Suspension Electric Mountain Bike 29\"" }
+  },
+  "privacy": {
+    "title": "My personal data",
+    "subtitle": "Under the GDPR, you can retrieve all the data in your account or request its permanent deletion at any time, without justification.",
+    "export": "Export my data (JSON)",
+    "exporting": "Preparing the export…",
+    "deleteAccount": "Delete my account",
+    "warning": {
+      "title": "This action is permanent and immediate.",
+      "listings": "your listings and their photos are deleted;",
+      "tenantBookings": "your bookings as a renter are deleted;",
+      "ownerBookings": "bookings where you are the lender are kept without your contact details (legal obligation to retain contracts);",
+      "account": "your account and your login are deleted.",
+      "activeBooking": "If a rental is still in progress, deletion will be refused until the inspection and the deposit are completed."
+    },
+    "confirmLabel": "Type DELETE to confirm",
+    "confirmWord": "DELETE",
+    "deleting": "Deleting…",
+    "deleteForever": "Delete permanently",
+    "cancel": "Cancel",
+    "cancelAria": "Cancel deletion",
+    "errors": {
+      "session": "Your session has expired. Sign in again and retry.",
+      "generic": "Something went wrong.",
+      "export": "The export could not be generated.",
+      "delete": "Account deletion failed."
+    },
+    "info": {
+      "exported": "Your export has been downloaded.",
+      "deleted": "Your account has been deleted. Redirecting…"
+    }
+  }
+}

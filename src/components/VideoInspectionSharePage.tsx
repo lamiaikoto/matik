@@ -17,10 +17,9 @@ import {
   Trash2,
   Video,
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { MatikLogo } from './MatikLogo';
 import {
-  VIDEO_INSPECTION_CATEGORY_LABELS,
-  VIDEO_INSPECTION_TYPE_SHORT,
   VideoInspection,
   buildInspectionShareUrl,
   deleteInspection,
@@ -61,6 +60,7 @@ export const VideoInspectionSharePage: React.FC<VideoInspectionSharePageProps> =
   id,
   onNavigateHome,
 }) => {
+  const { t } = useTranslation('video');
   const [inspection, setInspection] = useState<VideoInspection | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -80,9 +80,7 @@ export const VideoInspectionSharePage: React.FC<VideoInspectionSharePageProps> =
       if (cancelled) return;
 
       if (!row) {
-        setError(
-          "Cet état des lieux est introuvable. Vérifiez que le lien est complet, ou demandez un nouveau lien à la personne qui vous l'a envoyé."
-        );
+        setError(t('share.notFound'));
       } else {
         setInspection(row);
       }
@@ -106,9 +104,7 @@ export const VideoInspectionSharePage: React.FC<VideoInspectionSharePageProps> =
   const handleValidate = useCallback(async () => {
     if (!inspection || inspection.client_validated_at) return;
 
-    const confirmed = window.confirm(
-      "Confirmez-vous avoir visionné cette vidéo et accepter l'état des lieux tel qu'il est décrit ? Cette validation sera horodatée."
-    );
+    const confirmed = window.confirm(t('share.confirmValidate'));
     if (!confirmed) return;
 
     setValidating(true);
@@ -117,7 +113,7 @@ export const VideoInspectionSharePage: React.FC<VideoInspectionSharePageProps> =
     const validatedAt = await validateVideoInspection(inspection.id);
 
     if (!validatedAt) {
-      setValidationError('La validation n’a pas pu être enregistrée. Réessayez dans quelques instants.');
+      setValidationError(t('share.validationFailed'));
       setValidating(false);
       return;
     }
@@ -130,9 +126,7 @@ export const VideoInspectionSharePage: React.FC<VideoInspectionSharePageProps> =
     if (!inspection || deleting) return;
 
     const confirmed = window.confirm(
-      inspection.client_validated_at
-        ? 'Supprimer définitivement cet état des lieux validé ? La vidéo et l’enregistrement seront retirés ; cette action est irréversible.'
-        : 'Supprimer définitivement cet état des lieux ? La vidéo et l’enregistrement seront retirés.'
+      inspection.client_validated_at ? t('share.confirmDeleteValidated') : t('share.confirmDelete')
     );
     if (!confirmed) return;
 
@@ -140,7 +134,7 @@ export const VideoInspectionSharePage: React.FC<VideoInspectionSharePageProps> =
     setDeleteError(null);
     const result = await deleteInspection(inspection.id);
     if (!result.success) {
-      setDeleteError(result.error || 'Suppression impossible. Réessayez dans quelques instants.');
+      setDeleteError(result.error || t('share.deleteFailed'));
       setDeleting(false);
       return;
     }
@@ -158,7 +152,7 @@ export const VideoInspectionSharePage: React.FC<VideoInspectionSharePageProps> =
           <MatikLogo size="sm" onClick={onNavigateHome} />
           <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-widest text-slate-500">
             <Video className="w-3.5 h-3.5 text-amber-600" />
-            État des lieux vidéo
+            {t('share.headerBadge')}
           </span>
         </div>
       </header>
@@ -170,20 +164,20 @@ export const VideoInspectionSharePage: React.FC<VideoInspectionSharePageProps> =
           className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 hover:text-slate-900 transition-colors cursor-pointer"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
-          Aller sur Matikilou
+          {t('share.goToSite')}
         </button>
 
         {loading && (
           <div className="rounded-3xl border border-slate-200 bg-white p-10 flex flex-col items-center gap-3 text-slate-500">
             <Loader2 className="w-6 h-6 animate-spin text-amber-500" />
-            <p className="text-xs font-semibold">Chargement de l’état des lieux…</p>
+            <p className="text-xs font-semibold">{t('share.loading')}</p>
           </div>
         )}
 
         {!loading && error && (
           <div className="rounded-3xl border border-red-200 bg-red-50 p-8 space-y-3 text-center">
             <AlertCircle className="w-8 h-8 text-red-500 mx-auto" />
-            <h1 className="text-sm font-black text-red-900">Lien indisponible</h1>
+            <h1 className="text-sm font-black text-red-900">{t('share.unavailableTitle')}</h1>
             <p className="text-xs text-red-800 leading-relaxed max-w-md mx-auto">
               {typeof error === 'object' && error !== null
                 ? (error as any).message || (error as any).error || JSON.stringify(error)
@@ -194,7 +188,7 @@ export const VideoInspectionSharePage: React.FC<VideoInspectionSharePageProps> =
               onClick={onNavigateHome}
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-950 text-white text-xs font-bold uppercase tracking-wider hover:bg-slate-800 transition-colors cursor-pointer"
             >
-              Retour à l’accueil
+              {t('share.backHome')}
             </button>
           </div>
         )}
@@ -207,21 +201,21 @@ export const VideoInspectionSharePage: React.FC<VideoInspectionSharePageProps> =
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 text-[10px] font-extrabold uppercase tracking-widest">
                     <Film className="w-3 h-3" />
-                    {VIDEO_INSPECTION_TYPE_SHORT[inspection.inspection_type]}
+                    {t(`typeShort.${inspection.inspection_type}`)}
                   </span>
                   <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 text-[10px] font-bold text-slate-200">
                     <Tag className="w-3 h-3 text-amber-300" />
-                    {VIDEO_INSPECTION_CATEGORY_LABELS[inspection.category]}
+                    {t(`category.${inspection.category}`)}
                   </span>
                   {isValidated ? (
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/40 text-[10px] font-extrabold text-emerald-300 uppercase tracking-wider">
                       <BadgeCheck className="w-3.5 h-3.5" />
-                      Validé par le client
+                      {t('share.validatedByClient')}
                     </span>
                   ) : (
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 text-[10px] font-bold text-slate-200">
                       <Clock className="w-3 h-3 text-amber-300" />
-                      En attente de validation
+                      {t('share.pendingValidation')}
                     </span>
                   )}
                 </div>
@@ -239,7 +233,7 @@ export const VideoInspectionSharePage: React.FC<VideoInspectionSharePageProps> =
                   preload="metadata"
                   className="w-full max-h-[70vh] bg-black"
                 >
-                  Votre navigateur ne permet pas la lecture vidéo.
+                  {t('share.videoUnsupported')}
                 </video>
               </div>
 
@@ -248,7 +242,7 @@ export const VideoInspectionSharePage: React.FC<VideoInspectionSharePageProps> =
                 <div className="rounded-2xl border border-amber-200 bg-amber-50/70 px-4 py-3.5 space-y-2">
                   <div className="flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-widest text-amber-900">
                     <ShieldCheck className="w-4 h-4" />
-                    Horodatage serveur certifié
+                    {t('share.certifiedTimestamp')}
                   </div>
                   <p className="text-sm font-bold text-slate-950">
                     {formatInspectionDate(inspection.server_timestamp, inspection.timezone)}
@@ -256,7 +250,7 @@ export const VideoInspectionSharePage: React.FC<VideoInspectionSharePageProps> =
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-600">
                     <span className="inline-flex items-center gap-1">
                       <Clock className="w-3 h-3 text-amber-700" />
-                      Fuseau : {inspection.timezone || 'Europe/Paris'}
+                      {t('share.timezone', { tz: inspection.timezone || 'Europe/Paris' })}
                     </span>
                     {inspection.location_label && (
                       <span className="inline-flex items-center gap-1">
@@ -266,15 +260,14 @@ export const VideoInspectionSharePage: React.FC<VideoInspectionSharePageProps> =
                     )}
                   </div>
                   <p className="text-[10px] text-slate-500 leading-relaxed">
-                    Cette date provient de l’infrastructure Matikilou (et non de l’horloge du téléphone).
-                    Elle est également incrustée dans la vidéo.
+                    {t('share.timestampHint')}
                   </p>
                 </div>
 
                 {inspection.notes && (
                   <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3.5 space-y-1.5">
                     <div className="text-[10px] font-extrabold uppercase tracking-widest text-slate-500">
-                      Notes / observations
+                      {t('share.notesTitle')}
                     </div>
                     <p className="text-xs text-slate-800 leading-relaxed whitespace-pre-wrap">
                       {inspection.notes}
@@ -285,7 +278,7 @@ export const VideoInspectionSharePage: React.FC<VideoInspectionSharePageProps> =
                 {/* Partage */}
                 <div className="rounded-2xl border border-slate-200 bg-white px-4 py-3.5 space-y-2">
                   <div className="text-[10px] font-extrabold uppercase tracking-widest text-slate-500">
-                    Lien de partage
+                    {t('share.shareLinkTitle')}
                   </div>
                   <div className="text-[11px] font-mono text-slate-600 break-all">
                     {buildInspectionShareUrl(inspection.id)}
@@ -296,11 +289,10 @@ export const VideoInspectionSharePage: React.FC<VideoInspectionSharePageProps> =
                     className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-950 hover:bg-slate-800 text-white text-[11px] font-bold uppercase tracking-wider transition-colors cursor-pointer"
                   >
                     {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                    {copied ? 'Lien copié' : 'Copier le lien pour le client'}
+                    {copied ? t('share.linkCopied') : t('share.copyLink')}
                   </button>
                   <p className="text-[10px] text-slate-500 leading-relaxed">
-                    Envoyez ce lien par SMS, WhatsApp, e-mail ou via la messagerie de la réservation.
-                    Aucun appel téléphonique n’est nécessaire.
+                    {t('share.shareHint')}
                   </p>
                 </div>
 
@@ -318,16 +310,17 @@ export const VideoInspectionSharePage: React.FC<VideoInspectionSharePageProps> =
                         <CheckCircle2 className="w-5 h-5" />
                       </div>
                       <div className="space-y-1">
-                        <p className="text-sm font-black text-emerald-900">Validé par le client</p>
+                        <p className="text-sm font-black text-emerald-900">{t('share.validatedByClient')}</p>
                         <p className="text-[11px] text-emerald-800">
-                          Validation enregistrée le{' '}
-                          {formatInspectionDate(
-                            inspection.client_validated_at || inspection.server_timestamp,
-                            inspection.timezone
-                          )}
+                          {t('share.validatedOn', {
+                            date: formatInspectionDate(
+                              inspection.client_validated_at || inspection.server_timestamp,
+                              inspection.timezone
+                            ),
+                          })}
                         </p>
                         <p className="text-[10px] text-emerald-700 leading-relaxed">
-                          Cette validation est horodatée côté serveur et ne peut plus être modifiée.
+                          {t('share.validatedHint')}
                         </p>
                       </div>
                     </div>
@@ -338,12 +331,9 @@ export const VideoInspectionSharePage: React.FC<VideoInspectionSharePageProps> =
                           <CalendarCheck2 className="w-5 h-5" />
                         </div>
                         <div className="space-y-1">
-                          <p className="text-sm font-black text-slate-950">
-                            Confirmer et valider cet état des lieux
-                          </p>
+                          <p className="text-sm font-black text-slate-950">{t('share.confirmTitle')}</p>
                           <p className="text-[11px] text-slate-600 leading-relaxed">
-                            En validant, vous attestez avoir visionné la vidéo et accepté l’état décrit.
-                            La date et l’heure de votre validation seront enregistrées.
+                            {t('share.confirmText')}
                           </p>
                         </div>
                       </div>
@@ -367,7 +357,7 @@ export const VideoInspectionSharePage: React.FC<VideoInspectionSharePageProps> =
                         ) : (
                           <CheckCircle2 className="w-4 h-4" />
                         )}
-                        {validating ? 'Validation en cours…' : 'Confirmer et valider cet état des lieux'}
+                        {validating ? t('share.validating') : t('share.confirmCta')}
                       </button>
                     </>
                   )}
@@ -389,15 +379,13 @@ export const VideoInspectionSharePage: React.FC<VideoInspectionSharePageProps> =
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                       {deleting
-                        ? 'Suppression…'
+                        ? t('share.deleting')
                         : isValidated
-                          ? 'Supprimer cette preuve validée'
-                          : 'Supprimer cet état des lieux'}
+                          ? t('share.deleteValidated')
+                          : t('share.deleteInspection')}
                     </button>
                     <p className="text-[10px] leading-relaxed text-slate-500">
-                      {isValidated
-                        ? 'La vidéo validée ne peut plus être modifiée ou remplacée ; seule cette suppression définitive est proposée.'
-                        : 'La suppression retire la vidéo du stockage et l’enregistrement associé.'}
+                      {isValidated ? t('share.deleteHintValidated') : t('share.deleteHint')}
                     </p>
                   </div>
                 </div>
@@ -407,9 +395,7 @@ export const VideoInspectionSharePage: React.FC<VideoInspectionSharePageProps> =
             <div className="rounded-2xl border border-slate-200 bg-white px-4 py-3 flex items-start gap-2.5">
               <Lock className="w-4 h-4 text-slate-500 shrink-0 mt-0.5" />
               <p className="text-[10px] leading-relaxed text-slate-500">
-                Ce lien est privé et non listé : il n’apparaît ni dans le catalogue ni dans les moteurs de
-                recherche. Toute personne disposant du lien peut visionner la vidéo — transmettez-le
-                uniquement aux parties concernées.
+                {t('share.privacyNote')}
               </p>
             </div>
           </>
@@ -418,16 +404,16 @@ export const VideoInspectionSharePage: React.FC<VideoInspectionSharePageProps> =
         {!loading && deleted && (
           <div className="rounded-3xl border border-emerald-200 bg-emerald-50 p-8 space-y-4 text-center">
             <CheckCircle2 className="w-10 h-10 text-emerald-600 mx-auto" />
-            <h1 className="text-sm font-black text-emerald-900">État des lieux supprimé</h1>
+            <h1 className="text-sm font-black text-emerald-900">{t('share.deletedTitle')}</h1>
             <p className="text-xs text-emerald-800 leading-relaxed max-w-md mx-auto">
-              La vidéo et son enregistrement ont été retirés du stockage. Ce lien ne pointe plus vers aucune preuve.
+              {t('share.deletedText')}
             </p>
             <button
               type="button"
               onClick={onNavigateHome}
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-950 text-white text-xs font-bold uppercase tracking-wider hover:bg-slate-800 transition-colors cursor-pointer"
             >
-              Retour à l’accueil
+              {t('share.backHome')}
             </button>
           </div>
         )}
@@ -435,10 +421,10 @@ export const VideoInspectionSharePage: React.FC<VideoInspectionSharePageProps> =
 
       <footer className="border-t border-slate-200 bg-white">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-[10px] text-slate-500">
-          <span>© {new Date().getFullYear()} Matikilou — État des lieux vidéo horodaté.</span>
+          <span>© {new Date().getFullYear()} {t('share.footerCopyright')}</span>
           <span className="inline-flex items-center gap-1.5">
             <ShieldCheck className="w-3 h-3 text-emerald-600" />
-            Preuve horodatée par l’infrastructure Matik
+            {t('share.footerProof')}
           </span>
         </div>
       </footer>

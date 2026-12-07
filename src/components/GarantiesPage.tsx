@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   ShieldCheck,
   CreditCard,
@@ -6,16 +7,11 @@ import {
   RefreshCw,
   CheckCircle2,
   Lock,
-  Download,
   Eye,
-  ArrowRight,
-  HelpCircle,
   QrCode,
-  Sparkles,
   Building2,
   User,
   Printer,
-  Check,
   FileCheck,
 } from 'lucide-react';
 import { CurrentUser } from '../types';
@@ -31,6 +27,7 @@ export const GarantiesPage: React.FC<GarantiesPageProps> = ({
   onExploreCatalog,
   currentUser,
 }) => {
+  const { t } = useTranslation('legal');
   const [isContractModalOpen, setIsContractModalOpen] = useState(false);
   const [usePersonalData, setUsePersonalData] = useState(false);
 
@@ -44,19 +41,18 @@ export const GarantiesPage: React.FC<GarantiesPageProps> = ({
         <div className="text-center max-w-3xl mx-auto space-y-4">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold">
             <ShieldCheck className="w-4 h-4 text-emerald-600" />
-            <span>Sécurité & Transparence Matik</span>
+            <span>{t('garanties.hero.badge')}</span>
           </div>
 
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-950 tracking-tight leading-tight">
-            Caution Stripe, état des lieux & <br />
+            {t('garanties.hero.titleLine1')} <br />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-600 via-amber-700 to-amber-800">
-              contrats numériques de mise en relation
+              {t('garanties.hero.titleLine2')}
             </span>
           </h1>
 
           <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl mx-auto">
-            Louer du matériel professionnel ou particulier suppose des règles claires.
-            Découvrez les mécanismes techniques et contractuels mis en place pour encadrer chaque transaction.
+            {t('garanties.hero.intro')}
           </p>
         </div>
 
@@ -65,27 +61,27 @@ export const GarantiesPage: React.FC<GarantiesPageProps> = ({
           <div className="p-5 rounded-2xl bg-white border border-slate-200/90 shadow-sm flex items-start gap-3">
             <Lock className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
             <div>
-              <div className="text-sm font-bold text-slate-950">Empreinte Stripe sécurisée</div>
+              <div className="text-sm font-bold text-slate-950">{t('garanties.strip.stripeTitle')}</div>
               <p className="text-[11px] text-slate-600 leading-relaxed mt-0.5">
-                Pré-autorisation posée par Stripe, sans prélèvement au moment de la réservation.
+                {t('garanties.strip.stripeText')}
               </p>
             </div>
           </div>
           <div className="p-5 rounded-2xl bg-white border border-slate-200/90 shadow-sm flex items-start gap-3">
             <Eye className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
             <div>
-              <div className="text-sm font-bold text-slate-950">État des lieux photo contradictoire</div>
+              <div className="text-sm font-bold text-slate-950">{t('garanties.strip.inspectionTitle')}</div>
               <p className="text-[11px] text-slate-600 leading-relaxed mt-0.5">
-                Photos datées au départ et au retour, annexées au contrat et consultables par les deux parties.
+                {t('garanties.strip.inspectionText')}
               </p>
             </div>
           </div>
           <div className="p-5 rounded-2xl bg-white border border-slate-200/90 shadow-sm flex items-start gap-3">
             <FileText className="w-5 h-5 text-blue-600 shrink-0 mt-0.5" />
             <div>
-              <div className="text-sm font-bold text-slate-950">Contrat numérique de location</div>
+              <div className="text-sm font-bold text-slate-950">{t('garanties.strip.contractTitle')}</div>
               <p className="text-[11px] text-slate-600 leading-relaxed mt-0.5">
-                Contrat généré par la plateforme, daté et adressé aux deux parties par e-mail.
+                {t('garanties.strip.contractText')}
               </p>
             </div>
           </div>
@@ -97,19 +93,20 @@ export const GarantiesPage: React.FC<GarantiesPageProps> = ({
             <div className="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center">
               <CreditCard className="w-6 h-6" />
             </div>
-            <h3 className="text-lg font-bold text-slate-950">01. Caution Stripe Sans Débit</h3>
+            <h3 className="text-lg font-bold text-slate-950">{t('garanties.pillars.depositTitle')}</h3>
             <p className="text-xs text-slate-600 leading-relaxed">
-              Une simple pré-autorisation bancaire (hold) est effectuée sur la carte du locataire.
-              <strong> Aucun euro n'est prélevé</strong> de votre compte lors de la réservation.
+              {t('garanties.pillars.depositTextBefore')}
+              <strong> {t('garanties.pillars.depositTextStrong')}</strong>{' '}
+              {t('garanties.pillars.depositTextAfter')}
             </p>
             <ul className="text-xs text-slate-600 space-y-2 pt-2 border-t border-slate-100">
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>Montant fixé librement par le propriétaire du matériel</span>
+                <span>{t('garanties.pillars.depositItem1')}</span>
               </li>
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>Pré-autorisation traitée par Stripe (3D Secure selon la banque)</span>
+                <span>{t('garanties.pillars.depositItem2')}</span>
               </li>
             </ul>
           </div>
@@ -118,19 +115,18 @@ export const GarantiesPage: React.FC<GarantiesPageProps> = ({
             <div className="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-200 text-blue-600 flex items-center justify-center">
               <FileText className="w-6 h-6" />
             </div>
-            <h3 className="text-lg font-bold text-slate-950">02. Contrat numérique de mise en relation</h3>
+            <h3 className="text-lg font-bold text-slate-950">{t('garanties.pillars.contractTitle')}</h3>
             <p className="text-xs text-slate-600 leading-relaxed">
-              Dès la validation de votre réservation, un contrat numérique de mise en relation, régi par le droit français,
-              est généré et adressé aux deux parties par e-mail. La date et l'heure de validation sont enregistrées avec la réservation.
+              {t('garanties.pillars.contractText')}
             </p>
             <ul className="text-xs text-slate-600 space-y-2 pt-2 border-t border-slate-100">
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>Articles 1713 et suivants du Code civil</span>
+                <span>{t('garanties.pillars.contractItem1')}</span>
               </li>
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>Date et heure enregistrées avec la réservation</span>
+                <span>{t('garanties.pillars.contractItem2')}</span>
               </li>
             </ul>
           </div>
@@ -139,19 +135,18 @@ export const GarantiesPage: React.FC<GarantiesPageProps> = ({
             <div className="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center">
               <RefreshCw className="w-6 h-6" />
             </div>
-            <h3 className="text-lg font-bold text-slate-950">03. Restitution & Levée d'Empreinte</h3>
+            <h3 className="text-lg font-bold text-slate-950">{t('garanties.pillars.returnTitle')}</h3>
             <p className="text-xs text-slate-600 leading-relaxed">
-              Le retour s'effectue avec un état des lieux contradictoire.
-              L'empreinte bancaire est libérée par le loueur après validation du retour, sans frais de plateforme.
+              {t('garanties.pillars.returnText')}
             </p>
             <ul className="text-xs text-slate-600 space-y-2 pt-2 border-t border-slate-100">
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>Contrôle rapide par QR Code de clôture</span>
+                <span>{t('garanties.pillars.returnItem1')}</span>
               </li>
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>Levée de l'empreinte déclenchée par le loueur après contrôle</span>
+                <span>{t('garanties.pillars.returnItem2')}</span>
               </li>
             </ul>
           </div>
@@ -161,14 +156,13 @@ export const GarantiesPage: React.FC<GarantiesPageProps> = ({
         <div className="p-8 sm:p-10 rounded-3xl bg-white border border-slate-200/90 shadow-sm space-y-8">
           <div className="max-w-3xl space-y-2">
             <span className="text-xs font-bold text-amber-700 uppercase tracking-wider">
-              Mécanisme Technologique
+              {t('garanties.mechanism.kicker')}
             </span>
             <h2 className="text-2xl sm:text-3xl font-bold text-slate-950">
-              Comment fonctionne concrètement l'empreinte bancaire Stripe ?
+              {t('garanties.mechanism.title')}
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              Contrairement aux dépôts de garantie classiques encaissés puis remboursés plusieurs semaines après,
-              Matik s'appuie sur l'autorisation bancaire de Stripe : le montant est réservé sur la carte, sans être capturé.
+              {t('garanties.mechanism.text')}
             </p>
           </div>
 
@@ -178,44 +172,52 @@ export const GarantiesPage: React.FC<GarantiesPageProps> = ({
               <div className="w-8 h-8 rounded-xl bg-amber-400 text-slate-950 font-bold flex items-center justify-center text-xs">
                 1
               </div>
-              <div className="font-bold text-slate-950 text-sm">Saisie de la carte</div>
+              <div className="font-bold text-slate-950 text-sm">{t('garanties.mechanism.step1Title')}</div>
               <p className="text-slate-600 text-[11px] leading-relaxed">
-                Le locataire renseigne sa carte sur la page sécurisée Stripe 3DS v2 reçue par email.
+                {t('garanties.mechanism.step1Text')}
               </p>
-              <div className="text-[11px] text-emerald-700 font-bold tabular-nums">Débit bancaire : 0,00 €</div>
+              <div className="text-[11px] text-emerald-700 font-bold tabular-nums">
+                {t('garanties.mechanism.step1Footer')}
+              </div>
             </div>
 
             <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
               <div className="w-8 h-8 rounded-xl bg-amber-400 text-slate-950 font-bold flex items-center justify-center text-xs">
                 2
               </div>
-              <div className="font-bold text-slate-950 text-sm">Réservation de caution</div>
+              <div className="font-bold text-slate-950 text-sm">{t('garanties.mechanism.step2Title')}</div>
               <p className="text-slate-600 text-[11px] leading-relaxed">
-                Une empreinte bancaire est posée sur la carte du locataire pour le montant fixé par le loueur (ex: 300 €, 500 € ou 1 500 €).
+                {t('garanties.mechanism.step2Text')}
               </p>
-              <div className="text-[11px] text-amber-700 font-bold">Statut : Pré-autorisation sans débit</div>
+              <div className="text-[11px] text-amber-700 font-bold">
+                {t('garanties.mechanism.step2Footer')}
+              </div>
             </div>
 
             <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
               <div className="w-8 h-8 rounded-xl bg-amber-400 text-slate-950 font-bold flex items-center justify-center text-xs">
                 3
               </div>
-              <div className="font-bold text-slate-950 text-sm">Chantier & Utilisation</div>
+              <div className="font-bold text-slate-950 text-sm">{t('garanties.mechanism.step3Title')}</div>
               <p className="text-slate-600 text-[11px] leading-relaxed">
-                Le locataire utilise le matériel conformément aux consignes du loueur. Chaque partie vérifie ses propres assurances.
+                {t('garanties.mechanism.step3Text')}
               </p>
-              <div className="text-[11px] text-blue-700 font-bold">Période de location active</div>
+              <div className="text-[11px] text-blue-700 font-bold">
+                {t('garanties.mechanism.step3Footer')}
+              </div>
             </div>
 
             <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
               <div className="w-8 h-8 rounded-xl bg-amber-400 text-slate-950 font-bold flex items-center justify-center text-xs">
                 4
               </div>
-              <div className="font-bold text-slate-950 text-sm">Restitution & Levée</div>
+              <div className="font-bold text-slate-950 text-sm">{t('garanties.mechanism.step4Title')}</div>
               <p className="text-slate-600 text-[11px] leading-relaxed">
-                Après l'état des lieux contradictoire, le loueur libère l'empreinte bancaire depuis son espace.
+                {t('garanties.mechanism.step4Text')}
               </p>
-              <div className="text-[11px] text-emerald-700 font-bold">Libération après validation du retour</div>
+              <div className="text-[11px] text-emerald-700 font-bold">
+                {t('garanties.mechanism.step4Footer')}
+              </div>
             </div>
           </div>
         </div>
@@ -226,13 +228,13 @@ export const GarantiesPage: React.FC<GarantiesPageProps> = ({
             <div className="space-y-1">
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">
                 <FileCheck className="w-3.5 h-3.5 text-amber-600" />
-                <span>Cadre Juridique</span>
+                <span>{t('garanties.contract.kicker')}</span>
               </div>
               <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight">
-                Modèle indicatif de contrat numérique de mise en relation
+                {t('garanties.contract.title')}
               </h2>
               <p className="text-xs sm:text-sm text-slate-500">
-                Contrat de location régi par les articles 1713 et suivants du Code civil français.
+                {t('garanties.contract.subtitle')}
               </p>
             </div>
 
@@ -247,7 +249,9 @@ export const GarantiesPage: React.FC<GarantiesPageProps> = ({
                       : 'bg-slate-100 text-slate-700 hover:text-slate-950 border-slate-200'
                   }`}
                 >
-                  {usePersonalData ? '✓ Vue personnalisée avec mon profil' : 'Prévisualiser avec mes données'}
+                  {usePersonalData
+                    ? t('garanties.contract.personalDataOn')
+                    : t('garanties.contract.personalDataOff')}
                 </button>
               )}
 
@@ -257,7 +261,7 @@ export const GarantiesPage: React.FC<GarantiesPageProps> = ({
                 className="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition-all cursor-pointer shadow-sm shadow-amber-400/20"
               >
                 <Eye className="w-4 h-4 text-slate-950" />
-                <span>Ouvrir le contrat complet</span>
+                <span>{t('garanties.contract.openFull')}</span>
               </button>
             </div>
           </div>
@@ -268,15 +272,15 @@ export const GarantiesPage: React.FC<GarantiesPageProps> = ({
             <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-200 gap-2">
               <div className="space-y-0.5">
                 <div className="text-[11px] font-bold text-amber-800 uppercase tracking-wider">
-                  CONTRAT NUMÉRIQUE DE MISE EN RELATION · MISE À DISPOSITION DE MATÉRIEL & CAUTION
+                  {t('garanties.contract.docTitle')}
                 </div>
                 <div className="text-xs text-slate-500 font-medium">
-                  Document dématérialisé généré par la plateforme Matik, intermédiaire technique
+                  {t('garanties.contract.docSubtitle')}
                 </div>
               </div>
               <div className="text-right">
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white border border-slate-200 text-[11px] font-semibold text-slate-700">
-                  RÉF : CONTRAT-MATIK-[ANNÉE]-[ID_UNIQUE]
+                  {t('garanties.contract.docRef')}
                 </span>
               </div>
             </div>
@@ -287,7 +291,7 @@ export const GarantiesPage: React.FC<GarantiesPageProps> = ({
               <div className="space-y-2">
                 <div className="flex items-center gap-1.5 text-xs font-bold text-slate-900 uppercase tracking-wide">
                   <Building2 className="w-4 h-4 text-amber-600" />
-                  <span>Partie 1 : Le Loueur (Propriétaire / Bailleur)</span>
+                  <span>{t('garanties.contract.party1Title')}</span>
                 </div>
 
                 {usePersonalData && hasLoueurProfile ? (
@@ -299,11 +303,12 @@ export const GarantiesPage: React.FC<GarantiesPageProps> = ({
                     </div>
                     {currentUser && 'siret' in currentUser && (
                       <div className="text-slate-600">
-                        SIRET : <span className="font-semibold">{currentUser.siret}</span>
+                        {t('garanties.contract.siretLabel')} :{' '}
+                        <span className="font-semibold">{currentUser.siret}</span>
                       </div>
                     )}
                     <div className="text-slate-600">
-                      Responsable :{' '}
+                      {t('garanties.contract.managerLabel')} :{' '}
                       <span className="font-semibold">
                         {currentUser && 'name' in currentUser
                           ? currentUser.name
@@ -317,13 +322,13 @@ export const GarantiesPage: React.FC<GarantiesPageProps> = ({
                 ) : (
                   <div className="space-y-1.5 text-slate-600 bg-slate-50 p-3 rounded-lg border border-dashed border-slate-300">
                     <div className="text-slate-800 font-semibold italic">
-                      [Raison sociale ou Nom & Prénom du Loueur]
+                      {t('garanties.contract.party1NamePlaceholder')}
                     </div>
                     <div className="text-[11px] text-slate-500">
-                      [Numéro SIRET si Professionnel ou Pièce d'identité vérifiée si Particulier]
+                      {t('garanties.contract.party1IdPlaceholder')}
                     </div>
                     <div className="text-[11px] text-slate-500">
-                      [Adresse du dépôt / Atelier de retrait] · [E-mail de contact & Téléphone]
+                      {t('garanties.contract.party1ContactPlaceholder')}
                     </div>
                   </div>
                 )}
@@ -333,18 +338,18 @@ export const GarantiesPage: React.FC<GarantiesPageProps> = ({
               <div className="space-y-2">
                 <div className="flex items-center gap-1.5 text-xs font-bold text-slate-900 uppercase tracking-wide">
                   <User className="w-4 h-4 text-emerald-600" />
-                  <span>Partie 2 : Le Locataire (Emprunteur / Preneur)</span>
+                  <span>{t('garanties.contract.party2Title')}</span>
                 </div>
 
                 <div className="space-y-1.5 text-slate-600 bg-slate-50 p-3 rounded-lg border border-dashed border-slate-300">
                   <div className="text-slate-800 font-semibold italic">
-                    [Nom, Prénom ou Société du Locataire]
+                    {t('garanties.contract.party2NamePlaceholder')}
                   </div>
                   <div className="text-[11px] text-slate-500">
-                    [Statut : Particulier ou Entreprise cliente avec contact habilité]
+                    {t('garanties.contract.party2StatusPlaceholder')}
                   </div>
                   <div className="text-[11px] text-slate-500">
-                    [E-mail de notification] · [Téléphone mobile vérifié pour SMS 3DS]
+                    {t('garanties.contract.party2ContactPlaceholder')}
                   </div>
                 </div>
               </div>
@@ -354,37 +359,40 @@ export const GarantiesPage: React.FC<GarantiesPageProps> = ({
             <div className="space-y-3">
               <div className="p-4 rounded-xl bg-white border border-slate-200 space-y-1.5">
                 <div className="text-slate-950 font-bold text-xs uppercase tracking-wide">
-                  Article 1 · Objet de la mise à disposition & état contradictoire
+                  {t('garanties.contract.article1Title')}
                 </div>
                 <p className="text-slate-600 leading-relaxed text-xs">
-                  Le Loueur met à disposition du Locataire l'équipement référencé :{' '}
-                  <span className="font-semibold text-slate-800 italic">[Désignation précise, marque, modèle, n° de série et accessoires inventoriés]</span>.
-                  Un contrôle contradictoire de départ atteste du bon état de marche, de propreté et de la présence des accessoires inventoriés.
-                  Le Loueur demeure seul responsable de la conformité, de l'état et de l'adéquation du matériel à l'usage prévu ;
-                  Matik n'effectue aucun contrôle technique et n'intervient pas dans la vérification des normes applicables au matériel.
+                  {t('garanties.contract.article1TextBefore')}{' '}
+                  <span className="font-semibold text-slate-800 italic">
+                    {t('garanties.contract.article1Ref')}
+                  </span>
+                  {t('garanties.contract.article1TextAfter')}
                 </p>
               </div>
 
               <div className="p-4 rounded-xl bg-white border border-slate-200 space-y-1.5">
                 <div className="text-slate-950 font-bold text-xs uppercase tracking-wide">
-                  Article 2 · Cautionnement et empreinte bancaire Stripe non débitée
+                  {t('garanties.contract.article2Title')}
                 </div>
                 <p className="text-slate-600 leading-relaxed text-xs">
-                  Le Locataire souscrit une pré-autorisation bancaire obligatoire d'un montant de{' '}
-                  <span className="font-semibold text-amber-700 italic">[Montant de la caution fixé par le loueur en euros]</span>{' '}
-                  auprès de l'opérateur de paiement Stripe. Aucun débit effectif n'est opéré sur le compte bancaire du Locataire.
-                  Cette empreinte sert exclusivement de gage en cas de détérioration constatée lors du retour ou de non-restitution du matériel.
+                  {t('garanties.contract.article2TextBefore')}{' '}
+                  <span className="font-semibold text-amber-700 italic">
+                    {t('garanties.contract.article2Ref')}
+                  </span>{' '}
+                  {t('garanties.contract.article2TextAfter')}
                 </p>
               </div>
 
               <div className="p-4 rounded-xl bg-white border border-slate-200 space-y-1.5">
                 <div className="text-slate-950 font-bold text-xs uppercase tracking-wide">
-                  Article 3 · Restitution, clôture et levée de l'empreinte
+                  {t('garanties.contract.article3Title')}
                 </div>
                 <p className="text-slate-600 leading-relaxed text-xs">
-                  À l'échéance de la période de location convenue (<span className="italic font-semibold text-slate-800">[Date de début au Date de restitution]</span>),
-                  le matériel est restitué au lieu convenu. Après l'état des lieux contradictoire de retour, le loueur
-                  libère l'empreinte bancaire depuis son espace.
+                  {t('garanties.contract.article3TextBefore')}{' '}
+                  <span className="italic font-semibold text-slate-800">
+                    {t('garanties.contract.article3Ref')}
+                  </span>
+                  {t('garanties.contract.article3TextAfter')}
                 </p>
               </div>
             </div>
@@ -392,20 +400,28 @@ export const GarantiesPage: React.FC<GarantiesPageProps> = ({
             {/* Signature Blocks Mockup */}
             <div className="pt-2 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="p-3.5 rounded-xl bg-white border border-slate-200 text-xs space-y-1">
-                <div className="text-slate-500 font-semibold text-[11px]">Pour le Loueur :</div>
-                <div className="text-slate-900 font-bold">Validation numérique horodatée</div>
+                <div className="text-slate-500 font-semibold text-[11px]">
+                  {t('garanties.contract.signatureOwnerLabel')}
+                </div>
+                <div className="text-slate-900 font-bold">
+                  {t('garanties.contract.signatureOwnerTitle')}
+                </div>
                 <div className="text-[10px] text-emerald-700 flex items-center gap-1">
                   <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                  <span>Date et heure enregistrées avec la réservation</span>
+                  <span>{t('garanties.contract.signatureOwnerNote')}</span>
                 </div>
               </div>
 
               <div className="p-3.5 rounded-xl bg-white border border-slate-200 text-xs space-y-1">
-                <div className="text-slate-500 font-semibold text-[11px]">Pour le Locataire :</div>
-                <div className="text-slate-900 font-bold">Validation numérique et empreinte 3DS</div>
+                <div className="text-slate-500 font-semibold text-[11px]">
+                  {t('garanties.contract.signatureTenantLabel')}
+                </div>
+                <div className="text-slate-900 font-bold">
+                  {t('garanties.contract.signatureTenantTitle')}
+                </div>
                 <div className="text-[10px] text-emerald-700 flex items-center gap-1">
                   <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                  <span>Validé sans débit immédiat</span>
+                  <span>{t('garanties.contract.signatureTenantNote')}</span>
                 </div>
               </div>
             </div>
@@ -416,13 +432,13 @@ export const GarantiesPage: React.FC<GarantiesPageProps> = ({
         <div className="p-8 sm:p-10 rounded-3xl bg-white border border-slate-200/90 shadow-sm space-y-6">
           <div className="space-y-2">
             <span className="text-xs font-bold text-emerald-700 uppercase tracking-wider">
-              Processus de restitution
+              {t('garanties.return.kicker')}
             </span>
             <h2 className="text-2xl font-bold text-slate-950">
-              Comment se déroule la fin de location ?
+              {t('garanties.return.title')}
             </h2>
             <p className="text-xs sm:text-sm text-slate-600">
-              Une procédure transparente et numérisée chez le loueur partenaire ou particulier.
+              {t('garanties.return.text')}
             </p>
           </div>
 
@@ -431,9 +447,9 @@ export const GarantiesPage: React.FC<GarantiesPageProps> = ({
               <div className="w-8 h-8 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center font-extrabold text-sm shadow-xs">
                 A
               </div>
-              <h4 className="font-bold text-slate-950 text-sm">Scan du QR Code</h4>
+              <h4 className="font-bold text-slate-950 text-sm">{t('garanties.return.stepATitle')}</h4>
               <p className="text-slate-600 leading-relaxed text-xs">
-                À votre arrivée au point de rendez-vous, le loueur scanne le QR code de restitution présent sur votre email de confirmation.
+                {t('garanties.return.stepAText')}
               </p>
             </div>
 
@@ -441,9 +457,9 @@ export const GarantiesPage: React.FC<GarantiesPageProps> = ({
               <div className="w-8 h-8 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center font-extrabold text-sm shadow-xs">
                 B
               </div>
-              <h4 className="font-bold text-slate-950 text-sm">Contrôle contradictoire</h4>
+              <h4 className="font-bold text-slate-950 text-sm">{t('garanties.return.stepBTitle')}</h4>
               <p className="text-slate-600 leading-relaxed text-xs">
-                Vérification rapide du bon état de fonctionnement du matériel, de sa propreté et de la présence des accessoires inventoriés.
+                {t('garanties.return.stepBText')}
               </p>
             </div>
 
@@ -451,9 +467,9 @@ export const GarantiesPage: React.FC<GarantiesPageProps> = ({
               <div className="w-8 h-8 rounded-xl bg-emerald-500 text-white flex items-center justify-center font-extrabold text-sm shadow-xs">
                 C
               </div>
-              <h4 className="font-bold text-slate-950 text-sm">Libération de la caution par le loueur</h4>
+              <h4 className="font-bold text-slate-950 text-sm">{t('garanties.return.stepCTitle')}</h4>
               <p className="text-slate-600 leading-relaxed text-xs">
-                Après validation du retour, le loueur libère l'empreinte bancaire de caution depuis son espace, sans prélèvement si aucun dommage n'est constaté.
+                {t('garanties.return.stepCText')}
               </p>
             </div>
           </div>
@@ -463,10 +479,10 @@ export const GarantiesPage: React.FC<GarantiesPageProps> = ({
         <div className="p-8 sm:p-10 rounded-3xl bg-gradient-to-r from-amber-400 via-amber-300 to-amber-500 text-slate-950 flex flex-col md:flex-row items-center justify-between gap-6 shadow-md">
           <div className="space-y-1 text-center md:text-left">
             <h3 className="text-xl sm:text-2xl font-black tracking-tight">
-              Prêt à louer en toute sérénité ?
+              {t('garanties.cta.title')}
             </h3>
             <p className="text-xs sm:text-sm font-medium text-slate-900 max-w-xl">
-              Choisissez votre matériel parmi les équipements disponibles immédiatement avec caution Stripe sécurisée.
+              {t('garanties.cta.text')}
             </p>
           </div>
 
@@ -476,7 +492,7 @@ export const GarantiesPage: React.FC<GarantiesPageProps> = ({
               onClick={onExploreCatalog}
               className="px-6 py-3 rounded-xl bg-slate-950 text-white hover:bg-slate-900 text-xs font-bold uppercase tracking-wider transition-all cursor-pointer shadow-md"
             >
-              Parcourir le catalogue
+              {t('garanties.cta.button')}
             </button>
           </div>
         </div>
@@ -490,7 +506,7 @@ export const GarantiesPage: React.FC<GarantiesPageProps> = ({
             <div className="flex items-center justify-between pb-4 border-b border-slate-200">
               <div className="flex items-center gap-2">
                 <FileText className="w-5 h-5 text-amber-600" />
-                <h3 className="text-lg font-bold text-slate-950">Contrat numérique de mise en relation</h3>
+                <h3 className="text-lg font-bold text-slate-950">{t('garanties.modal.title')}</h3>
               </div>
               <div className="flex items-center gap-3">
                 <button
@@ -499,14 +515,14 @@ export const GarantiesPage: React.FC<GarantiesPageProps> = ({
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-800 transition-colors cursor-pointer"
                 >
                   <Printer className="w-3.5 h-3.5 text-slate-600" />
-                  <span>Imprimer le modèle</span>
+                  <span>{t('garanties.modal.print')}</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setIsContractModalOpen(false)}
                   className="text-slate-500 hover:text-slate-900 text-xs font-bold cursor-pointer"
                 >
-                  Fermer [✕]
+                  {t('garanties.modal.close')}
                 </button>
               </div>
             </div>
@@ -515,31 +531,37 @@ export const GarantiesPage: React.FC<GarantiesPageProps> = ({
             <div className="space-y-4 text-xs text-slate-700 leading-relaxed font-sans">
               <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-center space-y-1">
                 <div className="font-bold text-slate-950 uppercase text-xs">
-                  CONTRAT NUMÉRIQUE DE MISE EN RELATION — MISE À DISPOSITION DE MATÉRIEL ET CONVENTION DE CAUTION
+                  {t('garanties.modal.docTitle')}
                 </div>
                 <div className="text-[11px] text-slate-500">
-                  Contrat de location régi par les articles 1713 à 1778 du Code civil français · Modèle indicatif édité par Matik
+                  {t('garanties.modal.docSubtitle')}
                 </div>
               </div>
 
               <div className="space-y-3">
                 <p>
-                  <strong className="text-slate-950">ARTICLE 1 · PARTIES CONTRACTANTES :</strong> Le contrat est conclu entre le Loueur, personne physique ou morale désignée, et le Locataire ayant validé sa réservation, après vérification de son identité et acceptation des présentes conditions générales.
+                  <strong className="text-slate-950">{t('garanties.modal.article1Label')}</strong>{' '}
+                  {t('garanties.modal.article1Text')}
                 </p>
                 <p>
-                  <strong className="text-slate-950">ARTICLE 2 · OBJET DU PRÊT / MISE À DISPOSITION :</strong> Le Loueur met à disposition temporaire un équipement en bon état de marche, nettoyé et muni de ses accessoires. Un contrôle contradictoire est réalisé lors de la prise en charge. Le Loueur demeure seul responsable de la conformité et de l'état du matériel mis à disposition ; Matik n'effectue aucun contrôle technique et n'est pas responsable des normes applicables au matériel.
+                  <strong className="text-slate-950">{t('garanties.modal.article2Label')}</strong>{' '}
+                  {t('garanties.modal.article2Text')}
                 </p>
                 <p>
-                  <strong className="text-slate-950">ARTICLE 3 · CAUTION BANCAIRE (STRIPE) :</strong> Pour chaque location, une empreinte bancaire préalable est requise. Le montant est fixé obligatoirement par le loueur lors de la création de l'annonce. Aucun montant n'est débité du compte du locataire au moment de la validation.
+                  <strong className="text-slate-950">{t('garanties.modal.article3Label')}</strong>{' '}
+                  {t('garanties.modal.article3Text')}
                 </p>
                 <p>
-                  <strong className="text-slate-950">ARTICLE 4 · RESPONSABILITÉ & ASSURANCES :</strong> Matik n'est pas assureur. Le Loueur et le Locataire déclarent disposer des assurances nécessaires pour le matériel et son usage, et demeurent responsables de leurs obligations respectives.
+                  <strong className="text-slate-950">{t('garanties.modal.article4Label')}</strong>{' '}
+                  {t('garanties.modal.article4Text')}
                 </p>
                 <p>
-                  <strong className="text-slate-950">ARTICLE 5 · RESTITUTION & LEVÉE DE L'EMPREINTE :</strong> À la date fixée de restitution, un examen visuel contradictoire est opéré. Le loueur libère ensuite l'empreinte bancaire depuis son espace, après validation du retour.
+                  <strong className="text-slate-950">{t('garanties.modal.article5Label')}</strong>{' '}
+                  {t('garanties.modal.article5Text')}
                 </p>
                 <p>
-                  <strong className="text-slate-950">ARTICLE 6 · DROIT APPLICABLE & VALIDATION ÉLECTRONIQUE :</strong> Le présent contrat est régi par la législation française. La validation du contrat par voie électronique et son horodatage sont enregistrés avec la réservation.
+                  <strong className="text-slate-950">{t('garanties.modal.article6Label')}</strong>{' '}
+                  {t('garanties.modal.article6Text')}
                 </p>
               </div>
             </div>
@@ -550,7 +572,7 @@ export const GarantiesPage: React.FC<GarantiesPageProps> = ({
                 onClick={() => setIsContractModalOpen(false)}
                 className="px-6 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold uppercase tracking-wider cursor-pointer"
               >
-                J'ai compris
+                {t('garanties.modal.understood')}
               </button>
             </div>
           </div>

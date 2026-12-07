@@ -26,6 +26,8 @@ import { getEquipmentAvailability } from '../utils/availability';
 import { fetchAllReviews, summarizeByEquipment, subscribeToReviews, type RatingSummary } from '../lib/reviewService';
 import { CatalogSkeletonGrid } from './CatalogSkeletonGrid';
 import { resolvePublicDisplayName } from '../lib/publicIdentity';
+import { useLocale } from '../context/LocaleContext';
+import { translateCategoryLabel } from '../lib/categoryLabels';
 
 interface CatalogProps {
   equipmentList: Equipment[];
@@ -54,6 +56,7 @@ export const Catalog: React.FC<CatalogProps> = ({
 }) => {
   const [ratingSummaries, setRatingSummaries] = useState<Record<string, RatingSummary>>({});
   const { t } = useTranslation('catalog');
+  const { lang } = useLocale();
 
   // Les libellés d'état viennent de utils/availability (français, partagé avec
   // d'autres écrans) : on les traduit ici à l'affichage, sans toucher la logique.
@@ -225,7 +228,7 @@ export const Catalog: React.FC<CatalogProps> = ({
                     : 'bg-white text-slate-700 hover:text-slate-950 hover:bg-slate-100 border border-slate-200 shadow-xs'
                 }`}
               >
-                <span>{category}</span>
+                <span>{translateCategoryLabel(category, lang)}</span>
                 {category === 'Tous' && (
                   <span
                     className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
@@ -388,7 +391,7 @@ export const Catalog: React.FC<CatalogProps> = ({
                       {/* Category & Location */}
                       <div className="flex items-center justify-between text-xs text-slate-500">
                         <span className="font-semibold text-amber-700 uppercase tracking-wider text-[11px]">
-                          {item.category}
+                          {translateCategoryLabel(item.category, lang)}
                         </span>
                         <div className="flex flex-col items-end gap-0.5 text-[11px] text-slate-500 font-medium max-w-[160px]">
                           {item.city && (

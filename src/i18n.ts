@@ -19,6 +19,14 @@ import authFr from './locales/auth.fr.json';
 import authEn from './locales/auth.en.json';
 import bookingFr from './locales/booking.fr.json';
 import bookingEn from './locales/booking.en.json';
+import dashboardFr from './locales/dashboard.fr.json';
+import dashboardEn from './locales/dashboard.en.json';
+import editorFr from './locales/editor.fr.json';
+import editorEn from './locales/editor.en.json';
+import legalFr from './locales/legal.fr.json';
+import legalEn from './locales/legal.en.json';
+import videoFr from './locales/video.fr.json';
+import videoEn from './locales/video.en.json';
 
 export const SUPPORTED_LANGUAGES = ['fr', 'en'] as const;
 export type SupportedLang = (typeof SUPPORTED_LANGUAGES)[number];
@@ -62,6 +70,10 @@ i18n
         catalog: catalogFr,
         auth: authFr,
         booking: bookingFr,
+        dashboard: dashboardFr,
+        editor: editorFr,
+        legal: legalFr,
+        video: videoFr,
       },
       en: {
         translation: en,
@@ -69,6 +81,10 @@ i18n
         catalog: catalogEn,
         auth: authEn,
         booking: bookingEn,
+        dashboard: dashboardEn,
+        editor: editorEn,
+        legal: legalEn,
+        video: videoEn,
       },
     },
     fallbackLng: 'fr',

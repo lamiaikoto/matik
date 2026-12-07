@@ -6,6 +6,7 @@ import { generateUUID, isValidUUID } from '../lib/equipmentService';
 import { prepareEquipmentImage } from '../lib/imageStorage';
 import { buildPublicDisplayNameSuggestion } from '../lib/publicIdentity';
 import { useModalDismiss } from '../hooks/useModalDismiss';
+import { useTranslation } from 'react-i18next';
 import {
   X,
   Plus,
@@ -159,15 +160,17 @@ const CURATED_CATEGORY_PRESETS: Record<string, { label: string; url: string }[]>
   ],
 };
 
-const SUGGESTED_QUICK_TAGS = [
-  'Facture d\'achat disponible',
-  'Manuel d\'utilisation fourni',
-  'Housse de transport incluse',
-  'Batteries chargées fournies',
-  'Câbles complets inclus',
-  'Révisé & testé avant remise',
-  'Disponibilité 7j/7',
-  'Antivol inclus',
+// `value` reste la valeur française stockée dans l'annonce (donnée métier) ;
+// `labelKey` est la clé de traduction affichée dans l'interface.
+const SUGGESTED_QUICK_TAGS: { value: string; labelKey: string }[] = [
+  { value: "Facture d'achat disponible", labelKey: 'tags.invoice' },
+  { value: "Manuel d'utilisation fourni", labelKey: 'tags.manual' },
+  { value: 'Housse de transport incluse', labelKey: 'tags.carryCase' },
+  { value: 'Batteries chargées fournies', labelKey: 'tags.batteries' },
+  { value: 'Câbles complets inclus', labelKey: 'tags.cables' },
+  { value: 'Révisé & testé avant remise', labelKey: 'tags.serviced' },
+  { value: 'Disponibilité 7j/7', labelKey: 'tags.availability' },
+  { value: 'Antivol inclus', labelKey: 'tags.lock' },
 ];
 
 export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
@@ -178,6 +181,7 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
   onDelete,
   currentUser,
 }) => {
+  const { t } = useTranslation('editor');
   const isEditing = Boolean(equipmentToEdit);
 
   useModalDismiss(isOpen, onClose);
@@ -325,12 +329,12 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
     if (!file) return;
 
     if (!file.type.startsWith('image/')) {
-      setFormError('Le fichier doit être une image (JPEG, PNG, WebP).');
+      setFormError(t('errors.fileType'));
       return;
     }
 
     if (file.size > 5 * 1024 * 1024) {
-      setFormError('La taille de l\'image ne doit pas dépasser 5 Mo.');
+      setFormError(t('errors.fileSize'));
       return;
     }
 
@@ -350,7 +354,7 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
       setImage(prepared.url);
       setCustomImageUrl('');
     } catch (err: any) {
-      setFormError(err?.message || "Impossible de traiter cette image.");
+      setFormError(err?.message || t('errors.imageProcess'));
     } finally {
       setImageProcessing(false);
       // Permet de re-sélectionner le même fichier après une erreur.
@@ -365,7 +369,7 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
       setDepositAmount(Math.round(rate * multiplier));
       setFormError(null);
     } else {
-      setFormError('Indiquez d\'abord votre tarif journalier pour calculer la caution automatiquement.');
+      setFormError(t('errors.rateFirst'));
     }
   };
 
@@ -400,50 +404,50 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
     // Strict validation
     if (!name.trim()) {
       setActiveTab('info');
-      setFormError('Le titre de l\'annonce est obligatoire (ex: Drone 4K DJI, Scie plongeante...).');
+      setFormError(t('errors.nameRequired'));
       return;
     }
 
     if (!city.trim()) {
       setActiveTab('info');
-      setFormError('La ville de retrait de l\'équipement est obligatoire.');
+      setFormError(t('errors.cityRequired'));
       return;
     }
 
     if (!partnerArtisan.trim()) {
       setActiveTab('info');
-      setFormError('Choisissez un nom affiché public pour votre profil loueur (ex : Sheriff G., Atelier Pro 95). Il sera le seul nom visible sur vos annonces.');
+      setFormError(t('errors.displayNameRequired'));
       return;
     }
 
     if (partnerArtisan.includes('@')) {
       setActiveTab('info');
-      setFormError('Le nom affiché est public : n\'y indiquez pas d\'adresse e-mail.');
+      setFormError(t('errors.displayNameEmail'));
       return;
     }
 
     if (postalCode && !/^\d{5}$/.test(postalCode.trim())) {
       setActiveTab('info');
-      setFormError('Le code postal doit contenir exactement 5 chiffres.');
+      setFormError(t('errors.postalCode'));
       return;
     }
 
     if (!region) {
       setActiveTab('info');
-      setFormError('Sélectionnez la région de retrait de l\'équipement.');
+      setFormError(t('errors.regionRequired'));
       return;
     }
 
     if (dailyRate === '' || Number(dailyRate) <= 0) {
       setActiveTab('pricing');
-      setFormError('Le tarif de location par jour doit être supérieur à 0 €.');
+      setFormError(t('errors.rateRequired'));
       return;
     }
 
     // MANDATORY STRIPE CAUTION DEPOSIT VALIDATION
     if (depositAmount === '' || Number(depositAmount) <= 0) {
       setActiveTab('pricing');
-      setFormError('Le montant de la caution obligatoire est requis et doit être supérieur à 0 €.');
+      setFormError(t('errors.depositRequired'));
       return;
     }
 
@@ -452,7 +456,7 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
     const chosenImage = photoList[0] || customImageUrl.trim() || image.trim();
     if (!chosenImage) {
       setActiveTab('photos');
-      setFormError('Une photo de votre équipement est obligatoire pour publier l\'annonce (téléversez une photo, choisissez un modèle dans la bibliothèque ou entrez une URL).');
+      setFormError(t('errors.photoRequired'));
       return;
     }
 
@@ -483,7 +487,7 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
       photos: finalPhotos,
       description:
         description.trim() ||
-        'Équipement disponible à la location avec caution sécurisée Stripe sans débit.',
+        t('default.description'),
       partnerArtisan: partnerArtisan.trim(),
       ownerType,
       ownerId: currentUser?.id || equipmentToEdit?.ownerId,
@@ -495,8 +499,8 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
       specs: specsList
         .filter((s) => s.label.trim() || s.value.trim())
         .map((s) => ({
-          label: s.label.trim() || 'Caractéristique',
-          value: s.value.trim() || 'Inclus',
+          label: s.label.trim() || t('default.specLabel'),
+          value: s.value.trim() || t('default.specValue'),
         })),
       inStock: true,
       isActive: isPublishedByDefault,
@@ -508,7 +512,8 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
     onClose();
   };
 
-  const currentPresets = CURATED_CATEGORY_PRESETS[category] || CURATED_CATEGORY_PRESETS['High-Tech & Audiovisuel'];
+  const currentPresets =
+    CURATED_CATEGORY_PRESETS[category] || CURATED_CATEGORY_PRESETS['High-Tech, Photo & Audiovisuel'] || [];
 
   // Calculate monthly earnings projection (assuming 4 days/month)
   const monthlyProjection = (Number(dailyRate) || 0) * 4;
@@ -517,7 +522,7 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Fiche de l'annonce"
+      aria-label={t('ariaLabel')}
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/70 backdrop-blur-sm overflow-y-auto"
     >
       <div className="relative w-full max-w-4xl bg-white border border-slate-200 rounded-3xl shadow-2xl overflow-hidden my-6 flex flex-col max-h-[92vh] animate-in fade-in zoom-in-95 duration-200">
@@ -530,14 +535,14 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="text-lg font-extrabold text-slate-950 tracking-tight">
-                  {isEditing ? 'Modifier l\'annonce de location' : 'Déposer une annonce de matériel'}
+                  {isEditing ? t('header.titleEdit') : t('header.titleCreate')}
                 </h3>
                 <span className="hidden sm:inline-flex px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-100 text-amber-800 border border-amber-300">
-                  Caution Stripe
+                  {t('header.badge')}
                 </span>
               </div>
               <p className="text-xs text-slate-500">
-                Fixez votre tarif journalier et le montant obligatoire de l'empreinte de caution Stripe.
+                {t('header.subtitle')}
               </p>
             </div>
           </div>
@@ -554,7 +559,9 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
               }`}
             >
               <Eye className="w-3.5 h-3.5 text-amber-400" />
-              <span className="hidden sm:inline">{showLivePreview ? 'Masquer aperçu' : 'Aperçu en direct'}</span>
+              <span className="hidden sm:inline">
+                {showLivePreview ? t('header.hidePreview') : t('header.showPreview')}
+              </span>
             </button>
 
             <button
@@ -579,7 +586,7 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
             }`}
           >
             <span className="w-4 h-4 rounded-full bg-slate-950/10 flex items-center justify-center text-[10px]">1</span>
-            <span>Objet & Catégorie</span>
+            <span>{t('tabs.info')}</span>
           </button>
 
           <button
@@ -592,8 +599,10 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
             }`}
           >
             <span className="w-4 h-4 rounded-full bg-slate-950/10 flex items-center justify-center text-[10px]">2</span>
-            <span>Tarifs & Caution Stripe</span>
-            <span className="text-[10px] px-1 py-0.2 bg-red-100 text-red-700 font-bold rounded">Requis</span>
+            <span>{t('tabs.pricing')}</span>
+            <span className="text-[10px] px-1 py-0.2 bg-red-100 text-red-700 font-bold rounded">
+              {t('tabs.required')}
+            </span>
           </button>
 
           <button
@@ -606,8 +615,10 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
             }`}
           >
             <span className="w-4 h-4 rounded-full bg-slate-950/10 flex items-center justify-center text-[10px]">3</span>
-            <span>Photos & État</span>
-            <span className="text-[10px] px-1 py-0.2 bg-red-100 text-red-700 font-bold rounded">Requis</span>
+            <span>{t('tabs.photos')}</span>
+            <span className="text-[10px] px-1 py-0.2 bg-red-100 text-red-700 font-bold rounded">
+              {t('tabs.required')}
+            </span>
           </button>
 
           <button
@@ -620,7 +631,7 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
             }`}
           >
             <span className="w-4 h-4 rounded-full bg-slate-950/10 flex items-center justify-center text-[10px]">4</span>
-            <span>Accessoires & Inclus</span>
+            <span>{t('tabs.specs')}</span>
           </button>
         </div>
 
@@ -649,12 +660,11 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
                       <div className="flex items-center gap-2">
                         <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                         <span>
-                          <strong>Session active détectée :</strong> vos coordonnées de contact sont pré-remplies en toute confidentialité.
-                          Choisissez librement le nom public qui apparaîtra sur vos annonces.
+                          <strong>{t('info.sessionStrong')}</strong> {t('info.sessionText')}
                         </span>
                       </div>
                       <span className="text-[10px] uppercase font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded border border-emerald-300 shrink-0">
-                        Compte connecté
+                        {t('info.sessionBadge')}
                       </span>
                     </div>
                   )}
@@ -662,7 +672,7 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
                   {/* Type de loueur & Identité */}
                   <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
                     <label className="block text-xs font-bold text-slate-800 uppercase tracking-wider">
-                      Profil du propriétaire
+                      {t('info.ownerProfile')}
                     </label>
                     <div className="grid grid-cols-2 gap-2">
                       <button
@@ -675,7 +685,7 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
                         }`}
                       >
                         <ShieldCheck className="w-3.5 h-3.5" />
-                        <span>Particulier</span>
+                        <span>{t('info.ownerIndividual')}</span>
                       </button>
 
                       <button
@@ -688,14 +698,14 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
                         }`}
                       >
                         <Wrench className="w-3.5 h-3.5" />
-                        <span>Professionnel / Société</span>
+                        <span>{t('info.ownerPro')}</span>
                       </button>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
                       <div>
                         <label className="block text-[11px] font-semibold text-slate-600 mb-1">
-                          Nom affiché du loueur (pseudo public) <span className="text-amber-600">*</span>
+                          {t('info.displayName')} <span className="text-amber-600">*</span>
                         </label>
                         <input
                           type="text"
@@ -703,25 +713,25 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
                           maxLength={40}
                           value={partnerArtisan}
                           onChange={(e) => setPartnerArtisan(e.target.value)}
-                          placeholder="Ex : Sheriff G. ou Atelier Pro 95"
+                          placeholder={t('info.displayNamePlaceholder')}
                           className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
                         />
                         <p className="mt-1 text-[10px] leading-snug text-slate-500">
-                          Seul ce pseudo est public sur l’annonce et dans les menus. N’indiquez pas votre nom complet ni votre e-mail.
+                          {t('info.displayNameHelp')}
                         </p>
                       </div>
 
                       <div>
                         <label className="block text-[11px] font-semibold text-slate-600 mb-1 flex items-center gap-1">
                           <MapPin className="w-3 h-3 text-slate-400" />
-                          <span>Ville de retrait <span className="text-amber-600">*</span></span>
+                          <span>{t('info.city')} <span className="text-amber-600">*</span></span>
                         </label>
                         <input
                           type="text"
                           required
                           value={city}
                           onChange={(e) => setCity(e.target.value)}
-                          placeholder="Ex: Bordeaux, Lyon, Paris 11e…"
+                          placeholder={t('info.cityPlaceholder')}
                           className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
                         />
                       </div>
@@ -730,7 +740,8 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
                         <label className="block text-[11px] font-semibold text-slate-600 mb-1">
-                          Code postal <span className="text-slate-400 font-normal">(optionnel)</span>
+                          {t('info.postalCode')}{' '}
+                          <span className="text-slate-400 font-normal">{t('info.optional')}</span>
                         </label>
                         <input
                           type="text"
@@ -738,14 +749,14 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
                           maxLength={5}
                           value={postalCode}
                           onChange={(e) => setPostalCode(e.target.value.replace(/\D/g, '').slice(0, 5))}
-                          placeholder="Ex: 33000"
+                          placeholder={t('info.postalPlaceholder')}
                           className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
                         />
                       </div>
 
                       <div>
                         <label className="block text-[11px] font-semibold text-slate-600 mb-1">
-                          Région de retrait <span className="text-amber-600">*</span>
+                          {t('info.region')} <span className="text-amber-600">*</span>
                         </label>
                         <select
                           required
@@ -753,7 +764,7 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
                           onChange={(e) => setRegion(e.target.value)}
                           className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 cursor-pointer"
                         >
-                          <option value="">Sélectionnez une région…</option>
+                          <option value="">{t('info.regionPlaceholder')}</option>
                           {FRENCH_REGIONS.map((regionName) => (
                             <option key={regionName} value={regionName}>
                               {regionName}
@@ -765,26 +776,26 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
 
                     <p className="text-[10px] text-slate-500 flex items-center gap-1.5 pt-1">
                       <MapPin className="w-3 h-3 text-amber-500 shrink-0" />
-                      <span>Zone approximative : aucune adresse exacte n'est requise ni affichée. Le lieu précis de remise est convenu après paiement validé.</span>
+                      <span>{t('info.zoneHelp')}</span>
                     </p>
 
                     {/* Coordonnées de contact pour mise en relation & notifications */}
                     <div className="space-y-1 pt-2 border-t border-slate-200/60">
                       <p className="text-[10px] text-emerald-800 font-medium flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5">
                         <Lock className="w-3 h-3 text-emerald-600 shrink-0" />
-                        <span>Coordonnées privées : votre numéro et votre e-mail ne sont jamais visibles publiquement. Ils ne seront transmis au locataire qu'après paiement confirmé.</span>
+                        <span>{t('info.privateContacts')}</span>
                       </p>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                         <div>
                           <label className="block text-[11px] font-semibold text-slate-600 mb-1 flex items-center gap-1">
                             <Phone className="w-3 h-3 text-slate-400" />
-                            <span>Téléphone (privé, réservé après paiement)</span>
+                            <span>{t('info.phone')}</span>
                           </label>
                           <input
                             type="tel"
                             value={ownerPhone}
                             onChange={(e) => setOwnerPhone(e.target.value)}
-                            placeholder="Ex: 06 12 34 56 78"
+                            placeholder={t('info.phonePlaceholder')}
                             className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
                           />
                         </div>
@@ -792,13 +803,13 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
                         <div>
                           <label className="block text-[11px] font-semibold text-slate-600 mb-1 flex items-center gap-1">
                             <Mail className="w-3 h-3 text-slate-400" />
-                            <span>E-mail (privé, notifications & contrat)</span>
+                            <span>{t('info.email')}</span>
                           </label>
                           <input
                             type="email"
                             value={ownerEmail}
                             onChange={(e) => setOwnerEmail(e.target.value)}
-                            placeholder="Ex: contact@monatelier.fr"
+                            placeholder={t('info.emailPlaceholder')}
                             className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
                           />
                         </div>
@@ -809,7 +820,7 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
                   {/* Titre de l'objet */}
                   <div className="space-y-1.5">
                     <label htmlFor="eqName" className="block text-xs font-bold text-slate-800 uppercase tracking-wider">
-                      Titre précis de votre équipement <span className="text-amber-600">*</span>
+                      {t('info.name')} <span className="text-amber-600">*</span>
                     </label>
                     <input
                       id="eqName"
@@ -817,11 +828,11 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
                       required
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      placeholder="Ex: Scie circulaire, Appareil photo hybride, Enceinte sono..."
+                      placeholder={t('info.namePlaceholder')}
                       className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-950 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-400/20"
                     />
                     <p className="text-[11px] text-slate-500">
-                      Soyez précis sur la marque et le modèle pour inspirer confiance aux locataires.
+                      {t('info.nameHelp')}
                     </p>
                   </div>
 
@@ -829,7 +840,7 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
                       <label className="block text-xs font-bold text-slate-800 uppercase tracking-wider">
-                        Catégorie Matik <span className="text-amber-600">*</span>
+                        {t('info.category')} <span className="text-amber-600">*</span>
                       </label>
                       <button
                         type="button"
@@ -841,7 +852,7 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
                         }}
                         className="text-xs text-amber-800 hover:text-amber-950 font-bold underline cursor-pointer"
                       >
-                        {isCustomCategory ? 'Choisir dans la liste des catégories' : '+ Créer une catégorie sur-mesure'}
+                        {isCustomCategory ? t('info.backToList') : t('info.createCustom')}
                       </button>
                     </div>
 
@@ -850,10 +861,10 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
                       <div className="p-4 rounded-2xl bg-amber-50/80 border border-amber-300 space-y-2 animate-in fade-in duration-200">
                         <div className="flex items-center justify-between">
                           <span className="text-xs font-bold text-amber-950">
-                            Catégorie libre sur-mesure (Aucune limite)
+                            {t('info.customCategoryTitle')}
                           </span>
                           <span className="text-[10px] uppercase font-bold bg-amber-200 text-amber-900 px-2 py-0.5 rounded-full">
-                            Tout se loue
+                            {t('info.customCategoryBadge')}
                           </span>
                         </div>
                         <input
@@ -861,11 +872,11 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
                           required
                           value={customCategoryName}
                           onChange={(e) => setCustomCategoryName(e.target.value)}
-                          placeholder="Ex: Matériel agricole, Équitation, Détecteur de métaux, Jeux d'arcade, Robotique..."
+                          placeholder={t('info.customCategoryPlaceholder')}
                           className="w-full px-4 py-2.5 bg-white border border-amber-400 rounded-xl text-sm font-bold text-slate-950 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500/30"
                         />
                         <p className="text-[11px] text-amber-900/80">
-                          Votre matériel apparaîtra sous cette catégorie personnalisée dans le catalogue et les filtres.
+                          {t('info.customCategoryHelp')}
                         </p>
                       </div>
                     ) : (
@@ -877,7 +888,7 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
                             type="text"
                             value={categorySearchQuery}
                             onChange={(e) => setCategorySearchQuery(e.target.value)}
-                            placeholder="Rechercher une catégorie (BTP, Photo, Bébé, Camping, Cuisine, Luxe...)"
+                            placeholder={t('info.categorySearch')}
                             className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
                           />
                         </div>
@@ -929,7 +940,7 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
                             className="w-full py-2 px-3 rounded-xl border border-dashed border-slate-300 hover:border-amber-400 hover:bg-amber-50/50 text-slate-600 hover:text-amber-900 text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                           >
                             <Plus className="w-3.5 h-3.5 text-amber-600" />
-                            <span>Votre catégorie n'est pas dans la liste ? Cliquez ici pour la créer librement</span>
+                            <span>{t('info.categoryMissing')}</span>
                           </button>
                         </div>
                       </>
@@ -939,7 +950,7 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
                   {/* État du matériel */}
                   <div className="space-y-2">
                     <label className="block text-xs font-bold text-slate-800 uppercase tracking-wider">
-                      État général du matériel
+                      {t('info.condition')}
                     </label>
                     <div className="grid grid-cols-3 gap-2">
                       <button
@@ -951,7 +962,7 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
                             : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
                         }`}
                       >
-                        ⭐ Neuf / Impeccable
+                        {t('info.conditionNew')}
                       </button>
 
                       <button
@@ -963,7 +974,7 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
                             : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
                         }`}
                       >
-                        ✨ Très bon état
+                        {t('info.conditionVeryGood')}
                       </button>
 
                       <button
@@ -975,7 +986,7 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
                             : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
                         }`}
                       >
-                        👍 Bon état d'usage
+                        {t('info.conditionGood')}
                       </button>
                     </div>
                   </div>
@@ -990,7 +1001,7 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
                     {/* Tarif journalier */}
                     <div className="space-y-2">
                       <label htmlFor="eqDailyRate" className="block text-xs font-bold text-slate-800 uppercase tracking-wider">
-                        Tarif de location journalier <span className="text-amber-600">*</span>
+                        {t('pricing.dailyRate')} <span className="text-amber-600">*</span>
                       </label>
                       <div className="relative">
                         <input
@@ -1000,15 +1011,15 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
                           required
                           value={dailyRate}
                           onChange={(e) => setDailyRate(e.target.value === '' ? '' : Number(e.target.value))}
-                          placeholder="Ex: 25"
+                          placeholder={t('pricing.dailyRatePlaceholder')}
                           className="w-full pl-4 pr-12 py-3 bg-white border border-slate-300 rounded-xl text-lg font-black font-mono text-slate-950 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-400/20"
                         />
                         <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-mono font-bold text-slate-500">
-                          € / jour
+                          {t('pricing.perDay')}
                         </span>
                       </div>
                       <span className="text-[11px] text-slate-500 block leading-tight">
-                        Prix fixé librement par vous.
+                        {t('pricing.dailyRateHelp')}
                       </span>
                     </div>
 
@@ -1020,10 +1031,10 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
                           className="block text-xs font-black text-amber-950 uppercase tracking-wider flex items-center gap-1.5"
                         >
                           <Lock className="w-3.5 h-3.5 text-amber-700" />
-                          <span>Caution Stripe <span className="text-red-600">*</span></span>
+                          <span>{t('pricing.deposit')} <span className="text-red-600">*</span></span>
                         </label>
                         <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-200 text-amber-900 font-extrabold uppercase">
-                          OBLIGATOIRE
+                          {t('pricing.mandatory')}
                         </span>
                       </div>
                       <div className="relative">
@@ -1035,7 +1046,7 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
                           required
                           value={depositAmount}
                           onChange={(e) => setDepositAmount(e.target.value === '' ? '' : Number(e.target.value))}
-                          placeholder="Ex: 200"
+                          placeholder={t('pricing.depositPlaceholder')}
                           className="w-full pl-4 pr-8 py-2.5 bg-white border-2 border-amber-400 rounded-xl text-lg font-mono font-black text-amber-950 focus:outline-none focus:ring-2 focus:ring-amber-400"
                         />
                         <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-mono font-black text-amber-700">
@@ -1043,7 +1054,7 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
                         </span>
                       </div>
                       <span className="text-[11px] text-amber-900 leading-tight block font-medium">
-                        Empreinte bancaire sécurisée Stripe sans débit immédiat pour le locataire.
+                        {t('pricing.depositHelp')}
                       </span>
                     </div>
                   </div>
@@ -1052,10 +1063,10 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
                   <div className="p-4 rounded-2xl bg-white border border-slate-200 space-y-2.5">
                     <div className="flex items-center gap-2 text-xs font-bold text-slate-800">
                       <Sparkles className="w-4 h-4 text-amber-500" />
-                      <span>Assistant calcul de caution recommandé</span>
+                      <span>{t('pricing.assistantTitle')}</span>
                     </div>
                     <p className="text-xs text-slate-500">
-                      Appliquez en un clic un ratio adapté à la valeur marchande de votre matériel :
+                      {t('pricing.assistantHelp')}
                     </p>
                     <div className="flex flex-wrap items-center gap-2">
                       <button
@@ -1063,21 +1074,21 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
                         onClick={() => applyCautionMultiplier(8)}
                         className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors cursor-pointer"
                       >
-                        x8 (Standard {Number(dailyRate) > 0 ? `- ${(Number(dailyRate)) * 8} €` : ''})
+                        {t('pricing.multiplier8')} {Number(dailyRate) > 0 ? `- ${(Number(dailyRate)) * 8} €` : ''}
                       </button>
                       <button
                         type="button"
                         onClick={() => applyCautionMultiplier(10)}
                         className="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 transition-colors cursor-pointer"
                       >
-                        x10 Recommandé {Number(dailyRate) > 0 ? `(${(Number(dailyRate)) * 10} €)` : ''}
+                        {t('pricing.multiplier10')} {Number(dailyRate) > 0 ? `(${(Number(dailyRate)) * 10} €)` : ''}
                       </button>
                       <button
                         type="button"
                         onClick={() => applyCautionMultiplier(15)}
                         className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors cursor-pointer"
                       >
-                        x15 High-Tech & Pro {Number(dailyRate) > 0 ? `(${(Number(dailyRate)) * 15} €)` : ''}
+                        {t('pricing.multiplier15')} {Number(dailyRate) > 0 ? `(${(Number(dailyRate)) * 15} €)` : ''}
                       </button>
                     </div>
                   </div>
@@ -1090,21 +1101,21 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
                       </div>
                       <div>
                         <div className="text-xs font-bold text-emerald-950">
-                          Revenus estimés pour vous
+                          {t('pricing.earningsTitle')}
                         </div>
                         <div className="text-xs text-emerald-800">
                           {Number(dailyRate) > 0
-                            ? 'À raison de 4 jours loués par mois chez vous ou à l\'atelier'
-                            : 'Indiquez votre prix par jour pour voir votre estimation'}
+                            ? t('pricing.earningsHelp')
+                            : t('pricing.earningsEmpty')}
                         </div>
                       </div>
                     </div>
                     <div className="text-right shrink-0">
                       <div className="text-xl font-black font-mono text-emerald-900">
                         {Number(dailyRate) > 0 ? `~${(Number(dailyRate) || 0) * 4} €` : '- €'}{' '}
-                        <span className="text-xs font-normal">/ mois</span>
+                        <span className="text-xs font-normal">{t('pricing.perMonth')}</span>
                       </div>
-                      <span className="text-[10px] text-emerald-700 font-medium">Revenus complémentaires</span>
+                      <span className="text-[10px] text-emerald-700 font-medium">{t('pricing.earningsCaption')}</span>
                     </div>
                   </div>
                 </div>
@@ -1115,7 +1126,7 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
                 <div className="space-y-6 animate-in fade-in duration-150">
                   {/* Cible du remplissage : quelle photo vient d'être modifiée ? */}
                   <div className="flex items-center gap-2">
-                    <span className="text-[11px] font-bold text-slate-500">Remplir :</span>
+                    <span className="text-[11px] font-bold text-slate-500">{t('photos.fill')}</span>
                     {([0, 1] as const).map((slot) => (
                       <button
                         key={slot}
@@ -1127,7 +1138,11 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
                             : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                         }`}
                       >
-                        {slot === 0 ? 'Photo principale' : photos[1] ? 'Remplacer la 2e' : 'Photo secondaire'}
+                        {slot === 0
+                          ? t('photos.main')
+                          : photos[1]
+                            ? t('photos.replaceSecond')
+                            : t('photos.secondary')}
                       </button>
                     ))}
                   </div>
@@ -1144,7 +1159,7 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
                       }`}
                     >
                       <Upload className="w-3.5 h-3.5" />
-                      <span>Téléverser mon fichier</span>
+                      <span>{t('photos.upload')}</span>
                     </button>
 
                     <button
@@ -1157,7 +1172,7 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
                       }`}
                     >
                       <ImageIcon className="w-3.5 h-3.5" />
-                      <span>Bibliothèque HD Matik</span>
+                      <span>{t('photos.library')}</span>
                     </button>
 
                     <button
@@ -1169,7 +1184,7 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
                           : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                       }`}
                     >
-                      <span>Lien URL</span>
+                      <span>{t('photos.url')}</span>
                     </button>
                   </div>
 
@@ -1199,11 +1214,11 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
                         <div>
                           <p className="text-xs font-bold text-slate-900">
                             {imageProcessing
-                              ? 'Compression et envoi de la photo…'
-                              : 'Cliquez pour choisir une photo ou glissez-déposez ici'}
+                              ? t('photos.processing')
+                              : t('photos.dropzone')}
                           </p>
                           <p className="text-[11px] text-slate-500 mt-1">
-                            Format JPG, PNG ou WebP (max 5 Mo). Redimensionnée à 1600 px avant envoi.
+                            {t('photos.formatHelp')}
                           </p>
                         </div>
                       </div>
@@ -1214,7 +1229,7 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
                   {photoSourceMode === 'preset' && (
                     <div className="space-y-3">
                       <p className="text-xs text-slate-500">
-                        Sélectionnez une photo professionnelle représentative pour la catégorie <strong>{category}</strong> :
+                        {t('photos.presetIntro')} <strong>{category}</strong> :
                       </p>
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                         {currentPresets.map((preset) => {
@@ -1258,7 +1273,7 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
                   {photoSourceMode === 'url' && (
                     <div className="space-y-2">
                       <label className="block text-xs font-bold text-slate-800 uppercase tracking-wider">
-                        URL directe de l'image (web)
+                        {t('photos.imageUrl')}
                       </label>
                       <input
                         type="url"
@@ -1285,7 +1300,7 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
                       <label className="block text-xs font-bold text-slate-800 uppercase tracking-wider">
-                        Photos de l'annonce
+                        {t('photos.gallery')}
                       </label>
                       <span
                         className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${
@@ -1294,7 +1309,7 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
                             : 'bg-slate-100 text-slate-600'
                         }`}
                       >
-                        {photos.filter(Boolean).length} / {MAX_PHOTOS} — 2 photos maximum
+                        {t('photos.count', { count: photos.filter(Boolean).length, max: MAX_PHOTOS })}
                       </span>
                     </div>
 
@@ -1313,7 +1328,7 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
                           >
                             <div className="flex items-center justify-between px-2.5 py-1.5 bg-white border-b border-slate-100">
                               <span className="text-[10px] font-bold uppercase tracking-wide text-slate-500">
-                                {slot === 0 ? 'Photo principale (couverture)' : 'Photo secondaire'}
+                                {slot === 0 ? t('photos.mainCover') : t('photos.secondary')}
                               </span>
                               {photoUrl && (
                                 <div className="flex items-center gap-1">
@@ -1322,12 +1337,12 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
                                     onClick={() => setActivePhotoSlot(slot as 0 | 1)}
                                     className="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer"
                                   >
-                                    Remplacer
+                                    {t('photos.replace')}
                                   </button>
                                   <button
                                     type="button"
                                     onClick={() => removePhotoAtSlot(slot)}
-                                    aria-label="Retirer cette photo"
+                                    aria-label={t('photos.removeAria')}
                                     className="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 cursor-pointer"
                                   >
                                     <Trash2 className="w-3 h-3" />
@@ -1339,7 +1354,7 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
                             {photoUrl ? (
                               <img
                                 src={photoUrl}
-                                alt={`Photo ${slot + 1} de l'annonce`}
+                                alt={t('photos.alt', { index: slot + 1 })}
                                 referrerPolicy="no-referrer"
                                 className="w-full aspect-[4/3] object-cover"
                               />
@@ -1361,10 +1376,10 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
                                 <Plus className="w-5 h-5" />
                                 <span className="text-[11px] font-semibold">
                                   {photos.filter(Boolean).length >= MAX_PHOTOS
-                                    ? 'Limite atteinte (2 photos)'
+                                    ? t('photos.limitReached')
                                     : slot === 0
-                                      ? 'Ajouter la photo principale'
-                                      : 'Ajouter la photo secondaire'}
+                                      ? t('photos.addMain')
+                                      : t('photos.addSecondary')}
                                 </span>
                               </button>
                             )}
@@ -1374,9 +1389,7 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
                     </div>
 
                     <p className="text-[11px] text-slate-500 leading-relaxed">
-                      La photo principale apparaît en couverture du catalogue, sur la fiche et dans le contrat PDF.
-                      Une seconde photo est possible (détail, accessoire, vue d’ensemble). L’ajout est désactivé
-                      une fois les 2 photos atteintes ; vous pouvez remplacer ou retirer l’une d’elles dans la limite de 2.
+                      {t('photos.helper')}
                     </p>
                   </div>
                 </div>
@@ -1388,16 +1401,16 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
                   {/* Badges d'assurance et accessoires rapides */}
                   <div className="space-y-2.5">
                     <label className="block text-xs font-bold text-slate-800 uppercase tracking-wider">
-                      Badges de réassurance (cliquez pour activer)
+                      {t('specs.tagsTitle')}
                     </label>
                     <div className="flex flex-wrap gap-2">
                       {SUGGESTED_QUICK_TAGS.map((tag) => {
-                        const isSelected = selectedTags.includes(tag);
+                        const isSelected = selectedTags.includes(tag.value);
                         return (
                           <button
-                            key={tag}
+                            key={tag.value}
                             type="button"
-                            onClick={() => toggleTag(tag)}
+                            onClick={() => toggleTag(tag.value)}
                             className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer flex items-center gap-1.5 ${
                               isSelected
                                 ? 'bg-amber-400 text-slate-950 font-bold shadow-xs'
@@ -1405,7 +1418,7 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
                             }`}
                           >
                             {isSelected ? <Check className="w-3.5 h-3.5 stroke-[2.5]" /> : <Plus className="w-3.5 h-3.5" />}
-                            <span>{tag}</span>
+                            <span>{t(tag.labelKey)}</span>
                           </button>
                         );
                       })}
@@ -1416,7 +1429,7 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
                       <label className="block text-xs font-bold text-slate-800 uppercase tracking-wider">
-                        Points techniques clés (affichés sur la carte)
+                        {t('specs.specsTitle')}
                       </label>
                       {specsList.length < 5 && (
                         <button
@@ -1425,7 +1438,7 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
                           className="text-xs font-bold text-amber-700 hover:text-amber-800 flex items-center gap-1 cursor-pointer"
                         >
                           <Plus className="w-3.5 h-3.5" />
-                          <span>Ajouter une ligne</span>
+                          <span>{t('specs.addRow')}</span>
                         </button>
                       )}
                     </div>
@@ -1433,13 +1446,13 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
                     <div className="space-y-2">
                       {specsList.length === 0 ? (
                         <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-500 flex items-center justify-between">
-                          <span>Facultatif : ajoutez des détails techniques (ex: Puissance, Accessoires inclus...).</span>
+                          <span>{t('specs.empty')}</span>
                           <button
                             type="button"
                             onClick={handleAddSpec}
                             className="text-xs font-bold text-amber-700 hover:text-amber-800 cursor-pointer"
                           >
-                            + Ajouter
+                            {t('specs.add')}
                           </button>
                         </div>
                       ) : (
@@ -1449,14 +1462,14 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
                               type="text"
                               value={spec.label}
                               onChange={(e) => handleUpdateSpec(index, 'label', e.target.value)}
-                              placeholder="Ex: Puissance, Modèle..."
+                              placeholder={t('specs.labelPlaceholder')}
                               className="w-1/2 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900"
                             />
                             <input
                               type="text"
                               value={spec.value}
                               onChange={(e) => handleUpdateSpec(index, 'value', e.target.value)}
-                              placeholder="Ex: 1500W, Inclus..."
+                              placeholder={t('specs.valuePlaceholder')}
                               className="w-1/2 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-bold text-slate-900"
                             />
                             <button
@@ -1475,14 +1488,14 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
                   {/* Description détaillée */}
                   <div className="space-y-2">
                     <label htmlFor="eqDesc" className="block text-xs font-bold text-slate-800 uppercase tracking-wider">
-                      Description complète & Modalités de remise
+                      {t('specs.description')}
                     </label>
                     <textarea
                       id="eqDesc"
                       rows={3}
                       value={description}
                       onChange={(e) => setDescription(e.target.value)}
-                      placeholder="Détaillez le fonctionnement, les accessoires fournis, les consignes d'utilisation et le lieu de rendez-vous..."
+                      placeholder={t('specs.descriptionPlaceholder')}
                       className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-amber-500"
                     />
                   </div>
@@ -1496,9 +1509,9 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
                     <Eye className="w-3.5 h-3.5 text-amber-500" />
-                    <span>Rendu dans le catalogue</span>
+                    <span>{t('preview.title')}</span>
                   </span>
-                  <span className="text-[10px] text-slate-400">Temps réel</span>
+                  <span className="text-[10px] text-slate-400">{t('preview.live')}</span>
                 </div>
 
                 {/* Simulated Catalog Card */}
@@ -1507,13 +1520,13 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
                     {customImageUrl || image ? (
                       <img
                         src={customImageUrl || image}
-                        alt={name || 'Équipement'}
+                        alt={name || t('preview.alt')}
                         className="w-full h-full object-cover"
                       />
                     ) : (
                       <div className="flex flex-col items-center justify-center text-slate-400 p-4 text-center">
                         <Camera className="w-10 h-10 mb-1 stroke-1" />
-                        <span className="text-xs font-medium">Votre photo apparaîtra ici</span>
+                        <span className="text-xs font-medium">{t('preview.noPhoto')}</span>
                       </div>
                     )}
                     <div className="absolute top-2.5 left-2.5">
@@ -1525,13 +1538,17 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
                         }`}
                       >
                         <ShieldCheck className="w-3 h-3" />
-                        <span>{ownerType === 'particulier' ? 'Particulier Vérifié' : 'Pro Vérifié'}</span>
+                        <span>
+                          {ownerType === 'particulier'
+                            ? t('preview.verifiedIndividual')
+                            : t('preview.verifiedPro')}
+                        </span>
                       </span>
                     </div>
 
                     <div className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-white/95 text-emerald-700 border border-emerald-200 shadow-xs flex items-center gap-1">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                      <span>Disponible</span>
+                      <span>{t('preview.available')}</span>
                     </div>
                   </div>
 
@@ -1546,15 +1563,17 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
                     </div>
 
                     <h4 className="font-bold text-slate-950 text-sm leading-snug line-clamp-1">
-                      {name || 'Titre de votre équipement'}
+                      {name || t('preview.namePlaceholder')}
                     </h4>
 
                     {/* Loueur affiché preview */}
                     <div className="flex items-center gap-1.5 text-xs text-slate-600">
                       <User className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                      <span className="text-slate-500 text-[11px]">Loueur :</span>
-                      <span className="font-semibold text-slate-800 truncate text-[11px]" title={partnerArtisan || 'Ex : Sheriff G.'}>
-                        {partnerArtisan.trim() || <span className="text-slate-400 italic font-normal">À définir (ex : Sheriff G.)</span>}
+                      <span className="text-slate-500 text-[11px]">{t('preview.lender')}</span>
+                      <span className="font-semibold text-slate-800 truncate text-[11px]" title={partnerArtisan || t('preview.lenderTitle')}>
+                        {partnerArtisan.trim() || (
+                          <span className="text-slate-400 italic font-normal">{t('preview.lenderPlaceholder')}</span>
+                        )}
                       </span>
                     </div>
 
@@ -1576,16 +1595,20 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
                         {dailyRate ? (
                           <>
                             <span className="text-lg font-black text-slate-950">{dailyRate} €</span>
-                            <span className="text-[10px] text-slate-500 ml-1">/ jour</span>
+                            <span className="text-[10px] text-slate-500 ml-1">{t('preview.perDay')}</span>
                           </>
                         ) : (
-                          <span className="text-xs font-bold text-slate-400 italic">Tarif libre</span>
+                          <span className="text-xs font-bold text-slate-400 italic">{t('preview.freePrice')}</span>
                         )}
                       </div>
                       <div className="text-right">
                         <div className="inline-flex items-center gap-1 text-[10px] font-bold text-slate-900 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md">
                           <ShieldCheck className="w-3 h-3 text-amber-600" />
-                          <span>{depositAmount ? `Caution : ${depositAmount} €` : 'Caution à fixer'}</span>
+                          <span>
+                            {depositAmount
+                              ? t('preview.deposit', { amount: depositAmount })
+                              : t('preview.depositUnset')}
+                          </span>
                         </div>
                       </div>
                     </div>
@@ -1603,7 +1626,7 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
               <button
                 type="button"
                 onClick={() => {
-                  if (confirm(`Confirmez-vous la suppression de l'annonce "${equipmentToEdit.name}" ?`)) {
+                  if (confirm(t('footer.confirmDelete', { name: equipmentToEdit.name }))) {
                     onDelete(equipmentToEdit.id);
                     onClose();
                   }
@@ -1611,7 +1634,7 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
                 className="px-3 py-2 text-xs font-semibold text-red-600 hover:text-red-700 hover:bg-red-50 rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" />
-                <span>Supprimer</span>
+                <span>{t('footer.delete')}</span>
               </button>
             )}
           </div>
@@ -1622,7 +1645,7 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
               onClick={onClose}
               className="px-4 py-2 text-xs font-semibold text-slate-600 hover:text-slate-900 transition-colors cursor-pointer"
             >
-              Annuler
+              {t('footer.cancel')}
             </button>
 
             {/* Next Tab / Submit button */}
@@ -1636,7 +1659,7 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
                 }}
                 className="px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider text-slate-950 bg-slate-200 hover:bg-slate-300 transition-all flex items-center gap-1.5 cursor-pointer"
               >
-                <span>Étape suivante</span>
+                <span>{t('footer.next')}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
             ) : null}
@@ -1647,7 +1670,7 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
               className="px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider text-slate-950 bg-amber-400 hover:bg-amber-300 active:scale-98 shadow-sm shadow-amber-400/20 transition-all flex items-center gap-2 cursor-pointer"
             >
               <Save className="w-3.5 h-3.5" />
-              <span>{isEditing ? 'Enregistrer les modifications' : 'Publier l\'annonce'}</span>
+              <span>{isEditing ? t('footer.save') : t('footer.publish')}</span>
             </button>
           </div>
         </div>

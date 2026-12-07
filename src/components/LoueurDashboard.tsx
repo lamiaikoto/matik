@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
+import { translateCategoryLabel } from '../lib/categoryLabels';
 import { Equipment, LoueurProProfile, LoueurParticulierProfile, ClientProfile, CurrentUser, BookingRecord } from '../types';
 import { PrivacySettings } from './PrivacySettings';
 import { CounterpartContactCard } from './CounterpartContactCard';
@@ -135,6 +137,7 @@ const EnterpriseFloatingInput: React.FC<FloatingInputProps> = ({
   badge,
   autoComplete,
 }) => {
+  const { t } = useTranslation('dashboard');
   const [isFocused, setIsFocused] = useState(false);
   const hasValue = Boolean(value && value.length > 0);
   const isFloated = isFocused || hasValue;
@@ -220,7 +223,7 @@ const EnterpriseFloatingInput: React.FC<FloatingInputProps> = ({
             </span>
           )}
           {showSuccess && (
-            <span title="Champ vérifié et conforme">
+            <span title={t('field.verified')}>
               <CheckCircle2 className="w-4 h-4 text-emerald-600 animate-in fade-in zoom-in-75 duration-150" />
             </span>
           )}
@@ -267,6 +270,8 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
   onViewReviews,
   onOpenVideoInspection,
 }) => {
+  const { t } = useTranslation('dashboard');
+
   const [dashboardTab, setDashboardTab] = useState<'annonces' | 'reservations' | 'materiel'>(() => {
     if (initialTab) return initialTab;
     return currentUser?.role === 'client' ? 'reservations' : 'annonces';
@@ -379,7 +384,7 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
       }
     } catch (err: any) {
       console.warn('⚠️ [Stripe Connect] Statut non disponible :', err?.message || err);
-      setConnectError(err?.message || 'Impossible de récupérer le statut Stripe Connect.');
+      setConnectError(err?.message || t('connect.errors.status'));
     }
   };
 
@@ -415,10 +420,10 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
       if (result.success && result.url) {
         window.open(result.url, '_blank', 'noopener,noreferrer');
       } else {
-        setConnectError(result.error || "Impossible d'accéder au tableau de bord Stripe.");
+        setConnectError(result.error || t('connect.errors.dashboard'));
       }
     } catch (err: any) {
-      setConnectError(err?.message || "Erreur lors de l'accès au tableau de bord Stripe.");
+      setConnectError(err?.message || t('connect.errors.dashboardException'));
     } finally {
       setConnectLoading(false);
     }
@@ -570,9 +575,9 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
           <div className="p-4 rounded-2xl bg-emerald-500 text-white shadow-lg flex items-center justify-between gap-3 animate-in fade-in slide-in-from-top-4 duration-200">
             <div className="flex items-center gap-2 text-sm font-bold">
               <CheckCircle className="w-5 h-5 text-white" />
-              <span>Profil loueur mis à jour et validé avec succès !</span>
+              <span>{t('toast.profileSaved')}</span>
             </div>
-            <span className="text-xs bg-emerald-600 px-2.5 py-1 rounded-lg">Synchronisé</span>
+            <span className="text-xs bg-emerald-600 px-2.5 py-1 rounded-lg">{t('toast.synced')}</span>
           </div>
         )}
 
@@ -585,13 +590,13 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
               <div className="space-y-1.5">
                 <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">
                   <Sparkles className="w-3.5 h-3.5 text-amber-600" />
-                  <span>Gestion des statuts & coordonnées légales</span>
+                  <span>{t('profile.badge')}</span>
                 </div>
                 <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight">
-                  Gestionnaire de Profil Loueur
+                  {t('profile.title')}
                 </h2>
                 <p className="text-xs sm:text-sm text-slate-500 max-w-xl">
-                  Basculez entre le mode Professionnel et Particulier. Vos coordonnées seront automatiquement reprises sur vos contrats de location numériques et vos empreintes Stripe.
+                  {t('profile.subtitle')}
                 </p>
               </div>
 
@@ -600,7 +605,7 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                 <div className="px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-600 flex items-center gap-3">
                   <div className="space-y-1">
                     <div className="flex justify-between items-center text-[10px] font-bold text-slate-500">
-                      <span>Complétude</span>
+                      <span>{t('profile.completeness')}</span>
                       <span className="text-amber-800 font-extrabold">{completionPercent}%</span>
                     </div>
                     <div className="w-28 h-1.5 bg-slate-200 rounded-full overflow-hidden">
@@ -642,7 +647,7 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-extrabold text-xs uppercase tracking-wider text-slate-900">
-                      Loueur Professionnel
+                      {t('profile.rolePro')}
                     </span>
                     <div className="flex items-center gap-1.5">
                       {profileRole === 'loueur_pro' && (
@@ -655,12 +660,12 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                             : 'bg-slate-200 text-slate-600'
                         }`}
                       >
-                        SIRET requis
+                        {t('profile.siretRequired')}
                       </span>
                     </div>
                   </div>
                   <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-                    Artisans, BTP, sociétés et ateliers. Facturation B2B, TVA et attestations pro.
+                    {t('profile.proDescription')}
                   </p>
                 </div>
               </button>
@@ -686,7 +691,7 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-extrabold text-xs uppercase tracking-wider text-slate-900">
-                      Loueur Particulier
+                      {t('profile.rolePrivate')}
                     </span>
                     <div className="flex items-center gap-1.5">
                       {profileRole === 'loueur_particulier' && (
@@ -699,12 +704,12 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                             : 'bg-slate-200 text-slate-600'
                         }`}
                       >
-                        0 SIRET requis
+                        {t('profile.noSiretRequired')}
                       </span>
                     </div>
                   </div>
                   <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-                    Particuliers & propriétaires indépendants. Rentabilisez votre matériel avec caution Stripe.
+                    {t('profile.privateDescription')}
                   </p>
                 </div>
               </button>
@@ -719,7 +724,7 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                   <div className="p-4 rounded-2xl bg-amber-50/80 border border-amber-200 text-xs text-amber-900 flex items-start gap-3">
                     <ShieldCheck className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
                     <div>
-                      <strong className="font-bold">Espace Professionnel Matik :</strong> Votre numéro SIRET (14 chiffres) est repris sur vos contrats de location numériques et vos empreintes de caution Stripe, sans blocage de fonds.
+                      <strong className="font-bold">{t('pro.bannerTitle')}</strong> {t('pro.bannerText')}
                     </div>
                   </div>
 
@@ -727,24 +732,24 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                     <EnterpriseFloatingInput
                       id="proDisplayName"
-                      label="Nom public affiché / Enseigne"
+                      label={t('pro.displayName.label')}
                       value={proDisplayName}
                       onChange={setProDisplayName}
                       icon={<User className="w-4 h-4" />}
-                      placeholder="Ex: Atelier BTP Moreau"
-                      helperText="Nom ou enseigne public visible sur les annonces et menus"
+                      placeholder={t('pro.displayName.placeholder')}
+                      helperText={t('pro.displayName.helper')}
                     />
 
                     <EnterpriseFloatingInput
                       id="proCompanyName"
-                      label="Raison sociale ou Atelier"
+                      label={t('pro.company.label')}
                       value={proCompanyName}
                       onChange={setProCompanyName}
                       icon={<Building2 className="w-4 h-4" />}
                       required
-                      placeholder="Ex: Atelier BTP & Matériel Moreau"
-                      helperText="Le nom commercial affiché aux locataires"
-                      errorMessage="La raison sociale doit contenir au moins 2 caractères"
+                      placeholder={t('pro.company.placeholder')}
+                      helperText={t('pro.company.helper')}
+                      errorMessage={t('pro.company.error')}
                       isValid={proValidations.companyName}
                       isTouched={Boolean(touched.proCompanyName)}
                       onBlur={() => markTouched('proCompanyName')}
@@ -753,30 +758,30 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
 
                     <EnterpriseFloatingInput
                       id="proSiret"
-                      label="Numéro SIRET (14 chiffres)"
+                      label={t('pro.siret.label')}
                       value={proSiret}
                       onChange={handleSiretChange}
                       icon={<Hash className="w-4 h-4" />}
                       required
-                      placeholder="Ex: 834 920 194 00028"
-                      helperText="Format officiel à 14 chiffres"
-                      errorMessage="Le SIRET doit comporter exactement 14 chiffres"
+                      placeholder={t('pro.siret.placeholder')}
+                      helperText={t('pro.siret.helper')}
+                      errorMessage={t('pro.siret.error')}
                       isValid={proValidations.siret}
                       isTouched={Boolean(touched.proSiret)}
                       onBlur={() => markTouched('proSiret')}
-                      badge="14 chiffres"
+                      badge={t('pro.siret.badge')}
                     />
 
                     <EnterpriseFloatingInput
                       id="proName"
-                      label="Nom & Prénom du responsable"
+                      label={t('pro.manager.label')}
                       value={proName}
                       onChange={setProName}
                       icon={<User className="w-4 h-4" />}
                       required
-                      placeholder="Ex: Thomas Moreau"
-                      helperText="Personne habilitée pour les remises de clés"
-                      errorMessage="Le nom du responsable est obligatoire"
+                      placeholder={t('pro.manager.placeholder')}
+                      helperText={t('pro.manager.helper')}
+                      errorMessage={t('pro.manager.error')}
                       isValid={proValidations.name}
                       isTouched={Boolean(touched.proName)}
                       onBlur={() => markTouched('proName')}
@@ -785,15 +790,15 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
 
                     <EnterpriseFloatingInput
                       id="proEmail"
-                      label="Email professionnel"
+                      label={t('pro.email.label')}
                       type="email"
                       value={proEmail}
                       onChange={setProEmail}
                       icon={<Mail className="w-4 h-4" />}
                       required
                       placeholder="contact@atelier-moreau.fr"
-                      helperText="Réception des contrats et alertes de caution"
-                      errorMessage="Adresse e-mail invalide (ex: contact@societe.fr)"
+                      helperText={t('pro.email.helper')}
+                      errorMessage={t('pro.email.error')}
                       isValid={proValidations.email}
                       isTouched={Boolean(touched.proEmail)}
                       onBlur={() => markTouched('proEmail')}
@@ -802,15 +807,15 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
 
                     <EnterpriseFloatingInput
                       id="proPhone"
-                      label="Téléphone professionnel"
+                      label={t('pro.phone.label')}
                       type="tel"
                       value={proPhone}
                       onChange={setProPhone}
                       icon={<Phone className="w-4 h-4" />}
                       required
                       placeholder="01 45 67 89 00"
-                      helperText="Pour coordonner la mise à disposition"
-                      errorMessage="Format de téléphone invalide (10 chiffres min)"
+                      helperText={t('pro.phone.helper')}
+                      errorMessage={t('pro.phone.error')}
                       isValid={proValidations.phone}
                       isTouched={Boolean(touched.proPhone)}
                       onBlur={() => markTouched('proPhone')}
@@ -819,14 +824,14 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
 
                     <EnterpriseFloatingInput
                       id="proCity"
-                      label="Ville / Dépôt de retrait"
+                      label={t('pro.city.label')}
                       value={proCity}
                       onChange={setProCity}
                       icon={<MapPin className="w-4 h-4" />}
                       required
-                      placeholder="Ex: Paris & Île-de-France"
-                      helperText="Zone géographique où le matériel est retiré"
-                      errorMessage="La ville ou localisation est obligatoire"
+                      placeholder={t('pro.city.placeholder')}
+                      helperText={t('pro.city.helper')}
+                      errorMessage={t('pro.city.error')}
                       isValid={proValidations.city}
                       isTouched={Boolean(touched.proCity)}
                       onBlur={() => markTouched('proCity')}
@@ -841,7 +846,7 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                   <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 flex items-start gap-3">
                     <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
                     <div>
-                      <strong className="font-bold">Espace Particulier Simplifié :</strong> Aucun numéro SIRET requis. Vous bénéficiez des mêmes outils : empreinte Stripe sans débit immédiat et contrat de location numérique horodaté.
+                      <strong className="font-bold">{t('private.bannerTitle')}</strong> {t('private.bannerText')}
                     </div>
                   </div>
 
@@ -849,24 +854,24 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                     <EnterpriseFloatingInput
                       id="particulierDisplayName"
-                      label="Pseudo / Nom affiché public"
+                      label={t('private.displayName.label')}
                       value={particulierDisplayName}
                       onChange={setParticulierDisplayName}
                       icon={<User className="w-4 h-4" />}
-                      placeholder="Ex: Maxime R. ou BricoMax"
-                      helperText="Seul identifiant public visible sur vos annonces et échanges (vos vrais contacts restent privés)"
+                      placeholder={t('private.displayName.placeholder')}
+                      helperText={t('private.displayName.helper')}
                     />
 
                     <EnterpriseFloatingInput
                       id="particulierPrenom"
-                      label="Prénom (civil privé)"
+                      label={t('private.firstName.label')}
                       value={particulierPrenom}
                       onChange={setParticulierPrenom}
                       icon={<User className="w-4 h-4" />}
                       required
-                      placeholder="Ex: Maxime"
-                      helperText="Votre prénom usuel"
-                      errorMessage="Le prénom doit contenir au moins 2 caractères"
+                      placeholder={t('private.firstName.placeholder')}
+                      helperText={t('private.firstName.helper')}
+                      errorMessage={t('private.firstName.error')}
                       isValid={particulierValidations.prenom}
                       isTouched={Boolean(touched.particulierPrenom)}
                       onBlur={() => markTouched('particulierPrenom')}
@@ -875,14 +880,14 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
 
                     <EnterpriseFloatingInput
                       id="particulierNom"
-                      label="Nom de famille"
+                      label={t('private.lastName.label')}
                       value={particulierNom}
                       onChange={setParticulierNom}
                       icon={<User className="w-4 h-4" />}
                       required
-                      placeholder="Ex: Robert"
-                      helperText="Votre nom de famille officiel"
-                      errorMessage="Le nom doit contenir au moins 2 caractères"
+                      placeholder={t('private.lastName.placeholder')}
+                      helperText={t('private.lastName.helper')}
+                      errorMessage={t('private.lastName.error')}
                       isValid={particulierValidations.nom}
                       isTouched={Boolean(touched.particulierNom)}
                       onBlur={() => markTouched('particulierNom')}
@@ -891,15 +896,15 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
 
                     <EnterpriseFloatingInput
                       id="particulierEmail"
-                      label="Email personnel"
+                      label={t('private.email.label')}
                       type="email"
                       value={particulierEmail}
                       onChange={setParticulierEmail}
                       icon={<Mail className="w-4 h-4" />}
                       required
-                      placeholder="maxime.robert@email.fr"
-                      helperText="Notifications et copies des contrats signés"
-                      errorMessage="Adresse e-mail invalide (ex: nom@email.fr)"
+                      placeholder={t('private.email.placeholder')}
+                      helperText={t('private.email.helper')}
+                      errorMessage={t('private.email.error')}
                       isValid={particulierValidations.email}
                       isTouched={Boolean(touched.particulierEmail)}
                       onBlur={() => markTouched('particulierEmail')}
@@ -908,15 +913,15 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
 
                     <EnterpriseFloatingInput
                       id="particulierPhone"
-                      label="Téléphone portable"
+                      label={t('private.phone.label')}
                       type="tel"
                       value={particulierPhone}
                       onChange={setParticulierPhone}
                       icon={<Phone className="w-4 h-4" />}
                       required
-                      placeholder="06 24 58 91 30"
-                      helperText="Pour convenir du rendez-vous de remise"
-                      errorMessage="Format de téléphone invalide (10 chiffres min)"
+                      placeholder={t('private.phone.placeholder')}
+                      helperText={t('private.phone.helper')}
+                      errorMessage={t('pro.phone.error')}
                       isValid={particulierValidations.phone}
                       isTouched={Boolean(touched.particulierPhone)}
                       onBlur={() => markTouched('particulierPhone')}
@@ -925,14 +930,14 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
 
                     <EnterpriseFloatingInput
                       id="particulierCity"
-                      label="Ville / Quartier de remise"
+                      label={t('private.city.label')}
                       value={particulierCity}
                       onChange={setParticulierCity}
                       icon={<MapPin className="w-4 h-4" />}
                       required
-                      placeholder="Ex: Lyon 3e / Part-Dieu"
-                      helperText="Où le locataire viendra chercher l'équipement"
-                      errorMessage="La ville ou le secteur est obligatoire"
+                      placeholder={t('private.city.placeholder')}
+                      helperText={t('private.city.helper')}
+                      errorMessage={t('private.city.error')}
                       isValid={particulierValidations.city}
                       isTouched={Boolean(touched.particulierCity)}
                       onBlur={() => markTouched('particulierCity')}
@@ -945,20 +950,20 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/90 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5">
                   <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
-                  <span className="text-slate-500 font-medium">Aperçu en temps réel sur vos contrats :</span>
+                  <span className="text-slate-500 font-medium">{t('preview.label')}</span>
                   <strong className="text-slate-900 truncate max-w-xs">
                     {profileRole === 'loueur_pro'
-                      ? proCompanyName || 'Raison sociale'
-                      : `${particulierPrenom || 'Prénom'} ${particulierNom || 'Nom'}`}
+                      ? proCompanyName || t('preview.companyFallback')
+                      : `${particulierPrenom || t('preview.firstNameFallback')} ${particulierNom || t('preview.lastNameFallback')}`}
                   </strong>
                   <span className="text-slate-400">·</span>
                   <span className="text-slate-600 truncate max-w-[150px]">
-                    {profileRole === 'loueur_pro' ? proCity || 'Ville' : particulierCity || 'Ville'}
+                    {profileRole === 'loueur_pro' ? proCity || t('preview.cityFallback') : particulierCity || t('preview.cityFallback')}
                   </span>
                 </div>
 
                 <div className="text-[11px] text-slate-500 font-semibold shrink-0">
-                  {profileRole === 'loueur_pro' && proSiret ? `SIRET : ${proSiret}` : 'Particulier'}
+                  {profileRole === 'loueur_pro' && proSiret ? `SIRET : ${proSiret}` : t('preview.privateFallback')}
                 </div>
               </div>
 
@@ -970,7 +975,7 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                     onClick={() => setIsEditingProfile(false)}
                     className="px-5 py-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition-colors cursor-pointer text-center"
                   >
-                    Annuler les modifications
+                    {t('form.cancel')}
                   </button>
                 )}
 
@@ -979,7 +984,11 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                   className="px-7 py-3 rounded-xl text-xs font-bold uppercase tracking-wider text-slate-950 bg-amber-400 hover:bg-amber-300 active:scale-98 shadow-md shadow-amber-400/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <Check className="w-4 h-4 stroke-[2.5]" />
-                  <span>Enregistrer mon profil {profileRole === 'loueur_pro' ? 'Pro' : 'Particulier'}</span>
+                  <span>
+                    {t('form.save', {
+                      role: profileRole === 'loueur_pro' ? t('profile.proShort') : t('profile.privateShort'),
+                    })}
+                  </span>
                 </button>
               </div>
             </form>
@@ -996,18 +1005,18 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                       : 'bg-amber-400 text-slate-950'
                   }`}
                 >
-                  {isParticulier ? 'Loueur Particulier' : 'Loueur Professionnel'}
+                  {isParticulier ? t('profile.rolePrivate') : t('profile.rolePro')}
                 </span>
 
                 {isParticulier ? (
                   <span className="flex items-center gap-1.5 text-xs text-emerald-800 font-semibold bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
                     <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                    Profil Particulier Vérifié (0 SIRET requis)
+                    {t('profile.verifiedPrivate')}
                   </span>
                 ) : (
                   <span className="flex items-center gap-1.5 text-xs text-emerald-800 font-semibold bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
                     <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                    Compte Professionnel Vérifié
+                    {t('profile.verifiedPro')}
                   </span>
                 )}
               </div>
@@ -1019,10 +1028,10 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                       ? anonymizeFullName(`${currentUser.prenom} ${currentUser.nom}`)
                       : currentUser && 'companyName' in currentUser
                       ? currentUser.companyName
-                      : 'Atelier & Matériel')}
+                      : t('profile.nameFallback'))}
                 </h1>
                 <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 border border-amber-200 uppercase tracking-wide">
-                  Identifiant public
+                  {t('profile.publicId')}
                 </span>
               </div>
 
@@ -1038,7 +1047,7 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                 )}
 
                 <span>
-                  Nom civil (privé) :{' '}
+                  {t('profile.legalName')}{' '}
                   <strong className="text-slate-800 font-medium">
                     {isParticulier && currentUser
                       ? `${currentUser.prenom} ${currentUser.nom}`
@@ -1051,7 +1060,7 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                 <span className="text-slate-300">·</span>
 
                 <span>
-                  Email (protégé) :{' '}
+                  {t('profile.email')}{' '}
                   <strong className="text-slate-800 font-mono text-[11px]">
                     {currentUser?.email ? maskEmail(currentUser.email) : '-'}
                   </strong>
@@ -1060,7 +1069,7 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                 <span className="text-slate-300">·</span>
 
                 <span>
-                  Téléphone (protégé) :{' '}
+                  {t('profile.phone')}{' '}
                   <strong className="text-slate-800 font-mono text-[11px]">
                     {currentUser?.phone ? `${currentUser.phone.slice(0, 4)}••••••` : '-'}
                   </strong>
@@ -1069,7 +1078,7 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                 <span className="text-slate-300">·</span>
 
                 <span>
-                  Zone de remise :{' '}
+                  {t('profile.area')}{' '}
                   <strong className="text-slate-950 font-bold">
                     {currentUser?.city || '-'}
                   </strong>
@@ -1078,7 +1087,7 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
 
               <p className="text-[11px] text-slate-500 mt-1 flex items-center gap-1.5">
                 <Lock className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                <span>Coordonnées directes et adresse protégées : seules les parties d’une réservation payée y ont accès.</span>
+                <span>{t('profile.privacyNote')}</span>
               </p>
             </div>
 
@@ -1088,10 +1097,10 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                 type="button"
                 onClick={() => setIsEditingProfile(true)}
                 className="px-4 py-3 rounded-xl text-xs font-bold text-slate-700 hover:text-slate-950 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition-colors flex items-center justify-center gap-2 cursor-pointer"
-                title="Modifier vos informations, passer de pro à particulier ou changer vos coordonnées"
+                title={t('profile.editTitle')}
               >
                 <Edit3 className="w-4 h-4 text-amber-600" />
-                <span>Modifier mes coordonnées</span>
+                <span>{t('profile.edit')}</span>
               </button>
 
               {onLogout && (
@@ -1099,10 +1108,10 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                   type="button"
                   onClick={onLogout}
                   className="px-3.5 py-3 rounded-xl text-xs font-bold text-red-600 hover:text-red-700 bg-red-50 hover:bg-red-100/80 border border-red-200 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
-                  title="Se déconnecter de votre compte pour changer de profil"
+                  title={t('profile.logoutTitle')}
                 >
                   <LogOut className="w-4 h-4" />
-                  <span>Déconnexion</span>
+                  <span>{t('profile.logout')}</span>
                 </button>
               )}
 
@@ -1112,7 +1121,7 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                 className="px-6 py-3 rounded-xl text-xs font-bold uppercase tracking-wider text-slate-950 bg-amber-400 hover:bg-amber-300 active:scale-98 shadow-sm shadow-amber-400/25 transition-all flex items-center justify-center gap-2.5 cursor-pointer shrink-0"
               >
                 <Plus className="w-4 h-4 stroke-[2.5]" />
-                <span>+ Déposer une annonce</span>
+                <span>{t('actions.addListing')}</span>
               </button>
             </div>
           </div>
@@ -1123,36 +1132,36 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
         {/* Loueur KPI Cards */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
           <div className="p-5 rounded-2xl bg-white border border-slate-200/90 shadow-xs space-y-1">
-            <div className="text-xs text-slate-500 font-medium">Annonces actives en ligne</div>
+            <div className="text-xs text-slate-500 font-medium">{t('kpi.activeListings')}</div>
             <div className="text-2xl sm:text-3xl font-extrabold text-slate-950 tabular-nums">
               {activeCount}{' '}
-              <span className="text-xs font-normal text-slate-500">/ {filtered.length} au catalogue</span>
+              <span className="text-xs font-normal text-slate-500">{t('kpi.ofCatalogue', { count: filtered.length })}</span>
             </div>
-            <p className="text-[11px] text-emerald-700 font-semibold">Prêts pour réservation immédiate</p>
+            <p className="text-[11px] text-emerald-700 font-semibold">{t('kpi.ready')}</p>
           </div>
 
           <div className="p-5 rounded-2xl bg-white border border-slate-200/90 shadow-xs space-y-1">
-            <div className="text-xs text-slate-500 font-medium">Empreintes de caution Stripe</div>
+            <div className="text-xs text-slate-500 font-medium">{t('kpi.deposits')}</div>
             <div className="text-2xl sm:text-3xl font-extrabold text-amber-700 tabular-nums">
               {totalCautionManaged} €
             </div>
-            <p className="text-[11px] text-slate-500 font-medium">Pré-autorisations sans débit immédiat</p>
+            <p className="text-[11px] text-slate-500 font-medium">{t('kpi.preAuth')}</p>
           </div>
 
           <div className="p-5 rounded-2xl bg-white border border-slate-200/90 shadow-xs space-y-1">
-            <div className="text-xs text-slate-500 font-medium">Contrats horodatés</div>
+            <div className="text-xs text-slate-500 font-medium">{t('kpi.contracts')}</div>
             <div className="text-2xl sm:text-3xl font-extrabold text-slate-950 tabular-nums">
               100%
             </div>
-            <p className="text-[11px] text-blue-700 font-semibold">Date et heure enregistrées</p>
+            <p className="text-[11px] text-blue-700 font-semibold">{t('kpi.timestamped')}</p>
           </div>
 
           <div className="p-5 rounded-2xl bg-white border border-slate-200/90 shadow-xs space-y-1">
-            <div className="text-xs text-slate-500 font-medium">Réservations suivies</div>
+            <div className="text-xs text-slate-500 font-medium">{t('kpi.bookings')}</div>
             <div className="text-2xl sm:text-3xl font-extrabold text-emerald-700 tabular-nums">
               {bookingList.length}
             </div>
-            <p className="text-[11px] text-slate-500 font-medium">Suivi en temps réel</p>
+            <p className="text-[11px] text-slate-500 font-medium">{t('kpi.realTime')}</p>
           </div>
         </div>
 
@@ -1183,33 +1192,42 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                 <div className="flex items-center gap-2 flex-wrap">
                   <h3 className="text-base font-extrabold tracking-tight">
                     {connectStatus?.chargesEnabled
-                      ? 'Paiements Stripe Connect Express actifs'
+                      ? t('connect.activeTitle')
                       : connectStatus?.hasAccount || currentUser?.stripeConnectAccountId
-                      ? 'Finalisation de vos paiements requise (Stripe Express)'
-                      : 'Versements bancaires automatiques (Stripe Connect Express)'}
+                      ? t('connect.pendingTitle')
+                      : t('connect.setupTitle')}
                   </h3>
                   {connectStatus?.chargesEnabled && (
                     <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
-                      Compte Express lié
+                      {t('connect.linked')}
                     </span>
                   )}
                 </div>
                 <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                   {connectStatus?.chargesEnabled ? (
                     <>
-                      Votre compte bancaire est connecté. Lors de chaque réservation validée, la commission de <strong className="text-emerald-900">10 % de la plateforme</strong> est automatiquement prélevée et <strong className="text-emerald-900">90 % du montant</strong> est transféré directement sur votre compte Stripe.
+                      {t('connect.activeBefore')}{' '}
+                      <strong className="text-emerald-900">{t('connect.activeFee')}</strong>{' '}
+                      {t('connect.activeMiddle')}{' '}
+                      <strong className="text-emerald-900">{t('connect.activeShare')}</strong>{' '}
+                      {t('connect.activeAfter')}
                     </>
                   ) : connectStatus?.hasAccount || currentUser?.stripeConnectAccountId ? (
                     <>
-                      Votre compte Express a été créé mais nécessite des informations complémentaires (IBAN, identité) pour autoriser les virements automatiques de vos locations (90 % nets).
+                      {t('connect.pendingText')}
                       <br />
-                      <strong className="text-amber-900">Tant que cette étape n'est pas terminée, vos annonces ne peuvent pas être réservées</strong> : la plateforme bloque la location, car Stripe ne peut pas encore vous verser le loyer.
+                      <strong className="text-amber-900">{t('connect.pendingStrong')}</strong>
+                      {t('connect.pendingAfter')}
                     </>
                   ) : (
                     <>
-                      Liez votre compte bancaire pour recevoir automatiquement vos loyers par virement. La plateforme applique automatiquement la répartition : <strong className="text-slate-950">90 % pour vous</strong> et <strong className="text-slate-950">10 % de commission Matik</strong> lors de la validation d'une réservation.
+                      {t('connect.setupBefore')}{' '}
+                      <strong className="text-slate-950">{t('connect.setupShare')}</strong>{' '}
+                      {t('connect.setupMiddle')}{' '}
+                      <strong className="text-slate-950">{t('connect.setupFee')}</strong>{' '}
+                      {t('connect.setupAfter')}
                       <br />
-                      <strong className="text-slate-950">Sans compte Stripe actif, vos annonces ne peuvent pas être réservées.</strong>
+                      <strong className="text-slate-950">{t('connect.setupStrong')}</strong>
                     </>
                   )}
                 </p>
@@ -1236,12 +1254,12 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                     ) : (
                       <ExternalLink className="w-4 h-4 text-emerald-700" />
                     )}
-                    <span>Tableau de bord Stripe</span>
+                    <span>{t('connect.dashboard')}</span>
                   </button>
                   <button
                     type="button"
                     onClick={fetchConnectStatus}
-                    title="Actualiser le statut Stripe"
+                    title={t('connect.refresh')}
                     className="p-2.5 rounded-xl bg-white border border-emerald-300 text-emerald-800 hover:bg-emerald-50 transition shadow-xs cursor-pointer"
                   >
                     <RotateCcw className="w-4 h-4" />
@@ -1260,12 +1278,12 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                     ) : (
                       <CreditCard className="w-4 h-4 text-white" />
                     )}
-                    <span>Finaliser mon inscription Stripe</span>
+                    <span>{t('connect.finish')}</span>
                   </button>
                   <button
                     type="button"
                     onClick={fetchConnectStatus}
-                    title="Actualiser le statut Stripe"
+                    title={t('connect.refresh')}
                     className="p-3 rounded-xl bg-white border border-amber-300 text-amber-900 hover:bg-amber-50 transition shadow-xs cursor-pointer"
                   >
                     <RotateCcw className="w-4 h-4" />
@@ -1283,7 +1301,7 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                   ) : (
                     <CreditCard className="w-4 h-4 text-slate-950" />
                   )}
-                  <span>Configurer mes paiements (Stripe Connect)</span>
+                  <span>{t('connect.setupCta')}</span>
                 </button>
               )}
             </div>
@@ -1303,7 +1321,7 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
               }`}
             >
               <Package className="w-4 h-4 text-amber-600" />
-              <span>Mes Annonces</span>
+              <span>{t('tabs.listings')}</span>
               <span className="text-[10px] bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full font-mono font-bold">
                 {myEquipments.length}
               </span>
@@ -1319,7 +1337,7 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
               }`}
             >
               <Calendar className="w-4 h-4 text-emerald-600" />
-              <span>Réservations & Cautions Stripe</span>
+              <span>{t('tabs.bookings')}</span>
               <span
                 className={`text-[10px] px-2 py-0.5 rounded-full font-mono font-bold ${
                   bookingList.length > 0
@@ -1339,11 +1357,11 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                 type="button"
                 onClick={() => onOpenVideoInspection()}
                 className="px-4 py-2.5 rounded-2xl bg-slate-950 hover:bg-slate-800 text-white text-xs font-extrabold uppercase tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs shrink-0"
-                title="Filmer un état des lieux vidéo horodaté et partager le lien au client"
+                title={t('tabs.videoTitle')}
               >
                 <Video className="w-4 h-4 text-amber-400" />
-                <span className="hidden sm:inline">État des lieux vidéo</span>
-                <span className="sm:hidden">Vidéo</span>
+                <span className="hidden sm:inline">{t('tabs.video')}</span>
+                <span className="sm:hidden">{t('tabs.videoShort')}</span>
               </button>
             )}
 
@@ -1352,10 +1370,10 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
               type="button"
               onClick={onOpenAddModal}
               className="px-4 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold uppercase tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs shrink-0"
-              title="Déposer une nouvelle annonce d'équipement"
+              title={t('tabs.addTitle')}
             >
               <Plus className="w-4 h-4 stroke-[2.5]" />
-              <span>+ Déposer une annonce</span>
+                              <span>{t('actions.addListing')}</span>
             </button>
 
             {/* Quick simulator shortcut */}
@@ -1366,7 +1384,7 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                 className="hidden lg:flex px-4 py-2.5 rounded-2xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-bold transition-all items-center justify-center gap-2 cursor-pointer shrink-0"
               >
                 <Calculator className="w-4 h-4 text-amber-600" />
-                <span>Simulateur</span>
+                <span>{t('tabs.simulator')}</span>
               </button>
             )}
           </div>
@@ -1378,13 +1396,13 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200">
               <div>
                 <div className="flex items-center gap-2.5">
-                  <h2 className="text-xl font-black text-slate-950">Mes Annonces Déposées</h2>
+                  <h2 className="text-xl font-black text-slate-950">{t('listings.title')}</h2>
                   <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-200 font-mono">
-                    {filtered.length} {filtered.length > 1 ? 'annonces' : 'annonce'}
+                    {t('listings.count', { count: filtered.length })}
                   </span>
                 </div>
                 <p className="text-xs text-slate-500 mt-1">
-                  Gérez vos annonces, modifiez vos tarifs et cautions, masquez ou supprimez vos équipements à tout moment.
+                  {t('listings.subtitle')}
                 </p>
               </div>
 
@@ -1393,7 +1411,7 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                 <input
                   type="text"
-                  placeholder="Rechercher dans mes annonces..."
+                  placeholder={t('listings.search')}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="w-full pl-9 pr-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-amber-500"
@@ -1406,12 +1424,12 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
               <table className="w-full text-left text-xs">
                 <thead className="bg-slate-50 text-slate-600 uppercase tracking-wider text-[10px] font-bold border-b border-slate-200">
                   <tr>
-                    <th className="py-3 px-4">Équipement</th>
-                    <th className="py-3 px-4">Catégorie</th>
-                    <th className="py-3 px-4">Prix / Jour</th>
-                    <th className="py-3 px-4 text-amber-700">Caution Stripe</th>
-                    <th className="py-3 px-4">Statut Annonce</th>
-                    <th className="py-3 px-4 text-right">Actions rapides</th>
+                    <th className="py-3 px-4">{t('listings.col.equipment')}</th>
+                    <th className="py-3 px-4">{t('listings.col.category')}</th>
+                    <th className="py-3 px-4">{t('listings.col.price')}</th>
+                    <th className="py-3 px-4 text-amber-700">{t('listings.col.deposit')}</th>
+                    <th className="py-3 px-4">{t('listings.col.status')}</th>
+                    <th className="py-3 px-4 text-right">{t('listings.col.actions')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -1448,12 +1466,12 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
 
                         {/* Category */}
                         <td className="py-4 px-4 text-slate-700 font-semibold">
-                          {item.category}
+                          {translateCategoryLabel(item.category)}
                         </td>
 
                         {/* Daily Rate */}
                         <td className="py-4 px-4 font-bold text-slate-950 text-sm tabular-nums">
-                          {item.dailyRate} € <span className="text-[10px] text-slate-500 font-normal">/j</span>
+                          {item.dailyRate} € <span className="text-[10px] text-slate-500 font-normal">{t('listings.perDayShort')}</span>
                         </td>
 
                         {/* Caution Amount */}
@@ -1469,7 +1487,7 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                           {rentInfo.isRented ? (
                             <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-rose-50 text-rose-800 border border-rose-200 whitespace-nowrap">
                               <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" />
-                              <span>En location</span>
+                              <span>{t('listings.status.rented')}</span>
                               {rentInfo.formattedEndDate && (
                                 <span className="text-[10px] text-rose-600 font-semibold">
                                   ({rentInfo.formattedEndDate})
@@ -1479,12 +1497,12 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                           ) : !isPublished ? (
                             <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 border border-slate-300 whitespace-nowrap">
                               <EyeOff className="w-3.5 h-3.5 text-slate-500" />
-                              <span>Masquée / Brouillon</span>
+                              <span>{t('listings.status.hidden')}</span>
                             </span>
                           ) : (
                             <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 whitespace-nowrap">
                               <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                              <span>Disponible</span>
+                              <span>{t('listings.status.available')}</span>
                             </span>
                           )}
                         </td>
@@ -1504,10 +1522,10 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                                   })
                                 }
                                 className="px-2.5 py-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 text-white transition-colors flex items-center gap-1 font-bold text-xs cursor-pointer shadow-2xs"
-                                title="Filmer un état des lieux vidéo horodaté de cet équipement"
+                                title={t('listings.videoTitle')}
                               >
                                 <Video className="w-3.5 h-3.5 text-amber-400" />
-                                <span>Vidéo</span>
+                                <span>{t('listings.video')}</span>
                               </button>
                             )}
 
@@ -1516,10 +1534,10 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                               type="button"
                               onClick={() => onEditEquipment(item)}
                               className="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-amber-400 hover:text-slate-950 text-slate-700 transition-colors flex items-center gap-1 font-bold text-xs cursor-pointer shadow-2xs"
-                              title="Modifier les détails, prix ou caution de l'annonce"
+                              title={t('listings.editTitle')}
                             >
                               <Edit3 className="w-3.5 h-3.5 text-amber-600" />
-                              <span>Modifier</span>
+                              <span>{t('listings.edit')}</span>
                             </button>
 
                             {/* Bouton Masquer / Réactiver */}
@@ -1531,21 +1549,17 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                                   ? 'bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-200'
                                   : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-200'
                               }`}
-                              title={
-                                isPublished
-                                  ? "Masquer l'annonce du catalogue public (conserve l'annonce en brouillon)"
-                                  : "Réactiver l'annonce pour la rendre visible sur le catalogue public"
-                              }
+                              title={isPublished ? t('listings.toggleHideTitle') : t('listings.toggleShowTitle')}
                             >
                               {isPublished ? (
                                 <>
                                   <EyeOff className="w-3.5 h-3.5 text-slate-500" />
-                                  <span>Masquer</span>
+                                  <span>{t('listings.hide')}</span>
                                 </>
                               ) : (
                                 <>
                                   <Eye className="w-3.5 h-3.5 text-emerald-600" />
-                                  <span>Réactiver</span>
+                                  <span>{t('listings.reactivate')}</span>
                                 </>
                               )}
                             </button>
@@ -1554,18 +1568,16 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                             <button
                               type="button"
                               onClick={() => {
-                                const ok = window.confirm(
-                                  `⚠️ Confirmer la suppression ?\n\nÊtes-vous sûr de vouloir supprimer définitivement l'annonce "${item.name}" ?\n\nCette action retirera le matériel du catalogue public de manière irréversible.`
-                                );
+                                const ok = window.confirm(t('listings.confirmDeleteLong', { name: item.name }));
                                 if (ok) {
                                   onDeleteEquipment(item.id);
                                 }
                               }}
                               className="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 hover:text-red-800 border border-red-200 text-red-600 transition-colors flex items-center gap-1 font-bold text-xs cursor-pointer shadow-2xs"
-                              title="Supprimer définitivement cette annonce"
+                              title={t('listings.deleteTitle')}
                             >
                               <Trash2 className="w-3.5 h-3.5 text-red-600" />
-                              <span>Supprimer</span>
+                              <span>{t('listings.delete')}</span>
                             </button>
 
                             {/* Utility icons */}
@@ -1574,7 +1586,7 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                                 type="button"
                                 onClick={() => onOpenPassportModal(item)}
                                 className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors cursor-pointer"
-                                title="Voir & Imprimer le Passeport QR Code"
+                                title={t('listings.passportTitle')}
                               >
                                 <QrCode className="w-3.5 h-3.5 text-slate-700" />
                               </button>
@@ -1585,7 +1597,7 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                                 type="button"
                                 onClick={() => onOpenInspectionModal(item, null, 'check_in')}
                                 className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors cursor-pointer"
-                                title="Lancer un état des lieux photo (Check-in)"
+                                title={t('listings.checkInTitle')}
                               >
                                 <Camera className="w-3.5 h-3.5 text-amber-600" />
                               </button>
@@ -1596,7 +1608,7 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                                 type="button"
                                 onClick={() => onViewReviews(item)}
                                 className="p-1.5 rounded-lg bg-slate-100 hover:bg-amber-50 hover:border-amber-300 text-slate-700 hover:text-amber-900 transition-colors cursor-pointer"
-                                title="Voir les avis locataires & notes 5 étoiles"
+                                title={t('listings.reviewsTitle')}
                               >
                                 <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-400" />
                               </button>
@@ -1630,10 +1642,10 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                       />
                       <div className="flex-1 min-w-0">
                         <div className="font-bold text-slate-950 text-sm truncate">{item.name}</div>
-                        <div className="text-xs text-slate-500">{item.category}</div>
+                        <div className="text-xs text-slate-500">{translateCategoryLabel(item.category)}</div>
                         <div className="flex items-center gap-3 mt-1.5 text-xs">
                           <span className="font-extrabold text-slate-950">
-                            {item.dailyRate} € <span className="text-[10px] font-normal text-slate-500">/j</span>
+                            {item.dailyRate} € <span className="text-[10px] font-normal text-slate-500">{t('listings.perDayShort')}</span>
                           </span>
                           <span className="inline-flex items-center gap-1 font-bold text-amber-900 bg-amber-50 px-2 py-0.5 rounded border border-amber-200/80 text-[11px]">
                             <Lock className="w-3 h-3 text-amber-600" />
@@ -1648,7 +1660,7 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                       {rentInfo.isRented ? (
                         <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-rose-50 text-rose-800 border border-rose-200">
                           <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" />
-                          <span>En location</span>
+                          <span>{t('listings.status.rented')}</span>
                           {rentInfo.formattedEndDate && (
                             <span className="text-[10px] text-rose-600 font-semibold">({rentInfo.formattedEndDate})</span>
                           )}
@@ -1656,12 +1668,12 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                       ) : !isPublished ? (
                         <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 border border-slate-300">
                           <EyeOff className="w-3.5 h-3.5 text-slate-500" />
-                          <span>Masquée / Brouillon</span>
+                          <span>{t('listings.status.hidden')}</span>
                         </span>
                       ) : (
                         <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
                           <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                          <span>Disponible</span>
+                          <span>{t('listings.status.available')}</span>
                         </span>
                       )}
                     </div>
@@ -1674,7 +1686,7 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                         className="py-2 px-2 rounded-xl bg-slate-100 hover:bg-amber-400 hover:text-slate-950 text-slate-700 text-xs font-bold flex items-center justify-center gap-1 cursor-pointer"
                       >
                         <Edit3 className="w-3.5 h-3.5 text-amber-600" />
-                        <span>Modifier</span>
+                        <span>{t('listings.edit')}</span>
                       </button>
 
                       <button
@@ -1689,12 +1701,12 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                         {isPublished ? (
                           <>
                             <EyeOff className="w-3.5 h-3.5 text-slate-500" />
-                            <span>Masquer</span>
+                            <span>{t('listings.hide')}</span>
                           </>
                         ) : (
                           <>
                             <Eye className="w-3.5 h-3.5 text-emerald-600" />
-                            <span>Réactiver</span>
+                            <span>{t('listings.reactivate')}</span>
                           </>
                         )}
                       </button>
@@ -1702,9 +1714,7 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                       <button
                         type="button"
                         onClick={() => {
-                          const ok = window.confirm(
-                            `⚠️ Confirmer la suppression ?\n\nÊtes-vous sûr de vouloir supprimer définitivement l'annonce "${item.name}" ?`
-                          );
+                          const ok = window.confirm(t('listings.confirmDeleteShort', { name: item.name }));
                           if (ok) {
                             onDeleteEquipment(item.id);
                           }
@@ -1712,7 +1722,7 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                         className="py-2 px-2 rounded-xl bg-red-50 text-red-600 border border-red-200 text-xs font-bold flex items-center justify-center gap-1 cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5 text-red-600" />
-                        <span>Supprimer</span>
+                        <span>{t('listings.delete')}</span>
                       </button>
                     </div>
                   </div>
@@ -1727,11 +1737,11 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                   <Package className="w-6 h-6 text-amber-600" />
                 </div>
                 <div className="space-y-1">
-                  <h3 className="font-bold text-slate-900 text-base">Aucune annonce trouvée</h3>
+                  <h3 className="font-bold text-slate-900 text-base">{t('listings.empty.title')}</h3>
                   <p className="text-xs text-slate-500 max-w-sm mx-auto">
                     {searchQuery
-                      ? 'Aucun matériel ne correspond à votre recherche.'
-                      : "Vous n'avez pas encore déposé d'annonce de location de matériel."}
+                      ? t('listings.empty.noMatch')
+                      : t('listings.empty.noListing')}
                   </p>
                 </div>
                 <button
@@ -1740,7 +1750,7 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                   className="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold uppercase tracking-wider transition-all cursor-pointer shadow-xs inline-flex items-center gap-2"
                 >
                   <Plus className="w-4 h-4 stroke-[2.5]" />
-                  <span>Déposer ma première annonce</span>
+                  <span>{t('listings.empty.cta')}</span>
                 </button>
               </div>
             )}
@@ -1753,23 +1763,23 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                 <h2 className="text-xl font-bold text-slate-950 flex items-center gap-2">
                   <span>
                     {currentUser?.role === 'client'
-                      ? 'Mes Réservations & Cautions Stripe'
-                      : 'Réservations reçues & Gestion des Cautions Stripe'}
+                      ? t('bookings.titleTenant')
+                      : t('bookings.titleOwner')}
                   </span>
                   <span className="text-xs bg-emerald-100 text-emerald-800 font-bold px-2.5 py-0.5 rounded-full">
-                    Sécurisées
+                    {t('bookings.secure')}
                   </span>
                 </h2>
                 <p className="text-xs text-slate-500">
                   {currentUser?.role === 'client'
-                    ? 'Retrouvez les coordonnées de vos loueurs (Appel & WhatsApp directs), les dates de location et l’état de vos cautions Stripe.'
-                    : 'Gérez les remises en main propre, contactez vos locataires en 1 clic (Appel & WhatsApp) et libérez les cautions au retour sans débit bancaire.'}
+                    ? t('bookings.subtitleTenant')
+                    : t('bookings.subtitleOwner')}
                 </p>
               </div>
 
               <div className="p-3 bg-amber-50 rounded-2xl border border-amber-200 text-xs text-amber-900 flex items-center gap-2">
                 <ShieldCheck className="w-4 h-4 text-amber-700 shrink-0" />
-                <span>Empreintes CB automatiques Stripe</span>
+                <span>{t('bookings.automaticHolds')}</span>
               </div>
             </div>
 
@@ -1781,13 +1791,13 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                 <div className="space-y-1.5">
                   <h3 className="text-base font-bold text-slate-950">
                     {currentUser?.role === 'client'
-                      ? 'Vous n\'avez aucune réservation en cours'
-                      : 'Aucune réservation active pour l\'instant'}
+                      ? t('bookings.empty.titleTenant')
+                      : t('bookings.empty.titleOwner')}
                   </h3>
                   <p className="text-xs text-slate-500 leading-relaxed">
                     {currentUser?.role === 'client'
-                      ? 'Parcourez le catalogue d\'équipements pour réserver du matériel avec contrat numérique instantané et caution Stripe sans débit.'
-                      : 'Dès qu\'un client effectue une réservation sur votre matériel au catalogue, elle apparaîtra ici avec ses dates, ses coordonnées et l\'empreinte de caution Stripe associée.'}
+                      ? t('bookings.empty.descriptionTenant')
+                      : t('bookings.empty.descriptionOwner')}
                   </p>
                 </div>
                 <button
@@ -1795,7 +1805,7 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                   onClick={onNavigateToCatalog}
                   className="px-5 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold uppercase tracking-wider hover:bg-slate-800 transition-colors cursor-pointer"
                 >
-                  Voir les annonces au catalogue
+                  {t('bookings.empty.browse')}
                 </button>
               </div>
             ) : (
@@ -1843,7 +1853,7 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                             </span>
                             <h4 className="text-sm font-extrabold text-slate-950">{booking.equipmentName}</h4>
                             <div className="text-xs text-slate-600 flex items-center gap-2 mt-0.5">
-                              <span>Locataire : <strong className="text-slate-900">{booking.clientName}</strong></span>
+                              <span>{t('bookings.tenant')} <strong className="text-slate-900">{booking.clientName}</strong></span>
                               {isPaymentUnlocked && booking.clientPhone && (
                                 <>
                                   <span>·</span>
@@ -1857,14 +1867,18 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                         {/* Dates & Price Strip */}
                         <div className="flex flex-wrap items-center gap-4 text-xs">
                           <div className="space-y-0.5">
-                            <span className="text-[10px] text-slate-400 uppercase block font-semibold">Période</span>
+                            <span className="text-[10px] text-slate-400 uppercase block font-semibold">{t('bookings.period')}</span>
                             <span className="font-bold text-slate-800">
-                              Du {booking.startDate} au {booking.endDate} ({booking.days} j)
+                              {t('bookings.periodRange', {
+                                start: booking.startDate,
+                                end: booking.endDate,
+                                days: booking.days,
+                              })}
                             </span>
                           </div>
 
                           <div className="space-y-0.5">
-                            <span className="text-[10px] text-slate-400 uppercase block font-semibold">Location</span>
+                            <span className="text-[10px] text-slate-400 uppercase block font-semibold">{t('bookings.rental')}</span>
                             <span className="font-black text-slate-950 text-sm tabular-nums">
                               {booking.totalPrice} €
                             </span>
@@ -1872,7 +1886,7 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
 
                           {/* Caution status badge */}
                           <div className="space-y-0.5">
-                            <span className="text-[10px] text-slate-400 uppercase block font-semibold">Caution Stripe</span>
+                            <span className="text-[10px] text-slate-400 uppercase block font-semibold">{t('bookings.deposit')}</span>
                             <span
                               className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-extrabold ${
                                 isCautionReleased
@@ -1886,16 +1900,16 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                               <span>{booking.cautionAmount} €</span>
                               <span className="text-[10px] font-normal">
                                 {isCautionReleased
-                                  ? '· Caution libérée'
+                                  ? t('bookings.caution.released')
                                   : booking.stripeCautionStatus === 'litige_bloque'
-                                  ? '· Litige (bloquée)'
+                                  ? t('bookings.caution.dispute')
                                   : booking.cautionRenewalFailed
-                                  ? '· Échec renouvellement'
+                                  ? t('bookings.caution.renewalFailed')
                                   : isRestitutionSignaled
-                                  ? '· Restitution signalée'
+                                  ? t('bookings.caution.returnSignaled')
                                   : booking.renewalCount && booking.renewalCount > 0
-                                  ? `· Renouvelée (x${booking.renewalCount})`
-                                  : '· Empreinte Stripe'}
+                                  ? t('bookings.caution.renewed', { count: booking.renewalCount })
+                                  : t('bookings.caution.hold')}
                               </span>
                             </span>
                           </div>
@@ -1909,15 +1923,17 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                             <AlertTriangle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
                             <div className="space-y-0.5">
                               <span className="font-extrabold text-red-800 uppercase tracking-wider text-[11px] block">
-                                Alerte caution : Renouvellement automatique échoué
+                                {t('bookings.renewalAlert.title')}
                               </span>
                               <p className="text-red-700 leading-relaxed text-[11px]">
-                                Le renouvellement périodique de l'empreinte bancaire a échoué ({booking.cautionRenewalError || 'plafond bancaire atteint ou carte expirée'}). Veuillez contacter le locataire pour régulariser l'empreinte de caution.
+                                {t('bookings.renewalAlert.text', {
+                                  error: booking.cautionRenewalError || t('bookings.renewalAlert.defaultError'),
+                                })}
                               </p>
                             </div>
                           </div>
                           <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-red-100 text-red-900 border border-red-300 uppercase shrink-0">
-                            Action requise
+                            {t('bookings.renewalAlert.actionRequired')}
                           </span>
                         </div>
                       )}
@@ -1929,10 +1945,10 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                             <span className="text-xl shrink-0">📦</span>
                             <div className="space-y-0.5">
                               <span className="font-extrabold text-blue-900 text-xs sm:text-sm block">
-                                📦 Le locataire a signalé la restitution
+                                {t('bookings.returnAlert.title')}
                               </span>
                               <p className="text-blue-700 leading-relaxed text-[11px] sm:text-xs">
-                                Le locataire a transmis l&apos;état des lieux de retour. Vérifiez les photos et l&apos;état du matériel puis validez pour libérer l&apos;empreinte de caution Stripe de {booking.cautionAmount} €.
+                                {t('bookings.returnAlert.text', { amount: booking.cautionAmount })}
                               </p>
                             </div>
                           </div>
@@ -1951,7 +1967,7 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                                 className="px-3.5 py-2 rounded-xl bg-white hover:bg-blue-100 text-blue-900 border border-blue-300 font-bold text-xs flex items-center gap-1.5 cursor-pointer shadow-xs"
                               >
                                 <Camera className="w-3.5 h-3.5 text-blue-600" />
-                                <span>Vérifier le retour</span>
+                                <span>{t('bookings.returnAlert.check')}</span>
                               </button>
                             )}
                             {onReleaseCaution && (
@@ -1959,7 +1975,10 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                                 type="button"
                                 onClick={() => {
                                   const ok = window.confirm(
-                                    `Confirmer la restitution de "${booking.equipmentName}" et libérer immédiatement l'empreinte de caution Stripe de ${booking.cautionAmount} € ?`
+                                    t('bookings.returnAlert.confirm', {
+                                      name: booking.equipmentName,
+                                      amount: booking.cautionAmount,
+                                    })
                                   );
                                   if (ok) {
                                     onReleaseCaution(booking.id);
@@ -1968,7 +1987,7 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                                 className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs flex items-center gap-1.5 cursor-pointer shadow-sm shadow-emerald-600/20"
                               >
                                 <CheckCircle2 className="w-4 h-4" />
-                                <span>Valider & Libérer caution</span>
+                                <span>{t('bookings.returnAlert.release')}</span>
                               </button>
                             )}
                           </div>
@@ -1980,7 +1999,7 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                         <div className="space-y-3">
                           <CounterpartContactCard
                             counterpartRole={isTenant ? 'loueur' : 'locataire'}
-                            name={isTenant ? (booking.ownerName || 'Loueur Matik') : booking.clientName}
+                            name={isTenant ? (booking.ownerName || t('bookings.defaultOwnerName')) : booking.clientName}
                             phone={isTenant ? (booking.ownerPhone || '') : (booking.clientPhone || '')}
                             email={isTenant ? (booking.ownerEmail || '') : (booking.clientEmail || '')}
                             equipmentName={booking.equipmentName}
@@ -1988,7 +2007,7 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                           <BookingMessages
                             bookingId={booking.id}
                             enabled={isPaymentUnlocked}
-                            counterpartName={isTenant ? (booking.ownerName || 'votre loueur') : booking.clientName}
+                            counterpartName={isTenant ? (booking.ownerName || t('bookings.defaultOwner')) : booking.clientName}
                             currentUserRole={currentUser?.role}
                           />
                         </div>
@@ -1999,12 +2018,10 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                           </div>
                           <div className="space-y-1">
                             <p className="text-xs font-extrabold text-slate-800">
-                              Coordonnées et messagerie verrouillées
+                              {t('bookings.locked.title')}
                             </p>
                             <p className="text-[11px] leading-relaxed text-slate-600">
-                              Le nom, le téléphone, l&apos;e-mail de la contrepartie et le lieu de remise seront
-                              débloqués dès la confirmation du paiement de la location. Aucune coordonnée
-                              n&apos;est échangée avant cette étape.
+                              {t('bookings.locked.text')}
                             </p>
                           </div>
                         </div>
@@ -2028,16 +2045,16 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                           />
                           <span className="font-semibold text-slate-800">
                             {isCompleted
-                              ? 'Location terminée · Restitution conforme'
+                              ? t('bookings.status.completed')
                               : isRestitutionSignaled
                               ? (isTenant
-                                ? 'Restitution signalée — en attente de validation loueur'
-                                : '📦 Restitution signalée par le locataire')
+                                ? t('bookings.status.returnPendingOwner')
+                                : t('bookings.status.returnSignaledByTenant'))
                               : booking.status === 'en_cours'
-                              ? 'En cours de location'
+                              ? t('bookings.status.inProgress')
                               : isPendingPayment
-                              ? '⏳ Paiement Stripe en attente — annonce disponible'
-                              : 'En attente de remise des clés'}
+                              ? t('bookings.status.pendingPayment')
+                              : t('bookings.status.awaitingHandover')}
                           </span>
                         </div>
 
@@ -2056,10 +2073,10 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                                 })
                               }
                               className="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 font-bold text-xs flex items-center gap-1.5 cursor-pointer shadow-xs"
-                              title="Filmer l'état des lieux vidéo horodaté de cette réservation"
+                              title={t('bookings.videoInspectionTitle')}
                             >
                               <Video className="w-3.5 h-3.5 text-amber-600" />
-                              <span>État des lieux vidéo</span>
+                              <span>{t('bookings.videoInspection')}</span>
                             </button>
                           )}
 
@@ -2067,7 +2084,7 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                           {isPendingPayment ? (
                             <span className="px-3.5 py-2 rounded-xl bg-orange-50 text-orange-800 border border-orange-200 font-bold text-xs flex items-center gap-1.5">
                               <span className="w-2 h-2 rounded-full bg-orange-400 animate-pulse" />
-                              <span>En attente de paiement Stripe</span>
+                              <span>{t('bookings.status.awaitingStripePayment')}</span>
                             </span>
                           ) : (
                             <>
@@ -2086,7 +2103,7 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                               className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs transition-colors flex items-center gap-2 cursor-pointer shadow-sm shadow-blue-600/20"
                             >
                               <Package className="w-3.5 h-3.5" />
-                              <span>Signaler la restitution</span>
+                              <span>{t('bookings.actions.signalReturn')}</span>
                             </button>
                           )}
 
@@ -2094,7 +2111,7 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                           {isTenant && isRestitutionSignaled && (
                             <span className="px-3.5 py-2 rounded-xl bg-blue-50 text-blue-900 border border-blue-200 font-bold text-xs flex items-center gap-1.5">
                               <Clock className="w-3.5 h-3.5 text-blue-600 animate-spin" />
-                              <span>Restitution signalée · En attente loueur</span>
+                              <span>{t('bookings.actions.returnAwaitingOwner')}</span>
                             </span>
                           )}
 
@@ -2115,8 +2132,8 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                               <Camera className="w-3.5 h-3.5 text-amber-600" />
                               <span>
                                 {booking.status === 'en_cours'
-                                  ? 'État des lieux retour'
-                                  : 'État des lieux départ'}
+                                  ? t('bookings.actions.inspectionReturn')
+                                  : t('bookings.actions.inspectionDeparture')}
                               </span>
                             </button>
                           )}
@@ -2127,7 +2144,10 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                               type="button"
                               onClick={() => {
                                 const ok = window.confirm(
-                                  `Valider la restitution et débloquer la caution Stripe de ${booking.cautionAmount} € pour "${booking.equipmentName}" ?`
+                                  t('bookings.actions.confirmRelease', {
+                                    amount: booking.cautionAmount,
+                                    name: booking.equipmentName,
+                                  })
                                 );
                                 if (ok) {
                                   onReleaseCaution(booking.id);
@@ -2136,7 +2156,7 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                               className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs flex items-center gap-1.5 cursor-pointer shadow-xs"
                             >
                               <CheckCircle2 className="w-3.5 h-3.5" />
-                              <span>Valider la restitution</span>
+                              <span>{t('bookings.actions.validateReturn')}</span>
                             </button>
                           )}
 
@@ -2144,12 +2164,12 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                           {isCautionReleased ? (
                             <span className="px-3.5 py-2 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 font-extrabold text-xs flex items-center gap-1.5">
                               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                              <span>Caution libérée</span>
+                              <span>{t('bookings.actions.depositReleased')}</span>
                             </span>
                           ) : booking.stripeCautionStatus === 'litige_bloque' ? (
                             <span className="px-3.5 py-2 rounded-xl bg-red-50 text-red-800 border border-red-200 font-extrabold text-xs flex items-center gap-1.5" title={booking.disputeReason}>
                               <AlertTriangle className="w-3.5 h-3.5 text-red-600" />
-                              <span>Caution bloquée (Litige)</span>
+                              <span>{t('bookings.actions.depositDisputed')}</span>
                             </span>
                           ) : (
                             /* Option de signalement de litige rapide avant validation */
@@ -2157,16 +2177,16 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                               <button
                                 type="button"
                                 onClick={() => {
-                                  const reason = prompt("Précisez la nature de la retenue ou du litige constaté :");
+                                  const reason = prompt(t('bookings.actions.disputePrompt'));
                                   if (reason && reason.trim()) {
                                     onDisputeCaution(booking.id, reason.trim());
                                   }
                                 }}
                                 className="px-3 py-2 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 font-bold transition-colors flex items-center gap-1 cursor-pointer"
-                                title="Signaler un dommage et retenir la caution"
+                                title={t('bookings.actions.disputeTitle')}
                               >
                                 <AlertTriangle className="w-3.5 h-3.5 text-red-600" />
-                                <span>Signaler un litige</span>
+                                <span>{t('bookings.actions.dispute')}</span>
                               </button>
                             )
                           )}
@@ -2191,10 +2211,10 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                                 onViewReviews(eq);
                               }}
                               className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-amber-50 text-slate-800 hover:text-amber-950 font-bold transition-colors flex items-center gap-1.5 cursor-pointer"
-                              title="Consulter et laisser un avis après location"
+                              title={t('bookings.actions.reviewsTitle')}
                             >
                               <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-400" />
-                              <span>Avis</span>
+                              <span>{t('bookings.actions.reviews')}</span>
                             </button>
                           )}
                             </>
@@ -2208,7 +2228,7 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                           <div className="flex items-center gap-2">
                             <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
                             <span className="text-slate-700 font-semibold">
-                              Matériel restitué · Statut du matériel pour les prochaines réservations :
+                              {t('bookings.postReturn.label')}
                             </span>
                           </div>
 
@@ -2220,10 +2240,10 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                                 onEquipmentPostRestitutionAction?.(booking.equipmentId, 'available');
                               }}
                               className="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white font-bold transition-all shadow-2xs flex items-center gap-1.5 cursor-pointer"
-                              title="Réactive l'annonce sur le catalogue public immédiatement"
+                              title={t('bookings.postReturn.availableTitle')}
                             >
                               <Eye className="w-3.5 h-3.5" />
-                              <span>Rendre à nouveau disponible</span>
+                              <span>{t('bookings.postReturn.available')}</span>
                             </button>
 
                             {/* Action 2: Désactiver / Masquer */}
@@ -2233,10 +2253,10 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                                 onEquipmentPostRestitutionAction?.(booking.equipmentId, 'hide');
                               }}
                               className="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-bold transition-colors flex items-center gap-1.5 cursor-pointer"
-                              title="Conserve l'annonce dans votre espace mais la passe en brouillon masqué"
+                              title={t('bookings.postReturn.hideTitle')}
                             >
                               <EyeOff className="w-3.5 h-3.5 text-slate-500" />
-                              <span>Désactiver / Masquer</span>
+                              <span>{t('bookings.postReturn.hide')}</span>
                             </button>
 
                             {/* Action 3: Supprimer */}
@@ -2245,17 +2265,17 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                               onClick={() => {
                                 if (
                                   confirm(
-                                    `Supprimer définitivement l'annonce « ${booking.equipmentName} » de votre compte et du catalogue ?`
+                                    t('bookings.postReturn.confirmDelete', { name: booking.equipmentName })
                                   )
                                 ) {
                                   onEquipmentPostRestitutionAction?.(booking.equipmentId, 'delete');
                                 }
                               }}
                               className="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold transition-colors flex items-center gap-1.5 cursor-pointer"
-                              title="Supprime définitivement l'annonce"
+                              title={t('bookings.postReturn.deleteTitle')}
                             >
                               <Trash2 className="w-3.5 h-3.5 text-rose-600" />
-                              <span>Supprimer</span>
+                              <span>{t('listings.delete')}</span>
                             </button>
                           </div>
                         </div>
@@ -2273,12 +2293,10 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
           <div className="space-y-1">
             <h3 className="text-base font-bold text-slate-950 flex items-center gap-2">
               <ShieldCheck className="w-5 h-5 text-emerald-600" />
-              <span>Comment Matik protège chaque loueur (particulier ou pro) ?</span>
+                                            <span>{t('info.title')}</span>
             </h3>
             <p className="text-xs text-slate-600 max-w-2xl leading-relaxed">
-              Pour chaque location, le client valide une pré-autorisation Stripe égale à votre caution fixée.
-              En cas de dégradation ou de non-restitution, vous pouvez réclamer le débit partiel ou total sous 48h
-              avec constat contradictoire.
+              {t('info.text')}
             </p>
           </div>
 
@@ -2287,7 +2305,7 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
             onClick={onNavigateToCatalog}
             className="px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider text-slate-700 hover:text-slate-950 bg-slate-100 hover:bg-slate-200 transition-colors shrink-0 cursor-pointer"
           >
-            Voir la vue client (Catalogue)
+            {t('info.cta')}
           </button>
         </div>
       </div>

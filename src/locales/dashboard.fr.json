@@ -1,0 +1,394 @@
+{
+  "field": {
+    "verified": "Champ vérifié et conforme"
+  },
+  "toast": {
+    "profileSaved": "Profil loueur mis à jour et validé avec succès !",
+    "synced": "Synchronisé"
+  },
+  "profile": {
+    "badge": "Gestion des statuts & coordonnées légales",
+    "title": "Gestionnaire de Profil Loueur",
+    "subtitle": "Basculez entre le mode Professionnel et Particulier. Vos coordonnées seront automatiquement reprises sur vos contrats de location numériques et vos empreintes Stripe.",
+    "completeness": "Complétude",
+    "rolePro": "Loueur Professionnel",
+    "rolePrivate": "Loueur Particulier",
+    "siretRequired": "SIRET requis",
+    "noSiretRequired": "0 SIRET requis",
+    "proDescription": "Artisans, BTP, sociétés et ateliers. Facturation B2B, TVA et attestations pro.",
+    "privateDescription": "Particuliers & propriétaires indépendants. Rentabilisez votre matériel avec caution Stripe.",
+    "verifiedPrivate": "Profil Particulier Vérifié (0 SIRET requis)",
+    "verifiedPro": "Compte Professionnel Vérifié",
+    "nameFallback": "Atelier & Matériel",
+    "publicId": "Identifiant public",
+    "legalName": "Nom civil (privé) :",
+    "email": "Email (protégé) :",
+    "phone": "Téléphone (protégé) :",
+    "area": "Zone de remise :",
+    "privacyNote": "Coordonnées directes et adresse protégées : seules les parties d’une réservation payée y ont accès.",
+    "editTitle": "Modifier vos informations, passer de pro à particulier ou changer vos coordonnées",
+    "edit": "Modifier mes coordonnées",
+    "logoutTitle": "Se déconnecter de votre compte pour changer de profil",
+    "logout": "Déconnexion",
+    "proShort": "Pro",
+    "privateShort": "Particulier"
+  },
+  "pro": {
+    "bannerTitle": "Espace Professionnel Matik :",
+    "bannerText": "Votre numéro SIRET (14 chiffres) est repris sur vos contrats de location numériques et vos empreintes de caution Stripe, sans blocage de fonds.",
+    "displayName": {
+      "label": "Nom public affiché / Enseigne",
+      "placeholder": "Ex: Atelier BTP Moreau",
+      "helper": "Nom ou enseigne public visible sur les annonces et menus"
+    },
+    "company": {
+      "label": "Raison sociale ou Atelier",
+      "placeholder": "Ex: Atelier BTP & Matériel Moreau",
+      "helper": "Le nom commercial affiché aux locataires",
+      "error": "La raison sociale doit contenir au moins 2 caractères"
+    },
+    "siret": {
+      "label": "Numéro SIRET (14 chiffres)",
+      "placeholder": "Ex: 834 920 194 00028",
+      "helper": "Format officiel à 14 chiffres",
+      "error": "Le SIRET doit comporter exactement 14 chiffres",
+      "badge": "14 chiffres"
+    },
+    "manager": {
+      "label": "Nom & Prénom du responsable",
+      "placeholder": "Ex: Thomas Moreau",
+      "helper": "Personne habilitée pour les remises de clés",
+      "error": "Le nom du responsable est obligatoire"
+    },
+    "email": {
+      "label": "Email professionnel",
+      "placeholder": "contact@atelier-moreau.fr",
+      "helper": "Réception des contrats et alertes de caution",
+      "error": "Adresse e-mail invalide (ex: contact@societe.fr)"
+    },
+    "phone": {
+      "label": "Téléphone professionnel",
+      "placeholder": "01 45 67 89 00",
+      "helper": "Pour coordonner la mise à disposition",
+      "error": "Format de téléphone invalide (10 chiffres min)"
+    },
+    "city": {
+      "label": "Ville / Dépôt de retrait",
+      "placeholder": "Ex: Paris & Île-de-France",
+      "helper": "Zone géographique où le matériel est retiré",
+      "error": "La ville ou localisation est obligatoire"
+    }
+  },
+  "private": {
+    "bannerTitle": "Espace Particulier Simplifié :",
+    "bannerText": "Aucun numéro SIRET requis. Vous bénéficiez des mêmes outils : empreinte Stripe sans débit immédiat et contrat de location numérique horodaté.",
+    "displayName": {
+      "label": "Pseudo / Nom affiché public",
+      "placeholder": "Ex: Maxime R. ou BricoMax",
+      "helper": "Seul identifiant public visible sur vos annonces et échanges (vos vrais contacts restent privés)"
+    },
+    "firstName": {
+      "label": "Prénom (civil privé)",
+      "placeholder": "Ex: Maxime",
+      "helper": "Votre prénom usuel",
+      "error": "Le prénom doit contenir au moins 2 caractères"
+    },
+    "lastName": {
+      "label": "Nom de famille",
+      "placeholder": "Ex: Robert",
+      "helper": "Votre nom de famille officiel",
+      "error": "Le nom doit contenir au moins 2 caractères"
+    },
+    "email": {
+      "label": "Email personnel",
+      "placeholder": "maxime.robert@email.fr",
+      "helper": "Notifications et copies des contrats signés",
+      "error": "Adresse e-mail invalide (ex: nom@email.fr)"
+    },
+    "phone": {
+      "label": "Téléphone portable",
+      "placeholder": "06 24 58 91 30",
+      "helper": "Pour convenir du rendez-vous de remise",
+      "error": "Format de téléphone invalide (10 chiffres min)"
+    },
+    "city": {
+      "label": "Ville / Quartier de remise",
+      "placeholder": "Ex: Lyon 3e / Part-Dieu",
+      "helper": "Où le locataire viendra chercher l'équipement",
+      "error": "La ville ou le secteur est obligatoire"
+    }
+  },
+  "preview": {
+    "label": "Aperçu en temps réel sur vos contrats :",
+    "companyFallback": "Raison sociale",
+    "firstNameFallback": "Prénom",
+    "lastNameFallback": "Nom",
+    "cityFallback": "Ville",
+    "privateFallback": "Particulier"
+  },
+  "form": {
+    "cancel": "Annuler les modifications",
+    "save": "Enregistrer mon profil {{role}}"
+  },
+  "actions": {
+    "addListing": "+ Déposer une annonce"
+  },
+  "kpi": {
+    "activeListings": "Annonces actives en ligne",
+    "ofCatalogue": "/ {{count}} au catalogue",
+    "ready": "Prêts pour réservation immédiate",
+    "deposits": "Empreintes de caution Stripe",
+    "preAuth": "Pré-autorisations sans débit immédiat",
+    "contracts": "Contrats horodatés",
+    "timestamped": "Date et heure enregistrées",
+    "bookings": "Réservations suivies",
+    "realTime": "Suivi en temps réel"
+  },
+  "connect": {
+    "activeTitle": "Paiements Stripe Connect Express actifs",
+    "pendingTitle": "Finalisation de vos paiements requise (Stripe Express)",
+    "setupTitle": "Versements bancaires automatiques (Stripe Connect Express)",
+    "linked": "Compte Express lié",
+    "activeBefore": "Votre compte bancaire est connecté. Lors de chaque réservation validée, la commission de",
+    "activeFee": "10 % de la plateforme",
+    "activeMiddle": "est automatiquement prélevée et",
+    "activeShare": "90 % du montant",
+    "activeAfter": "est transféré directement sur votre compte Stripe.",
+    "pendingText": "Votre compte Express a été créé mais nécessite des informations complémentaires (IBAN, identité) pour autoriser les virements automatiques de vos locations (90 % nets).",
+    "pendingStrong": "Tant que cette étape n'est pas terminée, vos annonces ne peuvent pas être réservées",
+    "pendingAfter": " : la plateforme bloque la location, car Stripe ne peut pas encore vous verser le loyer.",
+    "setupBefore": "Liez votre compte bancaire pour recevoir automatiquement vos loyers par virement. La plateforme applique automatiquement la répartition :",
+    "setupShare": "90 % pour vous",
+    "setupMiddle": "et",
+    "setupFee": "10 % de commission Matik",
+    "setupAfter": "lors de la validation d'une réservation.",
+    "setupStrong": "Sans compte Stripe actif, vos annonces ne peuvent pas être réservées.",
+    "dashboard": "Tableau de bord Stripe",
+    "refresh": "Actualiser le statut Stripe",
+    "finish": "Finaliser mon inscription Stripe",
+    "setupCta": "Configurer mes paiements (Stripe Connect)",
+    "errors": {
+      "status": "Impossible de récupérer le statut Stripe Connect.",
+      "dashboard": "Impossible d'accéder au tableau de bord Stripe.",
+      "dashboardException": "Erreur lors de l'accès au tableau de bord Stripe."
+    }
+  },
+  "tabs": {
+    "listings": "Mes Annonces",
+    "bookings": "Réservations & Cautions Stripe",
+    "videoTitle": "Filmer un état des lieux vidéo horodaté et partager le lien au client",
+    "video": "État des lieux vidéo",
+    "videoShort": "Vidéo",
+    "addTitle": "Déposer une nouvelle annonce d'équipement",
+    "simulator": "Simulateur"
+  },
+  "listings": {
+    "title": "Mes Annonces Déposées",
+    "count_one": "{{count}} annonce",
+    "count_other": "{{count}} annonces",
+    "subtitle": "Gérez vos annonces, modifiez vos tarifs et cautions, masquez ou supprimez vos équipements à tout moment.",
+    "search": "Rechercher dans mes annonces...",
+    "col": {
+      "equipment": "Équipement",
+      "category": "Catégorie",
+      "price": "Prix / Jour",
+      "deposit": "Caution Stripe",
+      "status": "Statut Annonce",
+      "actions": "Actions rapides"
+    },
+    "perDayShort": "/j",
+    "status": {
+      "rented": "En location",
+      "hidden": "Masquée / Brouillon",
+      "available": "Disponible"
+    },
+    "video": "Vidéo",
+    "videoTitle": "Filmer un état des lieux vidéo horodaté de cet équipement",
+    "edit": "Modifier",
+    "editTitle": "Modifier les détails, prix ou caution de l'annonce",
+    "hide": "Masquer",
+    "reactivate": "Réactiver",
+    "toggleHideTitle": "Masquer l'annonce du catalogue public (conserve l'annonce en brouillon)",
+    "toggleShowTitle": "Réactiver l'annonce pour la rendre visible sur le catalogue public",
+    "delete": "Supprimer",
+    "deleteTitle": "Supprimer définitivement cette annonce",
+    "confirmDeleteLong": "⚠️ Confirmer la suppression ?\n\nÊtes-vous sûr de vouloir supprimer définitivement l'annonce \"{{name}}\" ?\n\nCette action retirera le matériel du catalogue public de manière irréversible.",
+    "confirmDeleteShort": "⚠️ Confirmer la suppression ?\n\nÊtes-vous sûr de vouloir supprimer définitivement l'annonce \"{{name}}\" ?",
+    "passportTitle": "Voir & Imprimer le Passeport QR Code",
+    "checkInTitle": "Lancer un état des lieux photo (Check-in)",
+    "reviewsTitle": "Voir les avis locataires & notes 5 étoiles",
+    "empty": {
+      "title": "Aucune annonce trouvée",
+      "noMatch": "Aucun matériel ne correspond à votre recherche.",
+      "noListing": "Vous n'avez pas encore déposé d'annonce de location de matériel.",
+      "cta": "Déposer ma première annonce"
+    }
+  },
+  "bookings": {
+    "titleTenant": "Mes Réservations & Cautions Stripe",
+    "titleOwner": "Réservations reçues & Gestion des Cautions Stripe",
+    "secure": "Sécurisées",
+    "subtitleTenant": "Retrouvez les coordonnées de vos loueurs (Appel & WhatsApp directs), les dates de location et l’état de vos cautions Stripe.",
+    "subtitleOwner": "Gérez les remises en main propre, contactez vos locataires en 1 clic (Appel & WhatsApp) et libérez les cautions au retour sans débit bancaire.",
+    "automaticHolds": "Empreintes CB automatiques Stripe",
+    "empty": {
+      "titleTenant": "Vous n'avez aucune réservation en cours",
+      "titleOwner": "Aucune réservation active pour l'instant",
+      "descriptionTenant": "Parcourez le catalogue d'équipements pour réserver du matériel avec contrat numérique instantané et caution Stripe sans débit.",
+      "descriptionOwner": "Dès qu'un client effectue une réservation sur votre matériel au catalogue, elle apparaîtra ici avec ses dates, ses coordonnées et l'empreinte de caution Stripe associée.",
+      "browse": "Voir les annonces au catalogue"
+    },
+    "tenant": "Locataire :",
+    "period": "Période",
+    "periodRange": "Du {{start}} au {{end}} ({{days}} j)",
+    "rental": "Location",
+    "deposit": "Caution Stripe",
+    "caution": {
+      "released": "· Caution libérée",
+      "dispute": "· Litige (bloquée)",
+      "renewalFailed": "· Échec renouvellement",
+      "returnSignaled": "· Restitution signalée",
+      "renewed": "· Renouvelée (x{{count}})",
+      "hold": "· Empreinte Stripe"
+    },
+    "renewalAlert": {
+      "title": "Alerte caution : Renouvellement automatique échoué",
+      "text": "Le renouvellement périodique de l'empreinte bancaire a échoué ({{error}}). Veuillez contacter le locataire pour régulariser l'empreinte de caution.",
+      "defaultError": "plafond bancaire atteint ou carte expirée",
+      "actionRequired": "Action requise"
+    },
+    "returnAlert": {
+      "title": "📦 Le locataire a signalé la restitution",
+      "text": "Le locataire a transmis l'état des lieux de retour. Vérifiez les photos et l'état du matériel puis validez pour libérer l'empreinte de caution Stripe de {{amount}} €.",
+      "check": "Vérifier le retour",
+      "release": "Valider & Libérer caution",
+      "confirm": "Confirmer la restitution de \"{{name}}\" et libérer immédiatement l'empreinte de caution Stripe de {{amount}} € ?"
+    },
+    "locked": {
+      "title": "Coordonnées et messagerie verrouillées",
+      "text": "Le nom, le téléphone, l'e-mail de la contrepartie et le lieu de remise seront débloqués dès la confirmation du paiement de la location. Aucune coordonnée n'est échangée avant cette étape."
+    },
+    "status": {
+      "completed": "Location terminée · Restitution conforme",
+      "returnPendingOwner": "Restitution signalée — en attente de validation loueur",
+      "returnSignaledByTenant": "📦 Restitution signalée par le locataire",
+      "inProgress": "En cours de location",
+      "pendingPayment": "⏳ Paiement Stripe en attente — annonce disponible",
+      "awaitingHandover": "En attente de remise des clés",
+      "awaitingStripePayment": "En attente de paiement Stripe"
+    },
+    "videoInspection": "État des lieux vidéo",
+    "videoInspectionTitle": "Filmer l'état des lieux vidéo horodaté de cette réservation",
+    "actions": {
+      "signalReturn": "Signaler la restitution",
+      "returnAwaitingOwner": "Restitution signalée · En attente loueur",
+      "depositReleased": "Caution libérée",
+      "depositDisputed": "Caution bloquée (Litige)",
+      "disputePrompt": "Précisez la nature de la retenue ou du litige constaté :",
+      "dispute": "Signaler un litige",
+      "disputeTitle": "Signaler un dommage et retenir la caution",
+      "reviews": "Avis",
+      "reviewsTitle": "Consulter et laisser un avis après location",
+      "inspectionReturn": "État des lieux retour",
+      "inspectionDeparture": "État des lieux départ",
+      "validateReturn": "Valider la restitution",
+      "confirmRelease": "Valider la restitution et débloquer la caution Stripe de {{amount}} € pour \"{{name}}\" ?"
+    },
+    "postReturn": {
+      "label": "Matériel restitué · Statut du matériel pour les prochaines réservations :",
+      "available": "Rendre à nouveau disponible",
+      "availableTitle": "Réactive l'annonce sur le catalogue public immédiatement",
+      "hide": "Désactiver / Masquer",
+      "hideTitle": "Conserve l'annonce dans votre espace mais la passe en brouillon masqué",
+      "confirmDelete": "Supprimer définitivement l'annonce « {{name}} » de votre compte et du catalogue ?",
+      "deleteTitle": "Supprime définitivement l'annonce"
+    },
+    "defaultOwnerName": "Loueur Matik",
+    "defaultOwner": "votre loueur"
+  },
+  "info": {
+    "title": "Comment Matik protège chaque loueur (particulier ou pro) ?",
+    "text": "Pour chaque location, le client valide une pré-autorisation Stripe égale à votre caution fixée. En cas de dégradation ou de non-restitution, vous pouvez réclamer le débit partiel ou total sous 48h avec constat contradictoire.",
+    "cta": "Voir la vue client (Catalogue)"
+  },
+  "sim": {
+    "badge": "Simulateur de Gains Interactif Matik",
+    "title": "Combien peut vous rapporter le matériel qui dort chez vous ?",
+    "subtitle": "Sélectionnez votre type d'équipement ou ajustez le curseur pour estimer vos revenus locatifs, avec une empreinte de caution Stripe sans débit immédiat.",
+    "step1": "1. Choisissez un exemple d'équipement",
+    "idealToStart": "Idéal pour débuter",
+    "freePrice": "Tarif libre à fixer",
+    "daysLabel": "Nombre de jours de location par mois :",
+    "daysPerMonth_one": "{{count}} jour / mois",
+    "daysPerMonth_other": "{{count}} jours / mois",
+    "daysScale": {
+      "occasional": "1 jour (Occasionnel)",
+      "weekend": "1 week-end (2-3 j)",
+      "twoWeekends": "2 week-ends (4-5 j)",
+      "regular": "Régulier (10-15 j)"
+    },
+    "priceLabel": "Prix de location par jour fixé librement par vous :",
+    "perDay": "€ / j",
+    "priceScale": {
+      "accessible": "Accessible (10-25 €)",
+      "mid": "Intermédiaire (30-50 €)",
+      "pro": "Équipement Pro (60-100 €+)"
+    },
+    "depositNote": "Caution Stripe : bloquée en simple empreinte bancaire sans débit, ajustée selon la valeur réelle de votre équipement.",
+    "estimatedEarnings": "Vos gains nets estimés",
+    "noHiddenFee": "0 frais caché",
+    "monthlyRevenue": "Revenu mensuel estimé",
+    "perMonth": "€ / mois",
+    "yearlyBefore": "Soit environ",
+    "yearlyAfter": "par an pour quelques jours d'inutilisation.",
+    "benefit": {
+      "depositTitle": "Caution bancaire Stripe :",
+      "depositText": "Votre matériel est couvert jusqu'à {{amount}} € sans prélever le locataire.",
+      "contractTitle": "Contrat numérique horodaté :",
+      "contractText": "date et heure enregistrées avec la réservation, état des lieux photo inclus.",
+      "passportTitle": "Passeport QR Code :",
+      "passportText": "Remise de clés en 10 secondes montre en main."
+    },
+    "cta": "Déposer cette annonce maintenant",
+    "ctaNote": "Dépôt gratuit en moins de 2 minutes · Loueur Pro ou Particulier"
+  },
+  "preset": {
+    "perfo": { "name": "Perforateur Burineur Pro SDS Max" },
+    "drone": { "name": "Drone 4K Stabilisé DJI Mini Pro" },
+    "sono": { "name": "Pack Sono 1500W Bluetooth + Micros" },
+    "motoculteur": { "name": "Motoculteur Thermique 7CV Rotovator" },
+    "remorque": { "name": "Remorque Bâchée Double Essieu 750kg" },
+    "vtt": { "name": "VTT Électrique Tout Suspendu 29\"" }
+  },
+  "privacy": {
+    "title": "Mes données personnelles",
+    "subtitle": "Conformément au RGPD, vous pouvez récupérer l'ensemble des données de votre compte ou demander sa suppression définitive, à tout moment et sans justification.",
+    "export": "Exporter mes données (JSON)",
+    "exporting": "Préparation de l’export…",
+    "deleteAccount": "Supprimer mon compte",
+    "warning": {
+      "title": "Cette action est définitive et immédiate.",
+      "listings": "vos annonces et leurs photos sont supprimées ;",
+      "tenantBookings": "vos réservations en tant que locataire sont supprimées ;",
+      "ownerBookings": "les réservations où vous êtes loueur sont conservées, sans vos coordonnées (obligation légale de conservation des contrats) ;",
+      "account": "votre compte et votre connexion sont supprimés.",
+      "activeBooking": "Si une location est encore en cours, la suppression sera refusée jusqu'à la fin de l'état des lieux et de la caution."
+    },
+    "confirmLabel": "Tapez SUPPRIMER pour confirmer",
+    "confirmWord": "SUPPRIMER",
+    "deleting": "Suppression en cours…",
+    "deleteForever": "Supprimer définitivement",
+    "cancel": "Annuler",
+    "cancelAria": "Annuler la suppression",
+    "errors": {
+      "session": "Votre session a expiré. Reconnectez-vous puis réessayez.",
+      "generic": "Une erreur est survenue.",
+      "export": "L'export n'a pas pu être généré.",
+      "delete": "La suppression du compte a échoué."
+    },
+    "info": {
+      "exported": "Votre export a été téléchargé.",
+      "deleted": "Votre compte a été supprimé. Redirection…"
+    }
+  }
+}

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Download, Trash2, ShieldCheck, AlertTriangle, X } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 
@@ -16,16 +17,18 @@ const getAccessToken = async (): Promise<string> => {
   return data.session?.access_token || '';
 };
 
-const readError = async (response: Response): Promise<string> => {
+const readError = async (response: Response, fallback: string): Promise<string> => {
   try {
     const payload = await response.json();
-    return payload?.error || payload?.message || 'Une erreur est survenue.';
+    return payload?.error || payload?.message || fallback;
   } catch {
-    return 'Une erreur est survenue.';
+    return fallback;
   }
 };
 
 export const PrivacySettings: React.FC = () => {
+  const { t } = useTranslation('dashboard');
+
   const [isExporting, setIsExporting] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [isConfirming, setIsConfirming] = useState(false);
@@ -41,7 +44,7 @@ export const PrivacySettings: React.FC = () => {
     try {
       const token = await getAccessToken();
       if (!token) {
-        setError('Votre session a expiré. Reconnectez-vous puis réessayez.');
+        setError(t('privacy.errors.session'));
         return;
       }
 
@@ -50,7 +53,7 @@ export const PrivacySettings: React.FC = () => {
       });
 
       if (!response.ok) {
-        setError(await readError(response));
+        setError(await readError(response, t('privacy.errors.generic')));
         return;
       }
 
@@ -63,9 +66,9 @@ export const PrivacySettings: React.FC = () => {
       link.click();
       link.remove();
       URL.revokeObjectURL(url);
-      setInfo('Votre export a été téléchargé.');
+      setInfo(t('privacy.info.exported'));
     } catch (err: any) {
-      setError(err?.message || "L'export n'a pas pu être généré.");
+      setError(err?.message || t('privacy.errors.export'));
     } finally {
       setIsExporting(false);
     }
@@ -79,7 +82,7 @@ export const PrivacySettings: React.FC = () => {
     try {
       const token = await getAccessToken();
       if (!token) {
-        setError('Votre session a expiré. Reconnectez-vous puis réessayez.');
+        setError(t('privacy.errors.session'));
         return;
       }
 
@@ -89,17 +92,17 @@ export const PrivacySettings: React.FC = () => {
       });
 
       if (!response.ok) {
-        setError(await readError(response));
+        setError(await readError(response, t('privacy.errors.generic')));
         return;
       }
 
       await supabase.auth.signOut();
-      setInfo('Votre compte a été supprimé. Redirection…');
+      setInfo(t('privacy.info.deleted'));
       window.setTimeout(() => {
         window.location.href = '/';
       }, 1200);
     } catch (err: any) {
-      setError(err?.message || 'La suppression du compte a échoué.');
+      setError(err?.message || t('privacy.errors.delete'));
     } finally {
       setIsDeleting(false);
     }
@@ -113,11 +116,10 @@ export const PrivacySettings: React.FC = () => {
         </div>
         <div className="space-y-1">
           <h3 className="text-lg font-extrabold text-slate-950 tracking-tight">
-            Mes données personnelles
+            {t('privacy.title')}
           </h3>
           <p className="text-xs text-slate-600 leading-relaxed max-w-xl">
-            Conformément au RGPD, vous pouvez récupérer l'ensemble des données de votre compte ou
-            demander sa suppression définitive, à tout moment et sans justification.
+            {t('privacy.subtitle')}
           </p>
         </div>
       </div>
@@ -143,7 +145,7 @@ export const PrivacySettings: React.FC = () => {
             className="flex-1 px-4 py-3 rounded-xl text-xs font-bold text-slate-800 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
           >
             <Download className="w-4 h-4 text-slate-700" />
-            <span>{isExporting ? 'Préparation de l’export…' : 'Exporter mes données (JSON)'}</span>
+            <span>{isExporting ? t('privacy.exporting') : t('privacy.export')}</span>
           </button>
 
           <button
@@ -156,7 +158,7 @@ export const PrivacySettings: React.FC = () => {
             className="px-4 py-3 rounded-xl text-xs font-bold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 transition-colors flex items-center justify-center gap-2 cursor-pointer"
           >
             <Trash2 className="w-4 h-4" />
-            <span>Supprimer mon compte</span>
+            <span>{t('privacy.deleteAccount')}</span>
           </button>
         </div>
       ) : (
@@ -164,20 +166,14 @@ export const PrivacySettings: React.FC = () => {
           <div className="flex items-start gap-2.5">
             <AlertTriangle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
             <div className="text-xs text-red-900 leading-relaxed space-y-1">
-              <p className="font-bold">Cette action est définitive et immédiate.</p>
+              <p className="font-bold">{t('privacy.warning.title')}</p>
               <ul className="list-disc pl-4 space-y-0.5">
-                <li>vos annonces et leurs photos sont supprimées ;</li>
-                <li>vos réservations en tant que locataire sont supprimées ;</li>
-                <li>
-                  les réservations où vous êtes loueur sont conservées, sans vos coordonnées
-                  (obligation légale de conservation des contrats) ;
-                </li>
-                <li>votre compte et votre connexion sont supprimés.</li>
+                <li>{t('privacy.warning.listings')}</li>
+                <li>{t('privacy.warning.tenantBookings')}</li>
+                <li>{t('privacy.warning.ownerBookings')}</li>
+                <li>{t('privacy.warning.account')}</li>
               </ul>
-              <p>
-                Si une location est encore en cours, la suppression sera refusée jusqu'à la fin de
-                l'état des lieux et de la caution.
-              </p>
+              <p>{t('privacy.warning.activeBooking')}</p>
             </div>
             <button
               type="button"
@@ -186,21 +182,21 @@ export const PrivacySettings: React.FC = () => {
                 setConfirmText('');
               }}
               className="ml-auto p-1.5 rounded-lg hover:bg-red-100 text-red-700 cursor-pointer shrink-0"
-              aria-label="Annuler la suppression"
+              aria-label={t('privacy.cancelAria')}
             >
               <X className="w-4 h-4" />
             </button>
           </div>
 
           <label className="block text-[11px] font-bold uppercase tracking-wider text-red-900" htmlFor="confirm-deletion">
-            Tapez SUPPRIMER pour confirmer
+            {t('privacy.confirmLabel')}
           </label>
           <input
             id="confirm-deletion"
             type="text"
             value={confirmText}
             onChange={(event) => setConfirmText(event.target.value)}
-            placeholder="SUPPRIMER"
+            placeholder={t('privacy.confirmWord')}
             autoComplete="off"
             className="w-full px-3.5 py-2.5 rounded-xl border border-red-300 bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-red-400"
           />
@@ -209,10 +205,10 @@ export const PrivacySettings: React.FC = () => {
             <button
               type="button"
               onClick={handleDelete}
-              disabled={confirmText.trim().toUpperCase() !== 'SUPPRIMER' || isDeleting}
+              disabled={confirmText.trim().toUpperCase() !== t('privacy.confirmWord') || isDeleting}
               className="flex-1 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-red-600 hover:bg-red-700 transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
             >
-              {isDeleting ? 'Suppression en cours…' : 'Supprimer définitivement'}
+              {isDeleting ? t('privacy.deleting') : t('privacy.deleteForever')}
             </button>
             <button
               type="button"
@@ -222,7 +218,7 @@ export const PrivacySettings: React.FC = () => {
               }}
               className="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition-colors cursor-pointer"
             >
-              Annuler
+              {t('privacy.cancel')}
             </button>
           </div>
         </div>

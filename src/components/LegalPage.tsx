@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ArrowLeft, FileText, Lock, ShieldCheck } from 'lucide-react';
 import { LEGAL_ENTITY } from '../data/legal';
 
@@ -9,11 +10,17 @@ interface LegalPageProps {
   onBack: () => void;
 }
 
-const LastUpdated: React.FC = () => (
-  <p className="text-xs text-slate-500">
-    Dernière mise à jour : {LEGAL_ENTITY.lastUpdated} · Version {LEGAL_ENTITY.termsVersion}
-  </p>
-);
+const LastUpdated: React.FC = () => {
+  const { t } = useTranslation('legal');
+  return (
+    <p className="text-xs text-slate-500">
+      {t('common.lastUpdated', {
+        date: LEGAL_ENTITY.lastUpdated,
+        version: LEGAL_ENTITY.termsVersion,
+      })}
+    </p>
+  );
+};
 
 const Section: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
   <section className="space-y-3">
@@ -24,486 +31,377 @@ const Section: React.FC<{ title: string; children: React.ReactNode }> = ({ title
 
 /** Ligne d'identité affichée uniquement lorsque l'information est renseignée. */
 const IdentityRow: React.FC<{ label: string; value: string }> = ({ label, value }) => {
+  const { t } = useTranslation('legal');
   if (!value.trim()) return null;
   return (
     <li>
-      <strong className="text-slate-900">{label} :</strong> {value}
+      <strong className="text-slate-900">{t('common.label', { label })}</strong> {value}
     </li>
   );
 };
 
-const EditorIdentity: React.FC = () => (
-  <ul className="space-y-1.5">
-    <li>
-      <strong className="text-slate-900">Dénomination :</strong> {LEGAL_ENTITY.companyName}
-      {' '}(nom commercial : {LEGAL_ENTITY.brand})
-    </li>
-    <IdentityRow label="Forme juridique" value={LEGAL_ENTITY.legalForm} />
-    <IdentityRow label="Capital social" value={LEGAL_ENTITY.capital} />
-    <IdentityRow label="Siège social" value={LEGAL_ENTITY.address} />
-    <IdentityRow label="SIRET" value={LEGAL_ENTITY.siret} />
-    <IdentityRow label="Immatriculation" value={LEGAL_ENTITY.rcs} />
-    <IdentityRow label="TVA intracommunautaire" value={LEGAL_ENTITY.vat} />
-    <IdentityRow label="Directeur de la publication" value={LEGAL_ENTITY.publicationDirector} />
-    <li>
-      <strong className="text-slate-900">Contact :</strong>{' '}
-      <a
-        href={`mailto:${LEGAL_ENTITY.email}`}
-        className="text-amber-700 underline underline-offset-2 hover:text-amber-800"
-      >
-        {LEGAL_ENTITY.email}
-      </a>
-    </li>
-  </ul>
-);
+const EditorIdentity: React.FC = () => {
+  const { t } = useTranslation('legal');
+  return (
+    <ul className="space-y-1.5">
+      <li>
+        <strong className="text-slate-900">{t('common.label', { label: t('common.denomination') })}</strong>{' '}
+        {LEGAL_ENTITY.companyName} {t('common.commercial', { brand: LEGAL_ENTITY.brand })}
+      </li>
+      <IdentityRow label={t('common.identity.legalForm')} value={LEGAL_ENTITY.legalForm} />
+      <IdentityRow label={t('common.identity.capital')} value={LEGAL_ENTITY.capital} />
+      <IdentityRow label={t('common.identity.address')} value={LEGAL_ENTITY.address} />
+      <IdentityRow label={t('common.identity.siret')} value={LEGAL_ENTITY.siret} />
+      <IdentityRow label={t('common.identity.registration')} value={LEGAL_ENTITY.rcs} />
+      <IdentityRow label={t('common.identity.vat')} value={LEGAL_ENTITY.vat} />
+      <IdentityRow label={t('common.identity.publicationDirector')} value={LEGAL_ENTITY.publicationDirector} />
+      <li>
+        <strong className="text-slate-900">{t('common.label', { label: t('common.contact') })}</strong>{' '}
+        <a
+          href={`mailto:${LEGAL_ENTITY.email}`}
+          className="text-amber-700 underline underline-offset-2 hover:text-amber-800"
+        >
+          {LEGAL_ENTITY.email}
+        </a>
+      </li>
+    </ul>
+  );
+};
 
-const MentionsLegales: React.FC = () => (
-  <div className="space-y-8">
-    <Section title="1. Éditeur du site">
-      <p>
-        Le site {LEGAL_ENTITY.siteUrl} (ci-après « le Site ») est édité par {LEGAL_ENTITY.companyName},
-        exploitant la marque {LEGAL_ENTITY.brand}.
-      </p>
-      <EditorIdentity />
-    </Section>
-
-    <Section title="2. Hébergement">
-      <p>
-        Le Site est hébergé par <strong className="text-slate-900">{LEGAL_ENTITY.hostingName}</strong>,
-        dont le siège social est établi au {LEGAL_ENTITY.hostingAddress}.
-      </p>
-      {LEGAL_ENTITY.hostingUrl && (
+const MentionsLegales: React.FC = () => {
+  const { t } = useTranslation('legal');
+  return (
+    <div className="space-y-8">
+      <Section title={t('mentions.editorTitle')}>
         <p>
-          Site de l'hébergeur :{' '}
-          <a
-            href={LEGAL_ENTITY.hostingUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-amber-700 underline underline-offset-2 hover:text-amber-800"
-          >
-            {LEGAL_ENTITY.hostingUrl}
-          </a>
+          {t('mentions.editorText', {
+            siteUrl: LEGAL_ENTITY.siteUrl,
+            companyName: LEGAL_ENTITY.companyName,
+            brand: LEGAL_ENTITY.brand,
+          })}
         </p>
-      )}
-    </Section>
+        <EditorIdentity />
+      </Section>
 
-    <Section title="3. Activité et nature du service">
-      <p>
-        {LEGAL_ENTITY.brand} est une plateforme de mise en relation entre des personnes souhaitant louer
-        du matériel (outillage, équipements high-tech, matériel événementiel, véhicules, objets divers) et
-        des propriétaires souhaitant le mettre en location.
-      </p>
-      <p>
-        {LEGAL_ENTITY.brand} agit en qualité d'intermédiaire technique. Le contrat de location est conclu
-        directement entre le loueur et le locataire. {LEGAL_ENTITY.brand} n'est ni propriétaire, ni
-        assureur, ni transporteur du matériel loué.
-      </p>
-    </Section>
+      <Section title={t('mentions.hostingTitle')}>
+        <p>
+          {t('mentions.hostingBefore')}{' '}
+          <strong className="text-slate-900">{LEGAL_ENTITY.hostingName}</strong>
+          {t('mentions.hostingAfter', { address: LEGAL_ENTITY.hostingAddress })}
+        </p>
+        {LEGAL_ENTITY.hostingUrl && (
+          <p>
+            {t('mentions.hostingLink')}{' '}
+            <a
+              href={LEGAL_ENTITY.hostingUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-amber-700 underline underline-offset-2 hover:text-amber-800"
+            >
+              {LEGAL_ENTITY.hostingUrl}
+            </a>
+          </p>
+        )}
+      </Section>
 
-    <Section title="4. Propriété intellectuelle">
-      <p>
-        L'ensemble des éléments du Site (structure, textes, logos, marques, illustrations, bases de
-        données, code source et éléments graphiques) est protégé par le droit de la propriété
-        intellectuelle et demeure la propriété exclusive de {LEGAL_ENTITY.companyName} ou de ses
-        partenaires.
-      </p>
-      <p>
-        Toute reproduction, représentation, modification ou exploitation, totale ou partielle, sans
-        autorisation écrite préalable est interdite et pourrait constituer une contrefaçon au sens des
-        articles L.335-2 et suivants du Code de la propriété intellectuelle.
-      </p>
-    </Section>
+      <Section title={t('mentions.activityTitle')}>
+        <p>{t('mentions.activityText1', { brand: LEGAL_ENTITY.brand })}</p>
+        <p>{t('mentions.activityText2', { brand: LEGAL_ENTITY.brand })}</p>
+      </Section>
 
-    <Section title="5. Responsabilité">
-      <p>
-        {LEGAL_ENTITY.companyName} s'efforce d'assurer l'exactitude des informations publiées et la
-        disponibilité du Site. Toutefois, le Site est fourni « en l'état » et peut comporter des
-        inexactitudes, des omissions ou des interruptions temporaires.
-      </p>
-      <p>
-        {LEGAL_ENTITY.companyName} ne saurait être tenue responsable des dommages indirects résultant de
-        l'utilisation du Site ou de l'inexécution des obligations contractuelles par un loueur ou un
-        locataire.
-      </p>
-    </Section>
+      <Section title={t('mentions.ipTitle')}>
+        <p>{t('mentions.ipText1', { companyName: LEGAL_ENTITY.companyName })}</p>
+        <p>{t('mentions.ipText2')}</p>
+      </Section>
 
-    <Section title="6. Liens externes">
-      <p>
-        Le Site peut contenir des liens vers des sites tiers. {LEGAL_ENTITY.companyName} n'exerce aucun
-        contrôle sur ces sites et décline toute responsabilité quant à leur contenu, leur disponibilité ou
-        leurs pratiques en matière de données personnelles.
-      </p>
-    </Section>
+      <Section title={t('mentions.liabilityTitle')}>
+        <p>{t('mentions.liabilityText1', { companyName: LEGAL_ENTITY.companyName })}</p>
+        <p>{t('mentions.liabilityText2', { companyName: LEGAL_ENTITY.companyName })}</p>
+      </Section>
 
-    <Section title="7. Droit applicable">
-      <p>
-        Les présentes mentions légales sont soumises au droit français. En cas de litige, et à défaut de
-        résolution amiable, les tribunaux français seront compétents dans les conditions prévues par la
-        loi.
-      </p>
-    </Section>
-  </div>
-);
+      <Section title={t('mentions.linksTitle')}>
+        <p>{t('mentions.linksText', { companyName: LEGAL_ENTITY.companyName })}</p>
+      </Section>
 
-const CGU: React.FC = () => (
-  <div className="space-y-8">
-    <Section title="1. Objet">
-      <p>
-        Les présentes conditions générales d'utilisation et de vente (ci-après « CGU / CGV ») régissent
-        l'accès au Site {LEGAL_ENTITY.siteUrl} et l'utilisation de la plateforme {LEGAL_ENTITY.brand},
-        ainsi que les prestations de mise en relation proposées par {LEGAL_ENTITY.companyName}.
-      </p>
-      <p>
-        Toute inscription ou utilisation du Site implique l'acceptation pleine et entière des présentes
-        conditions. L'utilisateur déclare avoir la capacité juridique de contracter.
-      </p>
-    </Section>
+      <Section title={t('mentions.lawTitle')}>
+        <p>{t('mentions.lawText')}</p>
+      </Section>
+    </div>
+  );
+};
 
-    <Section title="2. Inscription et compte">
-      <p>
-        La création d'un compte est gratuite. L'utilisateur s'engage à fournir des informations exactes,
-        complètes et à jour, et à les mettre à jour en cas de changement. Les identifiants sont personnels
-        et confidentiels : l'utilisateur est responsable de toute activité effectuée depuis son compte.
-      </p>
-      <p>
-        {LEGAL_ENTITY.brand} peut suspendre ou résilier un compte en cas de manquement aux présentes
-        conditions, de comportement frauduleux ou de mise en danger d'autres utilisateurs.
-      </p>
-    </Section>
+const CGU: React.FC = () => {
+  const { t } = useTranslation('legal');
+  return (
+    <div className="space-y-8">
+      <Section title={t('cgu.objectTitle')}>
+        <p>
+          {t('cgu.objectText1', {
+            siteUrl: LEGAL_ENTITY.siteUrl,
+            brand: LEGAL_ENTITY.brand,
+            companyName: LEGAL_ENTITY.companyName,
+          })}
+        </p>
+        <p>{t('cgu.objectText2')}</p>
+      </Section>
 
-    <Section title="3. Rôle de la plateforme">
-      <p>
-        {LEGAL_ENTITY.brand} met à disposition un outil technique permettant la publication d'annonces,
-        la réservation et la gestion des états des lieux. Le contrat de location est conclu directement
-        entre le loueur et le locataire ; {LEGAL_ENTITY.brand} n'est pas partie à ce contrat.
-      </p>
-      <p>
-        {LEGAL_ENTITY.brand} n'est pas assureur. Il appartient à chaque partie de vérifier qu'elle
-        dispose des garanties d'assurance nécessaires pour l'usage prévu du matériel.
-      </p>
-    </Section>
+      <Section title={t('cgu.accountTitle')}>
+        <p>{t('cgu.accountText1')}</p>
+        <p>{t('cgu.accountText2', { brand: LEGAL_ENTITY.brand })}</p>
+      </Section>
 
-    <Section title="4. Annonces et obligations du loueur">
-      <p>Le loueur s'engage notamment à :</p>
-      <ul className="list-disc pl-5 space-y-1.5">
-        <li>décrire le matériel de manière loyale, précise et complète ;</li>
-        <li>ne proposer que du matériel dont il est propriétaire ou qu'il est habilité à louer ;</li>
-        <li>remettre un matériel propre, en état de fonctionnement et conforme à l'annonce ;</li>
-        <li>respecter les obligations légales applicables à son activité (notamment fiscales et sociales) ;</li>
-        <li>réaliser un état des lieux contradictoire au départ et au retour.</li>
-      </ul>
-    </Section>
+      <Section title={t('cgu.roleTitle')}>
+        <p>{t('cgu.roleText1', { brand: LEGAL_ENTITY.brand })}</p>
+        <p>{t('cgu.roleText2', { brand: LEGAL_ENTITY.brand })}</p>
+      </Section>
 
-    <Section title="5. Réservations et obligations du locataire">
-      <p>Le locataire s'engage notamment à :</p>
-      <ul className="list-disc pl-5 space-y-1.5">
-        <li>fournir des informations exactes et un moyen de paiement valide ;</li>
-        <li>utiliser le matériel conformément à sa destination et aux consignes du loueur ;</li>
-        <li>ne pas sous-louer le matériel sans accord écrit du loueur ;</li>
-        <li>restituer le matériel à la date et au lieu convenus, dans l'état constaté au départ ;</li>
-        <li>signaler sans délai tout dommage, vol ou perte.</li>
-      </ul>
-    </Section>
+      <Section title={t('cgu.ownerTitle')}>
+        <p>{t('cgu.ownerIntro')}</p>
+        <ul className="list-disc pl-5 space-y-1.5">
+          <li>{t('cgu.ownerItem1')}</li>
+          <li>{t('cgu.ownerItem2')}</li>
+          <li>{t('cgu.ownerItem3')}</li>
+          <li>{t('cgu.ownerItem4')}</li>
+          <li>{t('cgu.ownerItem5')}</li>
+        </ul>
+      </Section>
 
-    <Section title="6. Prix et paiement">
-      <p>
-        Les prix sont indiqués en euros, toutes taxes comprises, sur la page de réservation. Le montant
-        total (location et éventuels frais de service) est recalculé côté serveur avant validation.
-      </p>
-      <p>
-        Le paiement de la location est traité par notre prestataire de paiement Stripe. Les données de
-        carte ne sont jamais stockées par {LEGAL_ENTITY.brand}. La réservation n'est définitive qu'après
-        confirmation du paiement.
-      </p>
-    </Section>
+      <Section title={t('cgu.tenantTitle')}>
+        <p>{t('cgu.tenantIntro')}</p>
+        <ul className="list-disc pl-5 space-y-1.5">
+          <li>{t('cgu.tenantItem1')}</li>
+          <li>{t('cgu.tenantItem2')}</li>
+          <li>{t('cgu.tenantItem3')}</li>
+          <li>{t('cgu.tenantItem4')}</li>
+          <li>{t('cgu.tenantItem5')}</li>
+        </ul>
+      </Section>
 
-    <Section title="7. Caution et empreinte bancaire">
-      <p>
-        Une empreinte bancaire (pré-autorisation) peut être demandée par le loueur. Son montant est fixé
-        par le loueur et affiché avant la validation. Cette empreinte ne constitue pas un débit immédiat :
-        elle réserve un montant sur la carte du locataire.
-      </p>
-      <p>
-        Après restitution du matériel, le loueur procède à l'état des lieux contradictoire puis libère
-        l'empreinte. En cas de dommage, de perte ou de non-restitution, tout ou partie du montant réservé
-        peut être capturé, dans les conditions prévues par le contrat de location et la réglementation
-        applicable.
-      </p>
-      <p>
-        Les demandes de libération de caution et les signalements de litige sont réservés au loueur. Le
-        locataire peut signaler la restitution et joindre des photos, mais ne peut pas clôturer lui-même
-        la location ni libérer la caution.
-      </p>
-    </Section>
+      <Section title={t('cgu.priceTitle')}>
+        <p>{t('cgu.priceText1')}</p>
+        <p>{t('cgu.priceText2', { brand: LEGAL_ENTITY.brand })}</p>
+      </Section>
 
-    <Section title="8. État des lieux contradictoire">
-      <p>
-        Un état des lieux photo peut être réalisé au départ et au retour. Les constats, photos et
-        horodatages sont enregistrés avec la réservation et constituent un élément de preuve entre les
-        parties. Ils ne se substituent pas à un constat amiable ou à une expertise si les parties le
-        jugent nécessaire.
-      </p>
-    </Section>
+      <Section title={t('cgu.depositTitle')}>
+        <p>{t('cgu.depositText1')}</p>
+        <p>{t('cgu.depositText2')}</p>
+        <p>{t('cgu.depositText3')}</p>
+      </Section>
 
-    <Section title="9. Annulation, retard et restitution">
-      <p>
-        Les conditions d'annulation applicables sont celles affichées au moment de la réservation. En cas
-        de retard de restitution, le loueur peut facturer la période supplémentaire et, le cas échéant,
-        retenir tout ou partie de la caution, conformément au contrat.
-      </p>
-    </Section>
+      <Section title={t('cgu.inspectionTitle')}>
+        <p>{t('cgu.inspectionText')}</p>
+      </Section>
 
-    <Section title="10. Assurance et responsabilité">
-      <p>
-        {LEGAL_ENTITY.brand} ne fournit aucune couverture d'assurance. Le loueur et le locataire sont
-        seuls responsables de leurs assurances respectives (responsabilité civile, multirisque
-        professionnelle, garantie du matériel loué, etc.).
-      </p>
-      <p>
-        Le locataire est responsable du matériel pendant toute la durée de la location. Le loueur est
-        responsable de la conformité de l'annonce et de l'état du matériel remis.
-      </p>
-    </Section>
+      <Section title={t('cgu.cancelTitle')}>
+        <p>{t('cgu.cancelText')}</p>
+      </Section>
 
-    <Section title="11. Avis">
-      <p>
-        Les avis ne peuvent être déposés que par le locataire d'une réservation terminée. Les avis
-        contraires à la loi, diffamatoires ou manifestement frauduleux peuvent être retirés.
-      </p>
-    </Section>
+      <Section title={t('cgu.insuranceTitle')}>
+        <p>{t('cgu.insuranceText1', { brand: LEGAL_ENTITY.brand })}</p>
+        <p>{t('cgu.insuranceText2')}</p>
+      </Section>
 
-    <Section title="12. Données personnelles">
-      <p>
-        Le traitement des données personnelles est décrit dans la politique de confidentialité accessible
-        depuis le pied de page du Site.
-      </p>
-    </Section>
+      <Section title={t('cgu.reviewsTitle')}>
+        <p>{t('cgu.reviewsText')}</p>
+      </Section>
 
-    <Section title="13. Droit applicable et règlement des litiges">
-      <p>
-        Les présentes CGU / CGV sont soumises au droit français. En cas de litige, les parties
-        s'efforceront de trouver une solution amiable. Le consommateur peut recourir gratuitement au
-        médiateur de la consommation compétent
-        {LEGAL_ENTITY.mediator
-          ? ` : ${LEGAL_ENTITY.mediator}.`
-          : ' (coordonnées communiquées sur simple demande).'}
-      </p>
-      <p>
-        À défaut de résolution amiable, le litige sera porté devant les juridictions françaises
-        compétentes, dans le respect des règles protectrices applicables aux consommateurs.
-      </p>
-    </Section>
+      <Section title={t('cgu.dataTitle')}>
+        <p>{t('cgu.dataText')}</p>
+      </Section>
 
-    <Section title="14. Évolution des conditions">
-      <p>
-        {LEGAL_ENTITY.companyName} peut modifier les présentes conditions à tout moment. La version
-        applicable est celle en vigueur au moment de la réservation. Les utilisateurs seront informés de
-        toute modification substantielle.
-      </p>
-    </Section>
-  </div>
-);
+      <Section title={t('cgu.disputeTitle')}>
+        <p>
+          {t('cgu.disputeText')}
+          {LEGAL_ENTITY.mediator
+            ? t('cgu.mediatorNamed', { mediator: LEGAL_ENTITY.mediator })
+            : t('cgu.mediatorAnonymous')}
+        </p>
+        <p>{t('cgu.disputeText2')}</p>
+      </Section>
 
-const Confidentialite: React.FC = () => (
-  <div className="space-y-8">
-    <Section title="1. Responsable du traitement">
-      <p>
-        Le responsable du traitement des données personnelles collectées sur le Site est{' '}
-        {LEGAL_ENTITY.companyName}
-        {LEGAL_ENTITY.address ? `, dont le siège est situé ${LEGAL_ENTITY.address}` : ''}.
-      </p>
-      <p>
-        Contact pour toute question relative aux données personnelles : {LEGAL_ENTITY.dpoContact}.
-      </p>
-    </Section>
+      <Section title={t('cgu.changesTitle')}>
+        <p>{t('cgu.changesText', { companyName: LEGAL_ENTITY.companyName })}</p>
+      </Section>
+    </div>
+  );
+};
 
-    <Section title="2. Données collectées">
-      <p>Dans le cadre de l'utilisation du Site, nous pouvons collecter :</p>
-      <ul className="list-disc pl-5 space-y-1.5">
-        <li>
-          <strong className="text-slate-900">Données d'identité et de contact :</strong> nom, prénom,
-          raison sociale, SIRET, adresse e-mail, numéro de téléphone, ville.
-        </li>
-        <li>
-          <strong className="text-slate-900">Données de compte :</strong> identifiant, rôle (loueur
-          professionnel, loueur particulier, locataire), date d'acceptation des CGU.
-        </li>
-        <li>
-          <strong className="text-slate-900">Données de réservation :</strong> matériel loué, dates,
-          montants, statut, messages et états des lieux photo (y compris les images).
-        </li>
-        <li>
-          <strong className="text-slate-900">Données de paiement :</strong> identifiants de transaction
-          et statuts transmis par Stripe. Les numéros de carte ne sont jamais stockés par{' '}
-          {LEGAL_ENTITY.brand}.
-        </li>
-        <li>
-          <strong className="text-slate-900">Données techniques :</strong> adresse IP, journaux de
-          connexion, type de navigateur, données de stockage local nécessaires au fonctionnement du Site.
-        </li>
-      </ul>
-    </Section>
+const Confidentialite: React.FC = () => {
+  const { t } = useTranslation('legal');
+  return (
+    <div className="space-y-8">
+      <Section title={t('privacy.controllerTitle')}>
+        <p>
+          {t('privacy.controllerText', { companyName: LEGAL_ENTITY.companyName })}
+          {LEGAL_ENTITY.address
+            ? t('privacy.controllerAddress', { address: LEGAL_ENTITY.address })
+            : ''}
+          .
+        </p>
+        <p>{t('privacy.controllerContact', { email: LEGAL_ENTITY.dpoContact })}</p>
+      </Section>
 
-    <Section title="3. Finalités et bases légales">
-      <div className="overflow-x-auto">
-        <table className="w-full text-xs border border-slate-200 rounded-xl overflow-hidden">
-          <thead className="bg-slate-50 text-slate-900">
-            <tr>
-              <th className="text-left font-bold p-3 border-b border-slate-200">Finalité</th>
-              <th className="text-left font-bold p-3 border-b border-slate-200">Base légale</th>
-            </tr>
-          </thead>
-          <tbody className="text-slate-700">
-            <tr>
-              <td className="p-3 border-b border-slate-100">Création et gestion du compte</td>
-              <td className="p-3 border-b border-slate-100">Exécution du contrat</td>
-            </tr>
-            <tr>
-              <td className="p-3 border-b border-slate-100">Gestion des réservations et des états des lieux</td>
-              <td className="p-3 border-b border-slate-100">Exécution du contrat</td>
-            </tr>
-            <tr>
-              <td className="p-3 border-b border-slate-100">Traitement des paiements et des cautions</td>
-              <td className="p-3 border-b border-slate-100">Exécution du contrat</td>
-            </tr>
-            <tr>
-              <td className="p-3 border-b border-slate-100">Prévention de la fraude et sécurité</td>
-              <td className="p-3 border-b border-slate-100">Intérêt légitime</td>
-            </tr>
-            <tr>
-              <td className="p-3 border-b border-slate-100">Envoi de communications transactionnelles</td>
-              <td className="p-3 border-b border-slate-100">Exécution du contrat</td>
-            </tr>
-            <tr>
-              <td className="p-3">Respect des obligations légales et comptables</td>
-              <td className="p-3">Obligation légale</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <p>
-        Les communications marketing ne sont envoyées qu'avec le consentement de l'utilisateur, qu'il peut
-        retirer à tout moment.
-      </p>
-    </Section>
+      <Section title={t('privacy.collectedTitle')}>
+        <p>{t('privacy.collectedIntro')}</p>
+        <ul className="list-disc pl-5 space-y-1.5">
+          <li>
+            <strong className="text-slate-900">{t('privacy.dataIdentityLabel')}</strong>{' '}
+            {t('privacy.dataIdentityText')}
+          </li>
+          <li>
+            <strong className="text-slate-900">{t('privacy.dataAccountLabel')}</strong>{' '}
+            {t('privacy.dataAccountText')}
+          </li>
+          <li>
+            <strong className="text-slate-900">{t('privacy.dataBookingLabel')}</strong>{' '}
+            {t('privacy.dataBookingText')}
+          </li>
+          <li>
+            <strong className="text-slate-900">{t('privacy.dataPaymentLabel')}</strong>{' '}
+            {t('privacy.dataPaymentText', { brand: LEGAL_ENTITY.brand })}
+          </li>
+          <li>
+            <strong className="text-slate-900">{t('privacy.dataTechnicalLabel')}</strong>{' '}
+            {t('privacy.dataTechnicalText')}
+          </li>
+        </ul>
+      </Section>
 
-    <Section title="4. Destinataires et sous-traitants">
-      <p>
-        Les données sont accessibles aux personnes habilitées de {LEGAL_ENTITY.companyName} et à nos
-        prestataires techniques, dans la limite de leurs missions :
-      </p>
-      <ul className="list-disc pl-5 space-y-1.5">
-        <li>
-          <strong className="text-slate-900">Base de données et authentification</strong> : prestataire
-          d'hébergement des comptes et des données ;
-        </li>
-        <li>
-          <strong className="text-slate-900">Stripe</strong> : traitement des paiements et des empreintes
-          bancaires ;
-        </li>
-        <li>
-          <strong className="text-slate-900">Hébergement</strong> : prestataire d'hébergement du Site ;
-        </li>
-        <li>
-          <strong className="text-slate-900">Prestataire d'envoi d'e-mails</strong> : communications
-          transactionnelles liées aux réservations.
-        </li>
-      </ul>
-      <p>
-        Les données ne sont ni vendues ni cédées à des tiers. Elles peuvent être communiquées aux
-        autorités administratives ou judiciaires lorsque la loi l'exige.
-      </p>
-    </Section>
+      <Section title={t('privacy.purposesTitle')}>
+        <div className="overflow-x-auto">
+          <table className="w-full text-xs border border-slate-200 rounded-xl overflow-hidden">
+            <thead className="bg-slate-50 text-slate-900">
+              <tr>
+                <th className="text-left font-bold p-3 border-b border-slate-200">
+                  {t('privacy.purposesPurpose')}
+                </th>
+                <th className="text-left font-bold p-3 border-b border-slate-200">
+                  {t('privacy.purposesBasis')}
+                </th>
+              </tr>
+            </thead>
+            <tbody className="text-slate-700">
+              <tr>
+                <td className="p-3 border-b border-slate-100">{t('privacy.purpose1')}</td>
+                <td className="p-3 border-b border-slate-100">{t('privacy.basisContract')}</td>
+              </tr>
+              <tr>
+                <td className="p-3 border-b border-slate-100">{t('privacy.purpose2')}</td>
+                <td className="p-3 border-b border-slate-100">{t('privacy.basisContract')}</td>
+              </tr>
+              <tr>
+                <td className="p-3 border-b border-slate-100">{t('privacy.purpose3')}</td>
+                <td className="p-3 border-b border-slate-100">{t('privacy.basisContract')}</td>
+              </tr>
+              <tr>
+                <td className="p-3 border-b border-slate-100">{t('privacy.purpose4')}</td>
+                <td className="p-3 border-b border-slate-100">{t('privacy.basisLegitimate')}</td>
+              </tr>
+              <tr>
+                <td className="p-3 border-b border-slate-100">{t('privacy.purpose5')}</td>
+                <td className="p-3 border-b border-slate-100">{t('privacy.basisContract')}</td>
+              </tr>
+              <tr>
+                <td className="p-3">{t('privacy.purpose6')}</td>
+                <td className="p-3">{t('privacy.basisLegal')}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>{t('privacy.purposesMarketing')}</p>
+      </Section>
 
-    <Section title="5. Transferts hors Union européenne">
-      <p>
-        Certains prestataires (hébergement, paiement) peuvent traiter des données en
-        dehors de l'Union européenne. Dans ce cas, les transferts sont encadrés par les garanties
-        appropriées prévues par le RGPD (clauses contractuelles types de la Commission européenne ou
-        mécanisme équivalent).
-      </p>
-    </Section>
+      <Section title={t('privacy.recipientsTitle')}>
+        <p>{t('privacy.recipientsIntro', { companyName: LEGAL_ENTITY.companyName })}</p>
+        <ul className="list-disc pl-5 space-y-1.5">
+          <li>
+            <strong className="text-slate-900">{t('privacy.recipientDbLabel')}</strong>
+            {t('privacy.recipientDbText')}
+          </li>
+          <li>
+            <strong className="text-slate-900">{t('privacy.recipientStripeLabel')}</strong>
+            {t('privacy.recipientStripeText')}
+          </li>
+          <li>
+            <strong className="text-slate-900">{t('privacy.recipientHostingLabel')}</strong>
+            {t('privacy.recipientHostingText')}
+          </li>
+          <li>
+            <strong className="text-slate-900">{t('privacy.recipientEmailLabel')}</strong>
+            {t('privacy.recipientEmailText')}
+          </li>
+        </ul>
+        <p>{t('privacy.recipientsOutro')}</p>
+      </Section>
 
-    <Section title="6. Durées de conservation">
-      <p>
-        Les données sont conservées pendant la durée nécessaire aux finalités décrites ci-dessus :
-      </p>
-      <ul className="list-disc pl-5 space-y-1.5">
-        <li>données de compte : pendant la vie du compte, puis suppression après une période d'inactivité raisonnable ;</li>
-        <li>données de réservation et pièces contractuelles : pendant la durée de la relation contractuelle, puis pendant les délais légaux de prescription et de conservation comptable ;</li>
-        <li>états des lieux et justificatifs de litige : pendant la durée nécessaire à la gestion du litige et aux délais de prescription applicables ;</li>
-        <li>journaux techniques : pour une durée limitée, proportionnée à la sécurité du Site.</li>
-      </ul>
-    </Section>
+      <Section title={t('privacy.transfersTitle')}>
+        <p>{t('privacy.transfersText')}</p>
+      </Section>
 
-    <Section title="7. Vos droits">
-      <p>
-        Conformément aux articles 15 à 22 du RGPD, vous disposez des droits suivants :
-      </p>
-      <ul className="list-disc pl-5 space-y-1.5">
-        <li>droit d'accès à vos données ;</li>
-        <li>droit de rectification ;</li>
-        <li>droit à l'effacement (dans les limites des obligations légales) ;</li>
-        <li>droit à la limitation du traitement ;</li>
-        <li>droit d'opposition ;</li>
-        <li>droit à la portabilité des données fournies ;</li>
-        <li>droit de retirer votre consentement à tout moment, lorsque le traitement est fondé sur celui-ci.</li>
-      </ul>
-      <p>
-        Pour exercer ces droits, écrivez à {LEGAL_ENTITY.dpoContact}. Une réponse vous sera adressée
-        dans les délais prévus par la réglementation. Vous pouvez également introduire une réclamation
-        auprès de la CNIL (www.cnil.fr).
-      </p>
-    </Section>
+      <Section title={t('privacy.retentionTitle')}>
+        <p>{t('privacy.retentionIntro')}</p>
+        <ul className="list-disc pl-5 space-y-1.5">
+          <li>{t('privacy.retentionItem1')}</li>
+          <li>{t('privacy.retentionItem2')}</li>
+          <li>{t('privacy.retentionItem3')}</li>
+          <li>{t('privacy.retentionItem4')}</li>
+        </ul>
+      </Section>
 
-    <Section title="8. Cookies et stockage local">
-      <p>
-        Le Site utilise un stockage local strictement nécessaire au fonctionnement de la session
-        (maintien de la connexion, préférences d'affichage, données de réservation en cours). Ces
-        éléments ne servent pas au profilage publicitaire.
-      </p>
-      <p>
-        Si des cookies de mesure d'audience ou de marketing sont ajoutés ultérieurement, un bandeau de
-        consentement conforme sera mis en place.
-      </p>
-    </Section>
+      <Section title={t('privacy.rightsTitle')}>
+        <p>{t('privacy.rightsIntro')}</p>
+        <ul className="list-disc pl-5 space-y-1.5">
+          <li>{t('privacy.right1')}</li>
+          <li>{t('privacy.right2')}</li>
+          <li>{t('privacy.right3')}</li>
+          <li>{t('privacy.right4')}</li>
+          <li>{t('privacy.right5')}</li>
+          <li>{t('privacy.right6')}</li>
+          <li>{t('privacy.right7')}</li>
+        </ul>
+        <p>{t('privacy.rightsContact', { email: LEGAL_ENTITY.dpoContact })}</p>
+      </Section>
 
-    <Section title="9. Sécurité">
-      <p>
-        Nous mettons en œuvre des mesures techniques et organisationnelles raisonnables pour protéger les
-        données contre la perte, l'accès non autorisé, l'altération ou la divulgation. Les paiements sont
-        traités par Stripe selon les standards de sécurité applicables au secteur des paiements.
-      </p>
-    </Section>
+      <Section title={t('privacy.cookiesTitle')}>
+        <p>{t('privacy.cookiesText1')}</p>
+        <p>{t('privacy.cookiesText2')}</p>
+      </Section>
 
-    <Section title="10. Modification de la politique">
-      <p>
-        La présente politique peut être mise à jour pour tenir compte de l'évolution du Site ou de la
-        réglementation. La date de dernière mise à jour figure en tête de document.
-      </p>
-    </Section>
-  </div>
-);
+      <Section title={t('privacy.securityTitle')}>
+        <p>{t('privacy.securityText')}</p>
+      </Section>
 
-const PAGE_META: Record<LegalPageType, { title: string; subtitle: string; icon: React.ReactNode }> = {
+      <Section title={t('privacy.policyTitle')}>
+        <p>{t('privacy.policyText')}</p>
+      </Section>
+    </div>
+  );
+};
+
+const PAGE_META: Record<
+  LegalPageType,
+  { titleKey: string; subtitleKey: string; icon: React.ReactNode }
+> = {
   'mentions-legales': {
-    title: 'Mentions légales',
-    subtitle: "Informations relatives à l'éditeur et à l'hébergement du site.",
+    titleKey: 'meta.mentions.title',
+    subtitleKey: 'meta.mentions.subtitle',
     icon: <FileText className="w-5 h-5" />,
   },
   cgu: {
-    title: 'Conditions générales d’utilisation et de vente',
-    subtitle: 'Les règles applicables à l’utilisation de la plateforme et aux locations.',
+    titleKey: 'meta.cgu.title',
+    subtitleKey: 'meta.cgu.subtitle',
     icon: <ShieldCheck className="w-5 h-5" />,
   },
   confidentialite: {
-    title: 'Politique de confidentialité',
-    subtitle: 'Comment nous collectons, utilisons et protégeons vos données personnelles.',
+    titleKey: 'meta.privacy.title',
+    subtitleKey: 'meta.privacy.subtitle',
     icon: <Lock className="w-5 h-5" />,
   },
 };
 
 export const LegalPage: React.FC<LegalPageProps> = ({ page, onBack }) => {
+  const { t } = useTranslation('legal');
+
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, [page]);
@@ -519,18 +417,20 @@ export const LegalPage: React.FC<LegalPageProps> = ({ page, onBack }) => {
           className="inline-flex items-center gap-2 text-xs font-bold text-slate-600 hover:text-slate-950 transition-colors cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span>Retour au site</span>
+          <span>{t('common.backToSite')}</span>
         </button>
 
         <header className="space-y-3 pb-6 border-b border-slate-200">
           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold">
             <span className="text-amber-600">{meta.icon}</span>
-            <span>{LEGAL_ENTITY.brand} · Informations légales</span>
+            <span>
+              {LEGAL_ENTITY.brand} · {t('common.legalBadge')}
+            </span>
           </div>
           <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-slate-950">
-            {meta.title}
+            {t(meta.titleKey)}
           </h1>
-          <p className="text-sm text-slate-600 leading-relaxed">{meta.subtitle}</p>
+          <p className="text-sm text-slate-600 leading-relaxed">{t(meta.subtitleKey)}</p>
           <LastUpdated />
         </header>
 
@@ -541,7 +441,7 @@ export const LegalPage: React.FC<LegalPageProps> = ({ page, onBack }) => {
         </div>
 
         <div className="text-xs text-slate-500 leading-relaxed">
-          Pour toute question relative à ces documents :{' '}
+          {t('common.questions')}{' '}
           <a
             href={`mailto:${LEGAL_ENTITY.email}`}
             className="text-amber-700 underline underline-offset-2 hover:text-amber-800"

@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useModalDismiss } from '../hooks/useModalDismiss';
 import {
   Camera,
   X,
@@ -37,6 +39,8 @@ export const DigitalInspectionModal: React.FC<DigitalInspectionModalProps> = ({
   onSaveReport,
   onOpenReview,
 }) => {
+  const { t, i18n } = useTranslation('video');
+  useModalDismiss(isOpen, onClose);
   const [photo1, setPhoto1] = useState<string>('');
   const [photo2, setPhoto2] = useState<string>('');
   const [photo3, setPhoto3] = useState<string>('');
@@ -50,7 +54,7 @@ export const DigitalInspectionModal: React.FC<DigitalInspectionModalProps> = ({
 
   if (!isOpen || (!equipment && !booking)) return null;
 
-  const equipName = equipment?.name || booking?.equipmentName || 'Équipement';
+  const equipName = equipment?.name || booking?.equipmentName || t('inspection.equipmentFallback');
   const cautionAmount = equipment?.depositAmount || booking?.cautionAmount || 300;
 
   // Pre-load default sample photos if user clicks quick fill
@@ -108,7 +112,12 @@ export const DigitalInspectionModal: React.FC<DigitalInspectionModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm animate-in fade-in duration-200">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={i18n.language === 'en' ? 'Equipment condition report' : 'État des lieux'}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm animate-in fade-in duration-200"
+    >
       <div className="relative w-full max-w-2xl bg-white rounded-3xl border border-slate-200 shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
         {/* Header */}
         <div className="p-6 bg-slate-900 text-white flex items-center justify-between border-b border-slate-800">
@@ -128,10 +137,10 @@ export const DigitalInspectionModal: React.FC<DigitalInspectionModalProps> = ({
               <div className="flex items-center gap-2">
                 <h3 className="text-lg font-extrabold text-white">
                   {type === 'check_in'
-                    ? "État des Lieux Numérique · Check-in Départ"
+                    ? t('inspection.titleCheckIn')
                     : isTenantSignaling
-                    ? "Signaler la restitution du matériel"
-                    : "État des Lieux de Restitution · Check-out Retour"}
+                    ? t('inspection.titleTenant')
+                    : t('inspection.titleCheckOut')}
                 </h3>
                 <span
                   className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
@@ -142,18 +151,18 @@ export const DigitalInspectionModal: React.FC<DigitalInspectionModalProps> = ({
                       : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
                   }`}
                 >
-                  {isTenantSignaling ? 'Signalement Locataire' : 'Horodaté'}
+                  {isTenantSignaling ? t('inspection.badgeTenant') : t('inspection.badgeTimestamped')}
                 </span>
               </div>
               <p className="text-xs text-slate-400 truncate max-w-md">
-                {equipName} · Empreinte de caution Stripe : {cautionAmount} €
+                {t('inspection.subtitle', { name: equipName, amount: cautionAmount })}
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
             className="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
-            aria-label="Fermer"
+            aria-label={t('common.close')}
           >
             <X className="w-4 h-4" />
           </button>
@@ -175,27 +184,29 @@ export const DigitalInspectionModal: React.FC<DigitalInspectionModalProps> = ({
             <div className="space-y-2 max-w-md mx-auto">
               <h4 className="text-2xl font-black text-slate-950">
                 {type === 'check_in'
-                  ? "État des lieux de départ validé !"
+                  ? t('inspection.successCheckIn')
                   : isTenantSignaling
-                  ? "Restitution signalée avec succès !"
+                  ? t('inspection.successTenant')
                   : hasDispute
-                  ? "Retour enregistré & Litige signalé"
-                  : "Restitution conforme & Caution libérée !"}
+                  ? t('inspection.successDispute')
+                  : t('inspection.successReturn')}
               </h4>
               <p className="text-xs sm:text-sm text-slate-600">
                 {type === 'check_in'
-                  ? `Les photos horodatées sont annexées au contrat. L'empreinte de caution Stripe de ${cautionAmount} € est active pour la durée de la location.`
+                  ? t('inspection.successCheckInText', { amount: cautionAmount })
                   : isTenantSignaling
-                  ? `Votre signalement de restitution et vos photos ont été transmis au loueur. Dès qu'il aura vérifié le matériel et validé la restitution, votre caution Stripe de ${cautionAmount} € sera libérée par le loueur, sans débit si aucun dommage n'est constaté.`
+                  ? t('inspection.successTenantText', { amount: cautionAmount })
                   : hasDispute
-                  ? `Le dossier de litige a été ouvert avec les photos contradictoires. L'empreinte de caution de ${cautionAmount} € reste bloquée sur Stripe le temps de l'évaluation.`
-                  : `L'attestation de restitution a été générée. L'empreinte bancaire Stripe de ${cautionAmount} € a été levée sans débit sur le compte du locataire.`}
+                  ? t('inspection.successDisputeText', { amount: cautionAmount })
+                  : t('inspection.successReturnText', { amount: cautionAmount })}
               </p>
             </div>
 
             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-600 max-w-md mx-auto flex items-center justify-between">
-              <span className="font-semibold text-slate-900">Date et heure :</span>
-              <span className="font-mono text-slate-500">{new Date().toLocaleString('fr-FR')}</span>
+              <span className="font-semibold text-slate-900">{t('inspection.dateTime')}</span>
+              <span className="font-mono text-slate-500">
+                {new Date().toLocaleString(i18n.language === 'fr' ? 'fr-FR' : 'en-GB')}
+              </span>
             </div>
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
@@ -221,7 +232,7 @@ export const DigitalInspectionModal: React.FC<DigitalInspectionModalProps> = ({
                   className="w-full sm:w-auto px-6 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black uppercase tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer shadow-md shadow-amber-400/20"
                 >
                   <Star className="w-4 h-4 fill-slate-950 text-slate-950" />
-                  <span>Laisser un avis 5 étoiles sur cette location</span>
+                  <span>{t('inspection.leaveReview')}</span>
                 </button>
               )}
 
@@ -230,7 +241,7 @@ export const DigitalInspectionModal: React.FC<DigitalInspectionModalProps> = ({
                 onClick={handleFinish}
                 className="w-full sm:w-auto px-6 py-3 rounded-xl bg-slate-950 text-white text-xs font-bold uppercase tracking-wider hover:bg-slate-800 transition-colors cursor-pointer"
               >
-                Fermer
+                {t('common.close')}
               </button>
             </div>
           </div>
@@ -246,11 +257,11 @@ export const DigitalInspectionModal: React.FC<DigitalInspectionModalProps> = ({
               <div>
                 {isTenantSignaling ? (
                   <>
-                    <strong>Signalement de restitution :</strong> Prenez des photos de l'état du matériel lors de la remise. Votre signalement sera transmis au propriétaire pour validation finale et déblocage de votre empreinte de caution.
+                    <strong>{t('inspection.tenantNoticeTitle')}</strong> {t('inspection.tenantNoticeText')}
                   </>
                 ) : (
                   <>
-                    <strong>Protection juridique zéro contestation :</strong> Prenez 3 photos nettes de l'équipement avec le locataire. Elles font foi en cas de litige et sécurisent la restitution de la caution.
+                    <strong>{t('inspection.ownerNoticeTitle')}</strong> {t('inspection.ownerNoticeText')}
                   </>
                 )}
               </div>
@@ -259,7 +270,7 @@ export const DigitalInspectionModal: React.FC<DigitalInspectionModalProps> = ({
             {/* Quick Simulation trigger */}
             <div className="flex justify-between items-center">
               <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                1. Photos justificatives (3 angles recommandés)
+                {t('inspection.photosTitle')}
               </span>
               <button
                 type="button"
@@ -267,7 +278,7 @@ export const DigitalInspectionModal: React.FC<DigitalInspectionModalProps> = ({
                 className="text-xs text-amber-800 hover:text-amber-950 font-bold bg-amber-100 hover:bg-amber-200 px-3 py-1 rounded-lg transition-colors cursor-pointer flex items-center gap-1.5"
               >
                 <Sparkles className="w-3.5 h-3.5 text-amber-600" />
-                <span>Remplir avec photos types</span>
+                <span>{t('inspection.fillSamplePhotos')}</span>
               </button>
             </div>
 
@@ -279,7 +290,7 @@ export const DigitalInspectionModal: React.FC<DigitalInspectionModalProps> = ({
                   <div className="relative w-full h-full flex flex-col items-center">
                     <img src={photo1} alt="Angle 1" className="w-full h-28 object-cover rounded-xl" />
                     <span className="text-[10px] font-bold text-emerald-800 mt-2 flex items-center gap-1">
-                      <CheckCircle2 className="w-3 h-3 text-emerald-600" /> Vue d'ensemble OK
+                      <CheckCircle2 className="w-3 h-3 text-emerald-600" /> {t('inspection.photo1Ok')}
                     </span>
                     <button
                       type="button"
@@ -292,8 +303,8 @@ export const DigitalInspectionModal: React.FC<DigitalInspectionModalProps> = ({
                 ) : (
                   <label className="w-full h-full flex flex-col items-center justify-center cursor-pointer p-4 hover:bg-slate-100/60 rounded-xl transition-colors">
                     <Camera className="w-6 h-6 text-slate-400 mb-1" />
-                    <span className="text-xs font-bold text-slate-700">1. Vue générale</span>
-                    <span className="text-[10px] text-slate-400">Équipement complet</span>
+                    <span className="text-xs font-bold text-slate-700">{t('inspection.photo1Label')}</span>
+                    <span className="text-[10px] text-slate-400">{t('inspection.photo1Hint')}</span>
                     <input
                       type="file"
                       accept="image/*"
@@ -311,7 +322,7 @@ export const DigitalInspectionModal: React.FC<DigitalInspectionModalProps> = ({
                   <div className="relative w-full h-full flex flex-col items-center">
                     <img src={photo2} alt="Angle 2" className="w-full h-28 object-cover rounded-xl" />
                     <span className="text-[10px] font-bold text-emerald-800 mt-2 flex items-center gap-1">
-                      <CheckCircle2 className="w-3 h-3 text-emerald-600" /> Accessoires OK
+                      <CheckCircle2 className="w-3 h-3 text-emerald-600" /> {t('inspection.photo2Ok')}
                     </span>
                     <button
                       type="button"
@@ -324,8 +335,8 @@ export const DigitalInspectionModal: React.FC<DigitalInspectionModalProps> = ({
                 ) : (
                   <label className="w-full h-full flex flex-col items-center justify-center cursor-pointer p-4 hover:bg-slate-100/60 rounded-xl transition-colors">
                     <Camera className="w-6 h-6 text-slate-400 mb-1" />
-                    <span className="text-xs font-bold text-slate-700">2. Accessoires & Mallette</span>
-                    <span className="text-[10px] text-slate-400">Câbles, consommables</span>
+                    <span className="text-xs font-bold text-slate-700">{t('inspection.photo2Label')}</span>
+                    <span className="text-[10px] text-slate-400">{t('inspection.photo2Hint')}</span>
                     <input
                       type="file"
                       accept="image/*"
@@ -343,7 +354,7 @@ export const DigitalInspectionModal: React.FC<DigitalInspectionModalProps> = ({
                   <div className="relative w-full h-full flex flex-col items-center">
                     <img src={photo3} alt="Angle 3" className="w-full h-28 object-cover rounded-xl" />
                     <span className="text-[10px] font-bold text-emerald-800 mt-2 flex items-center gap-1">
-                      <CheckCircle2 className="w-3 h-3 text-emerald-600" /> Compteur / Usure OK
+                      <CheckCircle2 className="w-3 h-3 text-emerald-600" /> {t('inspection.photo3Ok')}
                     </span>
                     <button
                       type="button"
@@ -356,8 +367,8 @@ export const DigitalInspectionModal: React.FC<DigitalInspectionModalProps> = ({
                 ) : (
                   <label className="w-full h-full flex flex-col items-center justify-center cursor-pointer p-4 hover:bg-slate-100/60 rounded-xl transition-colors">
                     <Camera className="w-6 h-6 text-slate-400 mb-1" />
-                    <span className="text-xs font-bold text-slate-700">3. Usure / Numéro de série</span>
-                    <span className="text-[10px] text-slate-400">Marques existantes</span>
+                    <span className="text-xs font-bold text-slate-700">{t('inspection.photo3Label')}</span>
+                    <span className="text-[10px] text-slate-400">{t('inspection.photo3Hint')}</span>
                     <input
                       type="file"
                       accept="image/*"
@@ -373,32 +384,32 @@ export const DigitalInspectionModal: React.FC<DigitalInspectionModalProps> = ({
             {/* Checklist: Propreté & Fonctionnement */}
             <div className="space-y-4 pt-2">
               <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                2. Constat contradictoire
+                {t('inspection.checklistTitle')}
               </span>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-slate-700">État de propreté :</label>
+                  <label className="text-xs font-bold text-slate-700">{t('inspection.cleanlinessLabel')}</label>
                   <select
                     value={cleanliness}
                     onChange={(e) => setCleanliness(e.target.value as any)}
                     className="w-full h-11 px-3 text-xs font-semibold bg-slate-50 rounded-xl border border-slate-200 focus:outline-none focus:border-amber-500"
                   >
-                    <option value="impeccable">Impeccable / Nettoyé</option>
-                    <option value="correct">Correct / Traces d'usage normales</option>
-                    <option value="a_nettoyer">Poussiéreux / À nettoyer</option>
+                    <option value="impeccable">{t('inspection.cleanlinessImpeccable')}</option>
+                    <option value="correct">{t('inspection.cleanlinessCorrect')}</option>
+                    <option value="a_nettoyer">{t('inspection.cleanlinessDusty')}</option>
                   </select>
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-slate-700">Test de fonctionnement :</label>
+                  <label className="text-xs font-bold text-slate-700">{t('inspection.functionalLabel')}</label>
                   <select
                     value={functionalStatus}
                     onChange={(e) => setFunctionalStatus(e.target.value as any)}
                     className="w-full h-11 px-3 text-xs font-semibold bg-slate-50 rounded-xl border border-slate-200 focus:outline-none focus:border-amber-500"
                   >
-                    <option value="conforme">100% Fonctionnel · Testé ensemble</option>
-                    <option value="remarque">Fonctionnel avec remarque mineure</option>
+                    <option value="conforme">{t('inspection.functionalOk')}</option>
+                    <option value="remarque">{t('inspection.functionalRemark')}</option>
                   </select>
                 </div>
               </div>
@@ -406,13 +417,13 @@ export const DigitalInspectionModal: React.FC<DigitalInspectionModalProps> = ({
               {/* Notes */}
               <div className="space-y-1.5">
                 <label className="text-xs font-bold text-slate-700">
-                  Observations complémentaires (facultatif) :
+                  {t('inspection.notesLabel')}
                 </label>
                 <input
                   type="text"
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Ex: Légère rayure superficielle sur le carter gauche, sans impact..."
+                  placeholder={t('inspection.notesPlaceholder')}
                   className="w-full h-11 px-3.5 text-xs text-slate-900 bg-slate-50 rounded-xl border border-slate-200 focus:outline-none focus:border-amber-500"
                 />
               </div>
@@ -430,10 +441,10 @@ export const DigitalInspectionModal: React.FC<DigitalInspectionModalProps> = ({
                   />
                   <div>
                     <span className="text-xs font-bold text-red-900 block">
-                      Signaler un dommage / litige (bloquer la caution)
+                      {t('inspection.disputeLabel')}
                     </span>
                     <span className="text-[11px] text-amber-800 leading-relaxed block mt-0.5">
-                      Cochez cette case si le matériel présente une dégradation anormale ou une non-conformité. La caution de {cautionAmount} € ne sera pas libérée et restera bloquée sur l'empreinte Stripe pour instruction.
+                      {t('inspection.disputeHint', { amount: cautionAmount })}
                     </span>
                   </div>
                 </label>
@@ -441,14 +452,14 @@ export const DigitalInspectionModal: React.FC<DigitalInspectionModalProps> = ({
                 {hasDispute && (
                   <div className="space-y-1.5 pt-1">
                     <label className="text-xs font-bold text-red-950">
-                      Motif du litige / Description du dommage constaté :
+                      {t('inspection.disputeReasonLabel')}
                     </label>
                     <input
                       type="text"
                       required={hasDispute}
                       value={disputeReason}
                       onChange={(e) => setDisputeReason(e.target.value)}
-                      placeholder="Ex: Moteur calé suite à choc, carter fissuré nécessitant devis..."
+                      placeholder={t('inspection.disputeReasonPlaceholder')}
                       className="w-full h-11 px-3.5 text-xs text-slate-900 bg-white rounded-xl border border-red-300 focus:outline-none focus:border-red-500"
                     />
                   </div>
@@ -469,11 +480,11 @@ export const DigitalInspectionModal: React.FC<DigitalInspectionModalProps> = ({
                 <span className="text-xs text-slate-700">
                   {isTenantSignaling ? (
                     <>
-                      <strong>Attestation de remise du locataire :</strong> J&apos;atteste avoir restitué le matériel dans l&apos;état décrit et photographié ci-dessus, et transmets ce rapport au loueur pour validation contradictoire.
+                      <strong>{t('inspection.attestTenantTitle')}</strong> {t('inspection.attestTenantText')}
                     </>
                   ) : (
                     <>
-                      <strong>Validation contradictoire en face-à-face :</strong> Le propriétaire et le locataire attestent ensemble de l&apos;exactitude de ces photos et de l&apos;état du matériel à la date et heure d&apos;enregistrement.
+                      <strong>{t('inspection.attestOwnerTitle')}</strong> {t('inspection.attestOwnerText')}
                     </>
                   )}
                 </span>
@@ -487,7 +498,7 @@ export const DigitalInspectionModal: React.FC<DigitalInspectionModalProps> = ({
                 onClick={onClose}
                 className="px-5 py-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition-colors cursor-pointer text-center"
               >
-                Annuler
+                {t('common.cancel')}
               </button>
 
               <button
@@ -504,12 +515,12 @@ export const DigitalInspectionModal: React.FC<DigitalInspectionModalProps> = ({
                 <CheckCircle2 className="w-4 h-4 stroke-[2.5]" />
                 <span>
                   {type === 'check_in'
-                    ? "Valider le départ & Activer la caution Stripe"
+                    ? t('inspection.submitCheckIn')
                     : isTenantSignaling
-                    ? "Confirmer la restitution & Transmettre au loueur"
+                    ? t('inspection.submitTenant')
                     : hasDispute
-                    ? "Valider le retour & Bloquer la caution pour litige"
-                    : "Valider le retour & Libérer la caution Stripe"}
+                    ? t('inspection.submitDispute')
+                    : t('inspection.submitReturn')}
                 </span>
               </button>
             </div>
