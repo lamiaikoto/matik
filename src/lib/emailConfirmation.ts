@@ -49,6 +49,12 @@ export const resendConfirmationEmail = async (email: string): Promise<ResendConf
           error: "Trop d'e-mails envoyés en peu de temps. Patientez quelques minutes avant de réessayer.",
         };
       }
+      if (/already confirmed|already been confirmed/i.test(error.message)) {
+        return {
+          success: false,
+          error: 'Cette adresse est déjà confirmée : connectez-vous avec votre mot de passe (ou utilisez « Mot de passe oublié ? »).',
+        };
+      }
       console.warn('[Supabase Resend Confirmation Error]', error.message);
       return {
         success: false,

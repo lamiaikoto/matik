@@ -252,9 +252,26 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         });
 
         if (error) {
-          if (error.message.includes('Invalid login credentials')) {
-            throw new Error('Adresse e-mail ou mot de passe incorrect.');
+          const errorCode = String((error as { code?: string }).code || '');
+
+          // Compte créé mais adresse jamais confirmée : Supabase refuse la
+          // connexion tant que le lien reçu par e-mail n'a pas été ouvert.
+          if (errorCode === 'email_not_confirmed' || /email not confirmed/i.test(error.message)) {
+            setPendingConfirmationEmail(targetEmail);
+            throw new Error(
+              `Votre compte existe, mais l'adresse ${targetEmail} n'est pas encore confirmée. Ouvrez l'e-mail de confirmation envoyé par Matik (pensez aux indésirables), ou demandez-en un nouveau ci-dessous.`
+            );
           }
+
+          if (errorCode === 'invalid_credentials' || error.message.includes('Invalid login credentials')) {
+            // On propose le renvoi : le cas le plus fréquent est un compte
+            // créé récemment dont l'e-mail de confirmation n'est jamais arrivé.
+            setPendingConfirmationEmail(targetEmail);
+            throw new Error(
+              "Adresse e-mail ou mot de passe incorrect. Compte créé récemment ? Il faut d'abord confirmer votre adresse : demandez un nouvel e-mail de confirmation ci-dessous."
+            );
+          }
+
           throw error;
         }
 
@@ -385,7 +402,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
     if (result.success) {
       setSuccessMessage(
-        `Un nouvel e-mail de confirmation a été envoyé à ${pendingConfirmationEmail}. Pensez à vérifier le dossier des indésirables.`
+        `Si un compte non confirmé existe pour ${pendingConfirmationEmail}, un nouvel e-mail vient d'être envoyé. Ouvrez-le dans l'heure (le lien expire), puis connectez-vous. Pensez à vérifier le dossier des indésirables.`
       );
       return;
     }
