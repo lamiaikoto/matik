@@ -268,7 +268,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             // créé récemment dont l'e-mail de confirmation n'est jamais arrivé.
             setPendingConfirmationEmail(targetEmail);
             throw new Error(
-              "Adresse e-mail ou mot de passe incorrect. Compte créé récemment ? Il faut d'abord confirmer votre adresse : demandez un nouvel e-mail de confirmation ci-dessous."
+              "Adresse e-mail ou mot de passe incorrect. Compte créé récemment ? Il faut d'abord confirmer votre adresse : demandez un nouvel e-mail de confirmation ci-dessous. Compte ouvert avec Google ? Utilisez « Continuer avec Google »."
             );
           }
 
@@ -364,17 +364,26 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           //
           // Adresse déjà enregistrée : Supabase renvoie un utilisateur factice
           // avec `identities: []` pour éviter l'énumération des comptes — et
-          // n'envoie alors AUCUN e-mail. On le dit, et on propose un renvoi.
+          // n'envoie alors AUCUN e-mail.
           const alreadyRegistered = (data.user.identities?.length ?? 0) === 0;
 
-          setSuccessMessage(
-            alreadyRegistered
-              ? `Un compte existe déjà avec l'adresse ${targetEmail}. Si vous n'avez jamais validé votre inscription, demandez un nouvel e-mail de confirmation ci-dessous ; sinon, connectez-vous avec votre mot de passe.`
-              : `Votre compte a été créé. Un e-mail de confirmation a été envoyé à ${targetEmail}. Cliquez sur le lien qu'il contient pour activer votre compte, puis revenez vous connecter.`
-          );
           setPendingConfirmationEmail(targetEmail);
           setPassword('');
           setEmailAuthMode('login');
+
+          if (alreadyRegistered) {
+            // Erreur bloquante et explicite : sinon l'utilisateur attend une
+            // confirmation qui ne partira jamais (aucun compte n'est créé).
+            throw new Error(
+              `Impossible de créer un compte : un compte existe déjà avec l'adresse ${targetEmail}. ` +
+                `Connectez-vous avec le mot de passe choisi à l'inscription, ou via « Continuer avec Google » si le compte a été ouvert avec Google. ` +
+                `Si vous n'avez jamais confirmé votre adresse, demandez un nouvel e-mail de confirmation ci-dessous.`
+            );
+          }
+
+          setSuccessMessage(
+            `Votre compte a été créé. Un e-mail de confirmation a été envoyé à ${targetEmail}. Cliquez sur le lien qu'il contient pour activer votre compte, puis revenez vous connecter.`
+          );
         }
       }
     } catch (err: any) {
