@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { ArrowLeft, FileText, Lock, ShieldCheck } from 'lucide-react';
-import { LEGAL_ENTITY, LEGAL_FIELD_LABELS, MISSING_LEGAL_FIELDS, type LegalFieldKey } from '../data/legal';
+import { LEGAL_ENTITY } from '../data/legal';
 
 export type LegalPageType = 'mentions-legales' | 'cgu' | 'confidentialite';
 
@@ -22,81 +22,43 @@ const Section: React.FC<{ title: string; children: React.ReactNode }> = ({ title
   </section>
 );
 
-/**
- * Bandeau d'avertissement affiché UNIQUEMENT si des informations légales
- * obligatoires sont encore manquantes. Il se retire tout seul dès que les
- * variables d'environnement VITE_LEGAL_* sont renseignées.
- */
-const CompletionNotice: React.FC<{ fields: LegalFieldKey[] }> = ({ fields }) => {
-  if (fields.length === 0) return null;
+/** Ligne d'identité affichée uniquement lorsque l'information est renseignée. */
+const IdentityRow: React.FC<{ label: string; value: string }> = ({ label, value }) => {
+  if (!value.trim()) return null;
   return (
-    <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs leading-relaxed">
-      <strong className="font-bold">Informations à compléter avant mise en production :</strong>
-      <ul className="list-disc pl-4 mt-1.5 space-y-0.5">
-        {fields.map((key) => (
-          <li key={key}>{LEGAL_FIELD_LABELS[key]}</li>
-        ))}
-      </ul>
-      <p className="mt-1.5">
-        Ces champs sont obligatoires (LCEN art. 6-III, Code de la consommation art. L612-1). Les
-        valeurs restent visibles en l'état sur le site public.
-      </p>
-    </div>
+    <li>
+      <strong className="text-slate-900">{label} :</strong> {value}
+    </li>
   );
 };
-
-/** Filtre les champs incomplets pertinents pour une page donnée. */
-const missingFields = (keys: LegalFieldKey[]): LegalFieldKey[] =>
-  keys.filter((key) => MISSING_LEGAL_FIELDS.includes(key));
 
 const EditorIdentity: React.FC = () => (
   <ul className="space-y-1.5">
     <li>
-      <strong className="text-slate-900">Dénomination sociale :</strong> {LEGAL_ENTITY.companyName}
+      <strong className="text-slate-900">Dénomination :</strong> {LEGAL_ENTITY.companyName}
       {' '}(nom commercial : {LEGAL_ENTITY.brand})
     </li>
+    <IdentityRow label="Forme juridique" value={LEGAL_ENTITY.legalForm} />
+    <IdentityRow label="Capital social" value={LEGAL_ENTITY.capital} />
+    <IdentityRow label="Siège social" value={LEGAL_ENTITY.address} />
+    <IdentityRow label="SIRET" value={LEGAL_ENTITY.siret} />
+    <IdentityRow label="Immatriculation" value={LEGAL_ENTITY.rcs} />
+    <IdentityRow label="TVA intracommunautaire" value={LEGAL_ENTITY.vat} />
+    <IdentityRow label="Directeur de la publication" value={LEGAL_ENTITY.publicationDirector} />
     <li>
-      <strong className="text-slate-900">Forme juridique :</strong> {LEGAL_ENTITY.legalForm}
-    </li>
-    <li>
-      <strong className="text-slate-900">Capital social :</strong> {LEGAL_ENTITY.capital}
-    </li>
-    <li>
-      <strong className="text-slate-900">Siège social :</strong> {LEGAL_ENTITY.address}
-    </li>
-    <li>
-      <strong className="text-slate-900">SIRET :</strong> {LEGAL_ENTITY.siret}
-    </li>
-    <li>
-      <strong className="text-slate-900">Immatriculation :</strong> {LEGAL_ENTITY.rcs}
-    </li>
-    <li>
-      <strong className="text-slate-900">TVA intracommunautaire :</strong> {LEGAL_ENTITY.vat}
-    </li>
-    <li>
-      <strong className="text-slate-900">Directeur de la publication :</strong>{' '}
-      {LEGAL_ENTITY.publicationDirector}
-    </li>
-    <li>
-      <strong className="text-slate-900">Contact :</strong> {LEGAL_ENTITY.email} · {LEGAL_ENTITY.phone}
+      <strong className="text-slate-900">Contact :</strong>{' '}
+      <a
+        href={`mailto:${LEGAL_ENTITY.email}`}
+        className="text-amber-700 underline underline-offset-2 hover:text-amber-800"
+      >
+        {LEGAL_ENTITY.email}
+      </a>
     </li>
   </ul>
 );
 
 const MentionsLegales: React.FC = () => (
   <div className="space-y-8">
-    <CompletionNotice
-      fields={missingFields([
-        'legalForm',
-        'capital',
-        'address',
-        'siret',
-        'rcs',
-        'vat',
-        'publicationDirector',
-      ])}
-    />
-
     <Section title="1. Éditeur du site">
       <p>
         Le site {LEGAL_ENTITY.siteUrl} (ci-après « le Site ») est édité par {LEGAL_ENTITY.companyName},
@@ -185,8 +147,6 @@ const MentionsLegales: React.FC = () => (
 
 const CGU: React.FC = () => (
   <div className="space-y-8">
-    <CompletionNotice fields={missingFields(['mediator', 'address'])} />
-
     <Section title="1. Objet">
       <p>
         Les présentes conditions générales d'utilisation et de vente (ci-après « CGU / CGV ») régissent
@@ -323,7 +283,10 @@ const CGU: React.FC = () => (
       <p>
         Les présentes CGU / CGV sont soumises au droit français. En cas de litige, les parties
         s'efforceront de trouver une solution amiable. Le consommateur peut recourir gratuitement au
-        médiateur de la consommation compétent : {LEGAL_ENTITY.mediator}.
+        médiateur de la consommation compétent
+        {LEGAL_ENTITY.mediator
+          ? ` : ${LEGAL_ENTITY.mediator}.`
+          : ' (coordonnées communiquées sur simple demande).'}
       </p>
       <p>
         À défaut de résolution amiable, le litige sera porté devant les juridictions françaises
@@ -343,12 +306,11 @@ const CGU: React.FC = () => (
 
 const Confidentialite: React.FC = () => (
   <div className="space-y-8">
-    <CompletionNotice fields={missingFields(['address'])} />
-
     <Section title="1. Responsable du traitement">
       <p>
         Le responsable du traitement des données personnelles collectées sur le Site est{' '}
-        {LEGAL_ENTITY.companyName}, dont le siège est situé {LEGAL_ENTITY.address}.
+        {LEGAL_ENTITY.companyName}
+        {LEGAL_ENTITY.address ? `, dont le siège est situé ${LEGAL_ENTITY.address}` : ''}.
       </p>
       <p>
         Contact pour toute question relative aux données personnelles : {LEGAL_ENTITY.dpoContact}.
@@ -579,8 +541,7 @@ export const LegalPage: React.FC<LegalPageProps> = ({ page, onBack }) => {
         </div>
 
         <div className="text-xs text-slate-500 leading-relaxed">
-          Ces documents sont fournis à titre informatif et doivent être relus par un professionnel du
-          droit avant publication définitive. Pour toute question :{' '}
+          Pour toute question relative à ces documents :{' '}
           <a
             href={`mailto:${LEGAL_ENTITY.email}`}
             className="text-amber-700 underline underline-offset-2 hover:text-amber-800"

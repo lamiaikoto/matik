@@ -1,5 +1,5 @@
 import React from 'react';
-import { Mail, Phone, MapPin, Smartphone, Video } from 'lucide-react';
+import { Mail, MapPin, Smartphone, Video } from 'lucide-react';
 import { PageType } from '../types';
 import { MatikLogo } from './MatikLogo';
 
@@ -166,10 +166,6 @@ export const Footer: React.FC<{
               <li className="flex items-center gap-2">
                 <Mail className="w-3.5 h-3.5 text-amber-600" />
                 <span>contact@matikilou.com</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <Phone className="w-3.5 h-3.5 text-amber-600" />
-                <span>01 89 45 20 00 (7j/7 7h-20h)</span>
               </li>
               <li className="flex items-center gap-2">
                 <MapPin className="w-3.5 h-3.5 text-amber-600" />
