@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { CurrentUser, LoueurProProfile, LoueurParticulierProfile, ClientProfile, UserRole, PageType } from '../types';
 import { supabase, mapSupabaseUserToMatikProfile } from '../lib/supabase';
 import { LEGAL_ENTITY } from '../data/legal';
+import { requestPasswordResetEmail } from '../lib/passwordRecovery';
 import {
   X,
   Building2,
@@ -68,6 +69,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   // Mot de passe sécurisé pour l'authentification Supabase
   const [password, setPassword] = useState('');
 
+  // Récupération de mot de passe (lien « Mot de passe oublié ? »)
+  const [isForgotPassword, setIsForgotPassword] = useState(false);
+  const [forgotEmail, setForgotEmail] = useState('');
+  const [isForgotSubmitting, setIsForgotSubmitting] = useState(false);
+  const [forgotSuccessMessage, setForgotSuccessMessage] = useState<string | null>(null);
+  const [forgotErrorMessage, setForgotErrorMessage] = useState<string | null>(null);
+
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [termsAccepted, setTermsAccepted] = useState(false);
@@ -82,35 +90,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       setSuccessMessage(null);
       setPassword('');
       setTermsAccepted(false);
+      setIsForgotPassword(false);
+      setIsForgotSubmitting(false);
+      setForgotSuccessMessage(null);
+      setForgotErrorMessage(null);
 
-      try {
-        const saved = localStorage.getItem('matik_user_session') || localStorage.getItem('matik_user');
-        if (saved) {
-          const user = JSON.parse(saved);
-          if (user.role === 'loueur_particulier') {
-            setRole('loueur_particulier');
-            setParticulierPrenom(user.prenom || '');
-            setParticulierNom(user.nom || '');
-            setParticulierEmail(user.email || '');
-            setParticulierPhone(user.phone || '');
-            setParticulierCity(user.city || '');
-          } else if (user.role === 'loueur_pro') {
-            setRole('loueur_pro');
-            setCompanyName(user.companyName || '');
-            setSiret(user.siret || '');
-            setLoueurProName(user.name || '');
-            setLoueurProEmail(user.email || '');
-            setLoueurProPhone(user.phone || '');
-            setProCity(user.city || '');
-          } else if (user.role === 'client') {
-            setRole('client');
-            setClientPrenom(user.prenom || user.name?.split(' ')[0] || '');
-            setClientNom(user.nom || user.name?.split(' ').slice(1).join(' ') || '');
-            setClientEmail(user.email || '');
-            setClientPhone(user.phone || '');
-          }
-        }
-      } catch {}
+      // Aucun préremplissage depuis un profil mis en cache : sur un appareil
+      // partagé, cela exposait l'e-mail et le téléphone du compte précédent.
     }
   }, [isOpen]);
 
@@ -270,10 +256,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
         if (data.user) {
           const profile = mapSupabaseUserToMatikProfile(data.user);
-          try {
-            localStorage.setItem('matik_user_session', JSON.stringify(profile));
-            localStorage.setItem('matik_user', JSON.stringify(profile));
-          } catch {}
           onLoginSuccess(profile);
           onClose();
         }
@@ -339,23 +321,17 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         if (data.session && data.user) {
           // Connexion directe si confirmation automatique activée
           const profile = mapSupabaseUserToMatikProfile(data.user);
-          try {
-            localStorage.setItem('matik_user_session', JSON.stringify(profile));
-            localStorage.setItem('matik_user', JSON.stringify(profile));
-          } catch {}
           onLoginSuccess(profile);
           onClose();
         } else if (data.user) {
-          // Confirmation d'email requise par le projet Supabase
+          // Confirmation par e-mail requise : Supabase n'ouvre AUCUNE session.
+          // On ne connecte donc pas l'utilisateur localement : sinon il croit
+          // être connecté alors que tous les appels authentifiés échouent.
           setSuccessMessage(
-            'Votre compte a été créé avec succès ! Si la confirmation par e-mail est requise, vérifiez votre boîte de réception pour activer votre accès.'
+            `Votre compte a été créé. Un e-mail de confirmation a été envoyé à ${targetEmail}. Cliquez sur le lien qu'il contient pour activer votre compte, puis revenez vous connecter.`
           );
-          // On pré-crée le profil localement pour offrir une transition transparente
-          const profile = mapSupabaseUserToMatikProfile(data.user);
-          setTimeout(() => {
-            onLoginSuccess(profile);
-            onClose();
-          }, 2000);
+          setPassword('');
+          setEmailAuthMode('login');
         }
       }
     } catch (err: any) {
@@ -364,6 +340,45 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  /**
+   * Envoi de l'e-mail de réinitialisation Supabase (resetPasswordForEmail).
+   * Le message de confirmation reste neutre (aucune information sur l'existence du compte).
+   */
+  const sendPasswordResetEmail = async () => {
+    setForgotErrorMessage(null);
+    setForgotSuccessMessage(null);
+    setIsForgotSubmitting(true);
+
+    const result = await requestPasswordResetEmail(forgotEmail);
+    setIsForgotSubmitting(false);
+
+    if (!result.success) {
+      setForgotErrorMessage(result.error);
+      return;
+    }
+
+    setForgotSuccessMessage(
+      `Si un compte existe avec l'adresse ${forgotEmail
+        .trim()
+        .toLowerCase()}, un e-mail de réinitialisation vient d'être envoyé. Pensez à vérifier vos indésirables.`
+    );
+  };
+
+  const handleForgotPasswordSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await sendPasswordResetEmail();
+  };
+
+  /** Ouvre le panneau de récupération en reprenant l'e-mail saisi dans le formulaire. */
+  const openForgotPassword = () => {
+    setForgotEmail((particulierEmail || loueurProEmail || clientEmail || '').trim());
+    setForgotErrorMessage(null);
+    setForgotSuccessMessage(null);
+    setIsForgotPassword(true);
+    setErrorMessage(null);
+    setSuccessMessage(null);
   };
 
   return (
@@ -640,7 +655,101 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             </div>
           )}
 
-          {/* Formulaire Principal */}
+          {/* Panneau « Mot de passe oublié » (Supabase resetPasswordForEmail) */}
+          {isForgotPassword ? (
+            <div className="p-6 space-y-4">
+              <div className="space-y-1">
+                <h4 className="text-base font-black text-slate-950 flex items-center gap-2">
+                  <KeyRound className="w-4 h-4 text-amber-500" />
+                  Réinitialiser votre mot de passe
+                </h4>
+                <p className="text-xs text-slate-500 leading-relaxed">
+                  Saisissez l'adresse e-mail de votre compte Matik. Si un compte y est associé,
+                  vous recevrez un lien sécurisé pour définir un nouveau mot de passe.
+                </p>
+              </div>
+
+              {forgotErrorMessage && (
+                <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0" />
+                  <span>{forgotErrorMessage}</span>
+                </div>
+              )}
+
+              {forgotSuccessMessage && (
+                <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-start gap-2">
+                  <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-emerald-600" />
+                  <span>{forgotSuccessMessage}</span>
+                </div>
+              )}
+
+              {forgotSuccessMessage ? (
+                <div className="space-y-3">
+                  <button
+                    type="button"
+                    onClick={() => void sendPasswordResetEmail()}
+                    disabled={isForgotSubmitting}
+                    className="w-full py-3 px-4 rounded-xl text-xs font-black uppercase tracking-wider text-slate-950 bg-amber-400 hover:bg-amber-300 active:scale-98 transition-all shadow-md shadow-amber-400/20 cursor-pointer flex items-center justify-center gap-2 disabled:opacity-60"
+                  >
+                    {isForgotSubmitting ? (
+                      <Loader2 className="w-4 h-4 animate-spin text-slate-950" />
+                    ) : (
+                      <span>Renvoyer l'e-mail</span>
+                    )}
+                  </button>
+                </div>
+              ) : (
+                <form onSubmit={handleForgotPasswordSubmit} className="space-y-3">
+                  <div className="space-y-1">
+                    <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+                      Adresse e-mail de votre compte <span className="text-amber-500">*</span>
+                    </label>
+                    <div className="relative">
+                      <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                      <input
+                        type="email"
+                        required
+                        autoComplete="email"
+                        value={forgotEmail}
+                        onChange={(e) => setForgotEmail(e.target.value)}
+                        placeholder="votre-adresse@domaine.fr"
+                        className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
+                      />
+                    </div>
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={isForgotSubmitting}
+                    className="w-full py-3.5 px-4 rounded-xl text-xs font-black uppercase tracking-wider text-slate-950 bg-amber-400 hover:bg-amber-300 active:scale-98 transition-all shadow-md shadow-amber-400/20 cursor-pointer flex items-center justify-center gap-2 disabled:opacity-60"
+                  >
+                    {isForgotSubmitting ? (
+                      <Loader2 className="w-4 h-4 animate-spin text-slate-950" />
+                    ) : (
+                      <>
+                        <span>Envoyer le lien de réinitialisation</span>
+                        <ArrowRight className="w-4 h-4" />
+                      </>
+                    )}
+                  </button>
+                </form>
+              )}
+
+              <button
+                type="button"
+                onClick={() => {
+                  setIsForgotPassword(false);
+                  setForgotErrorMessage(null);
+                  setForgotSuccessMessage(null);
+                }}
+                className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition-colors cursor-pointer"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>Revenir à la connexion</span>
+              </button>
+            </div>
+          ) : (
+          /* Formulaire Principal */
           <form onSubmit={handleEmailSubmit} className="p-6 space-y-4">
             {errorMessage && (
               <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-center gap-2">
@@ -918,6 +1027,17 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
+              {emailAuthMode === 'login' && (
+                <div className="flex justify-end pt-1.5">
+                  <button
+                    type="button"
+                    onClick={openForgotPassword}
+                    className="text-[11px] font-semibold text-sky-600 hover:text-sky-700 underline underline-offset-2 cursor-pointer"
+                  >
+                    Mot de passe oublié ?
+                  </button>
+                </div>
+              )}
             </div>
 
             {emailAuthMode === 'register' && (
@@ -977,6 +1097,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               </button>
             </div>
           </form>
+          )}
         </div>
       )}
     </div>

@@ -33,6 +33,9 @@ const LegalPage = React.lazy(() =>
 const AuthModal = React.lazy(() =>
   import('./components/AuthModal').then((m) => ({ default: m.AuthModal }))
 );
+const ResetPasswordPage = React.lazy(() =>
+  import('./components/ResetPasswordPage').then((m) => ({ default: m.ResetPasswordPage }))
+);
 const PWAInstallModal = React.lazy(() =>
   import('./components/PWAInstallModal').then((m) => ({ default: m.PWAInstallModal }))
 );
@@ -57,6 +60,7 @@ const VideoInspectionSharePage = React.lazy(() =>
 import { EQUIPMENT_LIST } from './data/equipment';
 import { CatalogFilters, EMPTY_CATALOG_FILTERS } from './data/catalogFilters';
 import { supabase, mapSupabaseUserToMatikProfile } from './lib/supabase';
+import { PASSWORD_RECOVERY_PATH } from './lib/passwordRecovery';
 import {
   fetchEquipmentsFromSupabase,
   fetchUserEquipmentsFromSupabase,
@@ -101,6 +105,26 @@ const readSharedInspectionId = (): string | null => {
   }
 };
 
+/** Supprime les identités mises en cache par les anciennes versions (legacy). */
+const purgeCachedIdentity = () => {
+  try {
+    localStorage.removeItem('matik_user_session');
+    localStorage.removeItem('matik_user');
+  } catch {}
+};
+
+/**
+ * Route de retour du lien « Mot de passe oublié » : /reinitialiser-mot-de-passe
+ * (la session de récupération est ouverte par Supabase dans le hash de l'URL).
+ */
+const readIsPasswordRecoveryRoute = (): boolean => {
+  try {
+    return window.location.pathname.replace(/\/+$/, '') === PASSWORD_RECOVERY_PATH;
+  } catch {
+    return false;
+  }
+};
+
 const readInitialPage = (): PageType => {
   try {
     const path = window.location.pathname.replace(/\/+$/, '');
@@ -113,6 +137,9 @@ const readInitialPage = (): PageType => {
 export default function App() {
   const [currentPage, setCurrentPage] = useState<PageType>(readInitialPage);
   const [sharedInspectionId, setSharedInspectionId] = useState<string | null>(readSharedInspectionId);
+  const [isPasswordRecoveryRoute, setIsPasswordRecoveryRoute] = useState<boolean>(
+    readIsPasswordRecoveryRoute
+  );
   const [videoInspectionPrefill, setVideoInspectionPrefill] =
     useState<VideoInspectionPrefill | null>(null);
   // Filtres partagés entre la recherche de l'accueil et le catalogue (état unique)
@@ -155,6 +182,7 @@ export default function App() {
   useEffect(() => {
     const handlePopState = () => {
       const shareId = readSharedInspectionId();
+      setIsPasswordRecoveryRoute(readIsPasswordRecoveryRoute());
       setSharedInspectionId(shareId);
 
       if (!shareId) {
@@ -503,31 +531,22 @@ export default function App() {
         localStorage.setItem('matik_clean_virgin_state_prod_v1', 'true');
       }
 
-      // Chargement de la session utilisateur durable (clé matik_user_session)
-      let initialUser: CurrentUser = null;
-      const savedUserStr = localStorage.getItem('matik_user_session') || localStorage.getItem('matik_user');
-      if (savedUserStr) {
-        const parsed = JSON.parse(savedUserStr);
-        if (parsed && typeof parsed === 'object') {
-          initialUser = parsed;
-          setCurrentUser(parsed);
-          localStorage.setItem('matik_user_session', JSON.stringify(parsed));
-        }
-      }
+      // ── Identité : SEULE la session Supabase fait foi ───────────────────
+      // Les profils mis en cache par les anciennes versions n'ouvrent plus de
+      // session : ils pouvaient être modifiés dans le navigateur pour afficher
+      // un rôle usurpé (loueur pro / particulier) et ouvrir les écrans associés.
+      purgeCachedIdentity();
+      setCurrentUser(null);
 
-      // Chargement initial des annonces depuis Supabase
-      loadEquipmentsData(initialUser);
+      // Chargement initial des annonces publiques depuis Supabase
+      loadEquipmentsData(undefined);
 
-      // Synchronisation de la session active Supabase
+      // Synchronisation de la session active Supabase (seule source d'identité)
       supabase.auth.getSession().then(({ data: { session } }) => {
         if (session?.user) {
           const profile = mapSupabaseUserToMatikProfile(session.user);
           setCurrentUser(profile);
           loadEquipmentsData(profile);
-          try {
-            localStorage.setItem('matik_user_session', JSON.stringify(profile));
-            localStorage.setItem('matik_user', JSON.stringify(profile));
-          } catch {}
         }
       });
 
@@ -567,17 +586,10 @@ export default function App() {
 
           setCurrentUser(profile);
           loadEquipmentsData(profile);
-          try {
-            localStorage.setItem('matik_user_session', JSON.stringify(profile));
-            localStorage.setItem('matik_user', JSON.stringify(profile));
-          } catch {}
         } else if (event === 'SIGNED_OUT') {
           setCurrentUser(null);
           loadEquipmentsData(null);
-          try {
-            localStorage.removeItem('matik_user_session');
-            localStorage.removeItem('matik_user');
-          } catch {}
+          purgeCachedIdentity();
         }
       });
 
@@ -606,10 +618,6 @@ export default function App() {
           if (data?.user) {
             const updatedProfile = mapSupabaseUserToMatikProfile(data.user);
             setCurrentUser(updatedProfile);
-            try {
-              localStorage.setItem('matik_user_session', JSON.stringify(updatedProfile));
-              localStorage.setItem('matik_user', JSON.stringify(updatedProfile));
-            } catch {}
           }
         });
       }
@@ -1098,18 +1106,11 @@ export default function App() {
       console.warn('[Supabase SignOut Warning]', err);
     }
     setCurrentUser(null);
-    try {
-      localStorage.removeItem('matik_user_session');
-      localStorage.removeItem('matik_user');
-    } catch {}
+    purgeCachedIdentity();
   };
 
   const handleUpdateLoueurProfile = (profile: LoueurProProfile | LoueurParticulierProfile) => {
     setCurrentUser(profile);
-    try {
-      localStorage.setItem('matik_user_session', JSON.stringify(profile));
-      localStorage.setItem('matik_user', JSON.stringify(profile));
-    } catch {}
 
     void supabase.auth.getUser().then(({ data }) => {
       if (data?.user) {
@@ -1129,16 +1130,29 @@ export default function App() {
 
   const handleLoginSuccess = (user: CurrentUser) => {
     setCurrentUser(user);
-    if (user) {
-      try {
-        localStorage.setItem('matik_user_session', JSON.stringify(user));
-        localStorage.setItem('matik_user', JSON.stringify(user));
-      } catch {}
-    }
     if (user?.role === 'loueur_pro' || user?.role === 'loueur_particulier') {
       setCurrentPage('espace-loueur');
     }
   };
+
+  // Page de récupération de mot de passe : rendue seule, sans navigation marchande.
+  if (isPasswordRecoveryRoute) {
+    return (
+      <React.Suspense fallback={<div className="min-h-screen bg-[#F8FAFC]" />}>
+        <ResetPasswordPage
+          onNavigateHome={() => {
+            try {
+              window.history.replaceState({}, document.title, '/');
+            } catch {}
+            setIsPasswordRecoveryRoute(false);
+            setSharedInspectionId(null);
+            setCurrentPage('accueil');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+        />
+      </React.Suspense>
+    );
+  }
 
   // Page publique de partage : rendue seule, sans navigation marchande.
   if (sharedInspectionId) {
