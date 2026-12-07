@@ -108,7 +108,7 @@ const MentionsLegales: React.FC = () => (
     <Section title="2. Hébergement">
       <p>
         Le Site est hébergé par <strong className="text-slate-900">{LEGAL_ENTITY.hostingName}</strong>,
-        dont le siège est situé {LEGAL_ENTITY.hostingAddress}.
+        dont le siège social est établi au {LEGAL_ENTITY.hostingAddress}.
       </p>
       {LEGAL_ENTITY.hostingUrl && (
         <p>

@@ -9,6 +9,10 @@
  * Rien n'est inventé ici : chaque valeur manquante reste un placeholder
  * explicite et est signalée automatiquement dans les pages légales.
  *
+ * Les informations confirmées par l'éditeur (micro-entreprise, franchise de
+ * TVA, hébergeur) sont écrites en dur ci-dessous ; une variable
+ * d'environnement non vide les surcharge sans toucher au code.
+ *
  * Pour renseigner les informations sans toucher au code, définir dans
  * Vercel → Settings → Environment Variables (puis redéployer) :
  *
@@ -28,9 +32,9 @@ const env = ((import.meta as any)?.env ?? {}) as Record<string, string | undefin
 const placeholder = (label: string): string => `[à compléter : ${label}]`;
 
 /** Valeur fournie par l'environnement, sinon placeholder explicite. */
-const legalValue = (envKey: string, label: string): string => {
+const legalValue = (envKey: string, label: string, fallback = ''): string => {
   const raw = (env[envKey] || '').trim();
-  return raw || placeholder(label);
+  return raw || fallback.trim() || placeholder(label);
 };
 
 export type LegalFieldKey =
@@ -62,24 +66,28 @@ export const LEGAL_ENTITY = {
   phone: '01 89 45 20 00',
 
   // ── Identité de l'éditeur (renseignable par variables d'environnement) ─────
-  legalForm: legalValue('VITE_LEGAL_FORM', 'forme juridique'),
-  capital: legalValue('VITE_LEGAL_CAPITAL', 'capital social'),
+  legalForm: legalValue('VITE_LEGAL_FORM', 'forme juridique', 'Entreprise individuelle (micro-entreprise)'),
+  capital: legalValue('VITE_LEGAL_CAPITAL', 'capital social', "— (pas de capital social pour une micro-entreprise)"),
   siret: legalValue('VITE_LEGAL_SIRET', 'SIRET'),
-  rcs: legalValue('VITE_LEGAL_RCS', "RCS et ville d'immatriculation"),
-  vat: legalValue('VITE_LEGAL_VAT', 'numéro de TVA intracommunautaire'),
+  rcs: legalValue('VITE_LEGAL_RCS', "RCS et ville d'immatriculation", 'Non immatriculée au RCS (micro-entreprise)'),
+  vat: legalValue(
+    'VITE_LEGAL_VAT',
+    'numéro de TVA intracommunautaire',
+    'Non applicable — franchise en base de TVA (art. 293 B du CGI)'
+  ),
   address: legalValue('VITE_LEGAL_ADDRESS', 'adresse du siège social'),
   publicationDirector: legalValue('VITE_LEGAL_PUBLICATION_DIRECTOR', 'nom du directeur de la publication'),
   mediator: legalValue('VITE_LEGAL_MEDIATOR', 'nom et coordonnées du médiateur de la consommation'),
   dpoContact: 'contact@matikilou.com',
 
   // ── Hébergeur ─────────────────────────────────────────────────────────────
-  hostingName: 'Prestataire d’hébergement (infrastructure cloud)',
+  hostingName: 'Vercel Inc.',
   hostingAddress: '440 N Barranca Ave #4133, Covina, CA 91723, États-Unis',
-  hostingUrl: '',
+  hostingUrl: 'https://vercel.com',
 
   // ── Version des documents ─────────────────────────────────────────────────
-  termsVersion: '2026-11-18',
-  lastUpdated: '18 novembre 2026',
+  termsVersion: '2026-12-07',
+  lastUpdated: '7 décembre 2026',
 };
 
 /** Détecte une valeur encore non renseignée. */
