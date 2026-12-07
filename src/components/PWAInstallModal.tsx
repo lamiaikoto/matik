@@ -1,4 +1,5 @@
 import React from 'react';
+import { useModalDismiss } from '../hooks/useModalDismiss';
 import {
   X,
   Smartphone,
@@ -19,6 +20,7 @@ interface PWAInstallModalProps {
 }
 
 export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({ isOpen, onClose }) => {
+  useModalDismiss(isOpen, onClose);
   const { isInstallable, isInstalled, isIOS, installApp, hasNativePrompt } = usePWAInstall();
 
   if (!isOpen) return null;
@@ -31,7 +33,12 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({ isOpen, onClos
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Installer l'application"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto"
+    >
       <div className="relative w-full max-w-lg bg-white border border-slate-200/90 rounded-3xl shadow-2xl overflow-hidden my-8 animate-in fade-in zoom-in-95 duration-200">
         {/* Accent Bar */}
         <div className="h-2 w-full bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600" />

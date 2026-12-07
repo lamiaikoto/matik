@@ -5,6 +5,7 @@ import { FRENCH_REGIONS } from '../data/regions';
 import { generateUUID, isValidUUID } from '../lib/equipmentService';
 import { prepareEquipmentImage } from '../lib/imageStorage';
 import { buildPublicDisplayNameSuggestion } from '../lib/publicIdentity';
+import { useModalDismiss } from '../hooks/useModalDismiss';
 import {
   X,
   Plus,
@@ -178,6 +179,8 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
   currentUser,
 }) => {
   const isEditing = Boolean(equipmentToEdit);
+
+  useModalDismiss(isOpen, onClose);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Form active section tab
@@ -511,7 +514,12 @@ export const EquipmentEditorModal: React.FC<EquipmentEditorModalProps> = ({
   const monthlyProjection = (Number(dailyRate) || 0) * 4;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/70 backdrop-blur-sm overflow-y-auto">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Fiche de l'annonce"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/70 backdrop-blur-sm overflow-y-auto"
+    >
       <div className="relative w-full max-w-4xl bg-white border border-slate-200 rounded-3xl shadow-2xl overflow-hidden my-6 flex flex-col max-h-[92vh] animate-in fade-in zoom-in-95 duration-200">
         {/* Header */}
         <div className="p-5 sm:px-8 border-b border-slate-200 flex items-center justify-between bg-slate-50/90 shrink-0">

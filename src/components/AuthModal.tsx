@@ -3,6 +3,7 @@ import { CurrentUser, LoueurProProfile, LoueurParticulierProfile, ClientProfile,
 import { supabase, mapSupabaseUserToMatikProfile } from '../lib/supabase';
 import { LEGAL_ENTITY } from '../data/legal';
 import { requestPasswordResetEmail } from '../lib/passwordRecovery';
+import { useModalDismiss } from '../hooks/useModalDismiss';
 import { buildEmailConfirmationRedirectUrl, resendConfirmationEmail } from '../lib/emailConfirmation';
 import {
   X,
@@ -37,6 +38,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   defaultRole = 'loueur_pro',
   onOpenLegal,
 }) => {
+  useModalDismiss(isOpen, onClose);
+
   // Navigation entre l'écran social (Google / Apple) et le formulaire courriel
   const [authView, setAuthView] = useState<'social' | 'email'>('social');
   const [emailAuthMode, setEmailAuthMode] = useState<'login' | 'register'>('register');
@@ -459,7 +462,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm overflow-y-auto">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Connexion et inscription"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm overflow-y-auto"
+    >
       {/* VUE 1 : ÉCRAN PRINCIPAL SOCIAL (GOOGLE & APPLE SUPABASE AUTH) */}
       {authView === 'social' && (
         <div className="relative w-full max-w-md bg-neutral-950 text-white border border-neutral-800 rounded-3xl shadow-2xl overflow-hidden my-8 p-7 sm:p-9 space-y-7 animate-in fade-in zoom-in-95 duration-200">

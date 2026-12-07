@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useModalDismiss } from '../hooks/useModalDismiss';
 import { Equipment, BookingPayload } from '../types';
 import {
   CheckCircle2,
@@ -47,10 +48,17 @@ export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
 }) => {
   const [activeTab, setActiveTab] = useState<'contract' | 'stripe' | 'receipt'>('contract');
 
+  useModalDismiss(isOpen && Boolean(payload && details), onClose);
+
   if (!isOpen || !payload || !details) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs overflow-y-auto">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Confirmation de réservation"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs overflow-y-auto"
+    >
       <div className="relative w-full max-w-2xl bg-white border border-slate-200/90 rounded-2xl shadow-2xl overflow-hidden my-8 animate-in fade-in zoom-in-95 duration-200">
         {/* Top Accent bar */}
         <div className="h-2 w-full bg-gradient-to-r from-amber-400 via-amber-300 to-emerald-400" />

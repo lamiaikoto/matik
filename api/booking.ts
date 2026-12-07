@@ -976,6 +976,42 @@ async function rollbackBookingAttempt(
 }
 
 // ─── 4. HANDLER VERCEL SERVERLESS FUNCTION ──────────────────
+// ─── 3e. ANTI-ABUS — LIMITE DE TENTATIVES PAR COMPTE ───────
+/**
+ * Limite simple en mémoire : 20 tentatives de réservation par minute et par
+ * compte. Cela freine un script ou un double-clic en rafale sans gêner un
+ * parcours normal. Ce n'est pas un quota distribué : chaque instance
+ * serverless possède son propre compteur (protection best-effort).
+ */
+const BOOKING_RATE_LIMIT_MAX = 20;
+const BOOKING_RATE_LIMIT_WINDOW_MS = 60_000;
+const bookingAttempts = new Map<string, number[]>();
+
+function isBookingRateLimited(userId: string): boolean {
+  const now = Date.now();
+  const recent = (bookingAttempts.get(userId) || []).filter(
+    (t) => now - t < BOOKING_RATE_LIMIT_WINDOW_MS
+  );
+
+  if (recent.length >= BOOKING_RATE_LIMIT_MAX) {
+    bookingAttempts.set(userId, recent);
+    return true;
+  }
+
+  recent.push(now);
+  bookingAttempts.set(userId, recent);
+
+  if (bookingAttempts.size > 2000) {
+    for (const [id, times] of bookingAttempts) {
+      if (times.every((t) => now - t >= BOOKING_RATE_LIMIT_WINDOW_MS)) {
+        bookingAttempts.delete(id);
+      }
+    }
+  }
+
+  return false;
+}
+
 export default async function handler(req: any, res: any) {
   // CORS : seules les origines configurées (APP_URL / ALLOWED_ORIGINS) et la
   // même origine sont autorisées. Plus de `Access-Control-Allow-Origin: *`.
@@ -1014,6 +1050,15 @@ export default async function handler(req: any, res: any) {
     // ─── AUTHENTIFICATION OBLIGATOIRE ───
     // Aucune action (réservation, caution, e-mail) n'est possible sans JWT valide.
     const user = await requireUser(req);
+
+    // Anti-abus : freine les rafales de tentatives de réservation sur un compte.
+    if (isBookingRateLimited(user.id)) {
+      throw new ApiError(
+        429,
+        'BOOKING_RATE_LIMITED',
+        'Trop de tentatives de réservation en peu de temps. Patientez une minute avant de réessayer.'
+      );
+    }
 
     // ─── ACTION SPÉCIALE : LIBÉRATION D'EMPREINTE DE CAUTION STRIPE ───
     if (body.action === 'release_caution') {
