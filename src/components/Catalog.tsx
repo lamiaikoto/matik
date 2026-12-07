@@ -23,6 +23,7 @@ import { normalizeText } from '../data/regions';
 import { CatalogFilters, EMPTY_CATALOG_FILTERS, hasActiveCatalogFilters } from '../data/catalogFilters';
 import { SearchFilterBar } from './SearchFilterBar';
 import { getEquipmentAvailability } from '../utils/availability';
+import { fetchPublicAvailability, type PublicAvailability } from '../lib/publicAvailability';
 import { fetchAllReviews, summarizeByEquipment, subscribeToReviews, type RatingSummary } from '../lib/reviewService';
 import { CatalogSkeletonGrid } from './CatalogSkeletonGrid';
 import { resolvePublicDisplayName } from '../lib/publicIdentity';
@@ -90,6 +91,35 @@ export const Catalog: React.FC<CatalogProps> = ({
       unsubscribe();
     };
   }, []);
+
+  // Disponibilité réelle de toutes les annonces (y compris les locations des
+  // autres utilisateurs), pour que le badge « Loué » ne mente jamais.
+  const [publicAvailability, setPublicAvailability] = useState<PublicAvailability>({});
+
+  useEffect(() => {
+    let cancelled = false;
+    void fetchPublicAvailability().then((availability) => {
+      if (!cancelled) setPublicAvailability(availability);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const bookingListWithPublicState = useMemo(() => {
+    const knownEquipmentIds = new Set(bookingList.map((booking) => booking.equipmentId));
+    const publicEntries = Object.entries(publicAvailability)
+      .filter(([equipmentId]) => !knownEquipmentIds.has(equipmentId))
+      .map(
+        ([equipmentId, endDate]) =>
+          ({
+            equipmentId,
+            status: 'en_cours',
+            endDate,
+          }) as unknown as BookingRecord
+      );
+    return [...bookingList, ...publicEntries];
+  }, [bookingList, publicAvailability]);
 
   // Le catalogue public ne présente que les annonces actives et publiées (is_published = true)
   const activeEquipments = useMemo(() => {
@@ -301,7 +331,7 @@ export const Catalog: React.FC<CatalogProps> = ({
             {filteredEquipment.map((item) => {
               const isSelected = selectedEquipmentId === item.id;
               const isParticulier = item.ownerType === 'particulier';
-              const availability = getEquipmentAvailability(item, bookingList);
+              const availability = getEquipmentAvailability(item, bookingListWithPublicState);
               const ratingSummary = ratingSummaries[item.id];
               const reviewCount = ratingSummary?.count || 0;
               const publicOwnerName = resolvePublicDisplayName(item.partnerArtisan, item.ownerName);
