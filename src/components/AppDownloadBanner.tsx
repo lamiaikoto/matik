@@ -18,18 +18,18 @@ export const AppDownloadBanner: React.FC<AppDownloadBannerProps> = ({ onOpenInst
           <div className="space-y-6 max-w-2xl">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-400/10 border border-amber-400/30 text-amber-400 text-xs font-semibold">
               <Smartphone className="w-3.5 h-3.5" />
-              <span>Application Officielle Matik</span>
+              <span>Application web installable</span>
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-              <span className="text-[11px] text-slate-300 font-normal">iOS & Android</span>
+              <span className="text-[11px] text-slate-300 font-normal">iOS, Android & ordinateur</span>
             </div>
 
             <h2 className="text-2xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight leading-tight">
-              Emportez Matik partout : téléchargez l'application
+              Emportez Matik partout : installez l'application
             </h2>
 
             <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
-              Installez l'application en un clic sur votre smartphone ou votre ordinateur.
-              Générez vos contrats numériques horodatés, gérez vos empreintes Stripe sans débit et suivez vos réservations en temps réel, même sur chantier ou à l'atelier sans connexion.
+              Ajoutez Matik à votre écran d'accueil depuis votre navigateur, en un clic, sans passer par un magasin d'applications.
+              Générez vos contrats numériques horodatés, gérez vos empreintes Stripe sans débit et suivez vos réservations depuis votre smartphone, sur chantier ou à l'atelier.
             </p>
 
             {/* Feature Checklist */}
@@ -40,11 +40,11 @@ export const AppDownloadBanner: React.FC<AppDownloadBannerProps> = ({ onOpenInst
               </div>
               <div className="flex items-center gap-2.5">
                 <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span>Notifications instantanées Stripe</span>
+                <span>Aucun magasin d'applications requis</span>
               </div>
               <div className="flex items-center gap-2.5">
                 <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span>Contrats consultables hors-ligne</span>
+                <span>Contrats PDF téléchargeables</span>
               </div>
               <div className="flex items-center gap-2.5">
                 <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />

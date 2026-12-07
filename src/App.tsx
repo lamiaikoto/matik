@@ -14,6 +14,7 @@ import { StripeCautionSection } from './components/StripeCautionSection';
 import { ConfirmationModal } from './components/ConfirmationModal';
 import { AppDownloadBanner } from './components/AppDownloadBanner';
 import { Footer } from './components/Footer';
+import { NotFoundPage } from './components/NotFoundPage';
 
 // ─── Composants lourds chargés à la demande ──────────────────────────────────
 // Ils sortent du bundle initial : premier affichage plus rapide, et le
@@ -125,17 +126,62 @@ const readIsPasswordRecoveryRoute = (): boolean => {
   }
 };
 
-const readInitialPage = (): PageType => {
+/** URL publique de chaque écran. L'URL est la source de vérité des pages. */
+const PAGE_PATHS: Record<PageType, string> = {
+  accueil: '/',
+  catalogue: '/catalogue',
+  'espace-loueur': '/espace-loueur',
+  garanties: '/garanties',
+  'etat-des-lieux': '/etat-des-lieux',
+  'mentions-legales': '/mentions-legales',
+  cgu: '/cgu',
+  confidentialite: '/confidentialite',
+};
+
+/** Ancienne URL de retour Stripe : affichée comme l'accueil, jamais réécrite. */
+const STRIPE_RETURN_PATH = '/booking-success';
+
+const PAGE_BY_PATH: Record<string, PageType> = Object.entries(PAGE_PATHS).reduce(
+  (acc, [page, path]) => {
+    acc[path] = page as PageType;
+    return acc;
+  },
+  { [STRIPE_RETURN_PATH]: 'accueil' } as Record<string, PageType>
+);
+
+/** Chemin courant, sans slash final : « /cgu » et « /cgu/ » sont la même page. */
+const readPathname = (): string => {
   try {
-    const path = window.location.pathname.replace(/\/+$/, '');
-    return path === '/etat-des-lieux' ? 'etat-des-lieux' : 'accueil';
+    return window.location.pathname.replace(/\/+$/, '') || '/';
   } catch {
-    return 'accueil';
+    return '/';
+  }
+};
+
+/** Page correspondant à l'URL, ou null si l'adresse est inconnue. */
+const readPageFromPath = (): PageType | null => PAGE_BY_PATH[readPathname()] ?? null;
+
+const readInitialPage = (): PageType => readPageFromPath() ?? 'accueil';
+
+/** URL inconnue → écran 404 (les routes dédiées sont traitées séparément). */
+const readInitialNotFound = (): boolean => {
+  try {
+    if (readIsPasswordRecoveryRoute() || readSharedInspectionId()) return false;
+    return readPageFromPath() === null;
+  } catch {
+    return false;
   }
 };
 
 export default function App() {
   const [currentPage, setCurrentPage] = useState<PageType>(readInitialPage);
+  const [isNotFound, setIsNotFound] = useState<boolean>(readInitialNotFound);
+
+/** Navigation interne : efface le 404, laisse l'URL se synchroniser ensuite. */
+  const navigate = (page: PageType) => {
+    setIsNotFound(false);
+    setCurrentPage(page);
+  };
   const [sharedInspectionId, setSharedInspectionId] = useState<string | null>(readSharedInspectionId);
   const [isPasswordRecoveryRoute, setIsPasswordRecoveryRoute] = useState<boolean>(
     readIsPasswordRecoveryRoute
@@ -162,22 +208,24 @@ export default function App() {
   const [bookingList, setBookingList] = useState<BookingRecord[]>([]);
   const [selectedEquipment, setSelectedEquipment] = useState<Equipment | null>(null);
 
-  // ── Routes légères (/etat-des-lieux et /etat-des-lieux/<uuid>) ────────────
-  // L'application n'utilise pas de routeur : on synchronise l'URL uniquement
-  // pour ces deux écrans, afin que les liens de partage soient rechargeables.
+  // ── Synchronisation URL ↔ page ──────────────────────────────────────────
+  // L'URL est la source de vérité : chaque écran a une adresse partageable
+  // (/catalogue, /cgu, /mentions-legales…) et « Précédent » fonctionne.
   useEffect(() => {
-    if (sharedInspectionId) return;
+    if (sharedInspectionId || isPasswordRecoveryRoute || isNotFound) return;
 
     try {
-      const path = window.location.pathname.replace(/\/+$/, '') || '/';
+      const path = readPathname();
+      // Retour Stripe : l’URL porte l’identifiant de session du paiement,
+      // on ne la réécrit pas tant qu’il n’a pas été traité.
+      if (path === STRIPE_RETURN_PATH) return;
 
-      if (currentPage === 'etat-des-lieux' && path !== '/etat-des-lieux') {
-        window.history.pushState({}, '', '/etat-des-lieux');
-      } else if (currentPage !== 'etat-des-lieux' && path === '/etat-des-lieux') {
-        window.history.replaceState({}, '', '/');
+      const target = PAGE_PATHS[currentPage];
+      if (path !== target) {
+        window.history.pushState({}, '', target);
       }
     } catch {}
-  }, [currentPage, sharedInspectionId]);
+  }, [currentPage, sharedInspectionId, isPasswordRecoveryRoute, isNotFound]);
 
   useEffect(() => {
     const handlePopState = () => {
@@ -186,12 +234,9 @@ export default function App() {
       setSharedInspectionId(shareId);
 
       if (!shareId) {
-        try {
-          const path = window.location.pathname.replace(/\/+$/, '');
-          setCurrentPage(path === '/etat-des-lieux' ? 'etat-des-lieux' : 'accueil');
-        } catch {
-          setCurrentPage('accueil');
-        }
+        const page = readPageFromPath();
+        setCurrentPage(page ?? 'accueil');
+        setIsNotFound(page === null && !readIsPasswordRecoveryRoute());
       }
     };
 
@@ -1173,13 +1218,25 @@ export default function App() {
     );
   }
 
+  // URL inconnue : écran 404 explicite (l'adresse est conservée pour rester lisible).
+  if (isNotFound) {
+    return (
+      <div className="min-h-screen w-full bg-[#F8FAFC] text-slate-900 flex flex-col font-sans">
+        <NotFoundPage
+          onNavigateHome={() => navigate('accueil')}
+          onNavigateCatalog={() => navigate('catalogue')}
+        />
+      </div>
+    );
+  }
+
   return (
     <React.Suspense fallback={null}>
       <div className="min-h-screen w-full max-w-full bg-[#F8FAFC] text-slate-900 flex flex-col font-sans selection:bg-amber-400 selection:text-slate-950">
       {/* Top Navbar with Page Tabs & Espace Loueur Login */}
       <Navbar
         currentPage={currentPage}
-        onNavigate={setCurrentPage}
+        onNavigate={navigate}
         onOpenBooking={handleOpenBooking}
         onOpenAuthModal={() => setIsAuthModalOpen(true)}
         onOpenInstallModal={() => setIsInstallModalOpen(true)}
@@ -1351,7 +1408,7 @@ export default function App() {
       {/* Quiet Footer with multi-page links */}
       <Footer
         onOpenInstallModal={() => setIsInstallModalOpen(true)}
-        onNavigate={setCurrentPage}
+        onNavigate={navigate}
       />
 
       {/* INNOVATION 1: Passeport QR Code Modal */}
