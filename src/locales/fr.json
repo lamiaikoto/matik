@@ -85,7 +85,7 @@
     "delete": "Supprimer",
     "deleteConfirmTitle": "Confirmer la suppression ?",
     "deleteConfirmText": "Êtes-vous sûr de vouloir supprimer définitivement l'annonce",
-    "deleteConfirmDetail": "Cette action retirera le matériel du catalogue public et de la base de données Supabase de manière irréversible.",
+    "deleteConfirmDetail": "Cette action retirera le matériel du catalogue public de manière irréversible.",
     "statusAvailable": "Disponible",
     "statusHidden": "Masquée / Brouillon",
     "statusRented": "En location",

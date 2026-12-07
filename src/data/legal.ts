@@ -73,9 +73,9 @@ export const LEGAL_ENTITY = {
   dpoContact: 'contact@matikilou.com',
 
   // ── Hébergeur ─────────────────────────────────────────────────────────────
-  hostingName: 'Vercel Inc.',
+  hostingName: 'Prestataire d’hébergement (infrastructure cloud)',
   hostingAddress: '440 N Barranca Ave #4133, Covina, CA 91723, États-Unis',
-  hostingUrl: 'https://vercel.com',
+  hostingUrl: '',
 
   // ── Version des documents ─────────────────────────────────────────────────
   termsVersion: '2026-11-18',

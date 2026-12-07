@@ -181,7 +181,7 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({ onNavigate
           </button>
           <div>
             <h1 className="text-lg font-black text-slate-950">Nouveau mot de passe</h1>
-            <p className="text-xs text-slate-500">Sécurisé par Supabase Auth</p>
+            <p className="text-xs text-slate-500">Connexion sécurisée</p>
           </div>
         </div>
 

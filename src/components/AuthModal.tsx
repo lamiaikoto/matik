@@ -1088,7 +1088,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   <>
                     <span>
                       {emailAuthMode === 'login'
-                        ? 'Se connecter avec Supabase'
+                        ? 'Se connecter'
                         : 'Créer mon compte sécurisé'}
                     </span>
                     <ArrowRight className="w-4 h-4" />

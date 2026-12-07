@@ -185,7 +185,7 @@ export const VideoInspectionPage: React.FC<VideoInspectionPageProps> = ({
               <ul className="space-y-2 text-[11px] leading-relaxed text-slate-300">
                 <li>• Heure serveur, insensible à l’horloge du téléphone.</li>
                 <li>• Bandeau incrusté dans l’image, pas dans les métadonnées.</li>
-                <li>• Vidéo stockée chez Supabase, lien non listé.</li>
+                <li>• Vidéo stockée de façon sécurisée, lien non listé.</li>
                 <li>• Validation du client horodatée et visible de tous.</li>
               </ul>
             </div>

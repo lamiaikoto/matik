@@ -52,12 +52,12 @@ export default async function handler(req: any, res: any) {
     const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
     if (!secretKey) {
-      return res.status(500).json({ success: false, error: 'STRIPE_SECRET_KEY manquante sur Vercel.' });
+      return res.status(500).json({ success: false, error: 'Configuration serveur incomplète (paiement).' });
     }
     if (!supabaseServiceKey) {
       return res.status(500).json({
         success: false,
-        error: 'SUPABASE_SERVICE_ROLE_KEY manquante sur Vercel (Project Settings → API → service_role).',
+        error: 'Configuration serveur incomplète (base de données).',
       });
     }
 

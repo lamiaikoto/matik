@@ -1552,14 +1552,14 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                               type="button"
                               onClick={() => {
                                 const ok = window.confirm(
-                                  `⚠️ Confirmer la suppression ?\n\nÊtes-vous sûr de vouloir supprimer définitivement l'annonce "${item.name}" ?\n\nCette action retirera le matériel du catalogue public et de la base de données Supabase de manière irréversible.`
+                                  `⚠️ Confirmer la suppression ?\n\nÊtes-vous sûr de vouloir supprimer définitivement l'annonce "${item.name}" ?\n\nCette action retirera le matériel du catalogue public de manière irréversible.`
                                 );
                                 if (ok) {
                                   onDeleteEquipment(item.id);
                                 }
                               }}
                               className="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 hover:text-red-800 border border-red-200 text-red-600 transition-colors flex items-center gap-1 font-bold text-xs cursor-pointer shadow-2xs"
-                              title="Supprimer définitivement cette annonce de Supabase"
+                              title="Supprimer définitivement cette annonce"
                             >
                               <Trash2 className="w-3.5 h-3.5 text-red-600" />
                               <span>Supprimer</span>
@@ -2249,7 +2249,7 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
                                 }
                               }}
                               className="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold transition-colors flex items-center gap-1.5 cursor-pointer"
-                              title="Supprime définitivement l'annonce de la base Supabase equipments"
+                              title="Supprime définitivement l'annonce"
                             >
                               <Trash2 className="w-3.5 h-3.5 text-rose-600" />
                               <span>Supprimer</span>

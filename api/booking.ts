@@ -444,7 +444,7 @@ async function sendBookingEmails(
 ): Promise<{ clientSent: boolean; loueurSent: boolean; clientMessageId?: string; loueurMessageId?: string; errors: string[] }> {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey || !apiKey.trim()) {
-    const warn = 'RESEND_API_KEY non configurée dans l\'environnement Vercel.';
+    const warn = 'Envoi d’e-mails non configuré sur le serveur.';
     console.warn('⚠️ [Resend]', warn);
     return { clientSent: false, loueurSent: false, errors: [warn] };
   }

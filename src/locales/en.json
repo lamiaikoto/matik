@@ -85,7 +85,7 @@
     "delete": "Delete",
     "deleteConfirmTitle": "Confirm deletion?",
     "deleteConfirmText": "Are you sure you want to permanently delete the listing",
-    "deleteConfirmDetail": "This action will remove the equipment from the public catalogue and from Supabase irreversibly.",
+    "deleteConfirmDetail": "This action will remove the equipment from the public catalogue irreversibly.",
     "statusAvailable": "Available",
     "statusHidden": "Hidden / Draft",
     "statusRented": "Being rented",

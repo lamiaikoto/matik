@@ -110,17 +110,19 @@ const MentionsLegales: React.FC = () => (
         Le Site est hébergé par <strong className="text-slate-900">{LEGAL_ENTITY.hostingName}</strong>,
         dont le siège est situé {LEGAL_ENTITY.hostingAddress}.
       </p>
-      <p>
-        Site de l'hébergeur :{' '}
-        <a
-          href={LEGAL_ENTITY.hostingUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-amber-700 underline underline-offset-2 hover:text-amber-800"
-        >
-          {LEGAL_ENTITY.hostingUrl}
-        </a>
-      </p>
+      {LEGAL_ENTITY.hostingUrl && (
+        <p>
+          Site de l'hébergeur :{' '}
+          <a
+            href={LEGAL_ENTITY.hostingUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-amber-700 underline underline-offset-2 hover:text-amber-800"
+          >
+            {LEGAL_ENTITY.hostingUrl}
+          </a>
+        </p>
+      )}
     </Section>
 
     <Section title="3. Activité et nature du service">
@@ -430,15 +432,15 @@ const Confidentialite: React.FC = () => (
       </p>
       <ul className="list-disc pl-5 space-y-1.5">
         <li>
-          <strong className="text-slate-900">Supabase</strong> : hébergement de la base de données et
-          authentification ;
+          <strong className="text-slate-900">Base de données et authentification</strong> : prestataire
+          d'hébergement des comptes et des données ;
         </li>
         <li>
           <strong className="text-slate-900">Stripe</strong> : traitement des paiements et des empreintes
           bancaires ;
         </li>
         <li>
-          <strong className="text-slate-900">Vercel</strong> : hébergement du Site ;
+          <strong className="text-slate-900">Hébergement</strong> : prestataire d'hébergement du Site ;
         </li>
         <li>
           <strong className="text-slate-900">Prestataire d'envoi d'e-mails</strong> : communications
@@ -453,7 +455,7 @@ const Confidentialite: React.FC = () => (
 
     <Section title="5. Transferts hors Union européenne">
       <p>
-        Certains prestataires (notamment Vercel, Supabase et Stripe) peuvent traiter des données en
+        Certains prestataires (hébergement, paiement) peuvent traiter des données en
         dehors de l'Union européenne. Dans ce cas, les transferts sont encadrés par les garanties
         appropriées prévues par le RGPD (clauses contractuelles types de la Commission européenne ou
         mécanisme équivalent).
