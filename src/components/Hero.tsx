@@ -5,6 +5,7 @@ import heroUniversalImageSmall from '../assets/images/hero_equipment_universal_8
 import { EQUIPMENT_CATEGORIES } from '../data/equipment';
 import { CatalogFilters, EMPTY_CATALOG_FILTERS } from '../data/catalogFilters';
 import { SearchFilterBar } from './SearchFilterBar';
+import { useTranslation } from 'react-i18next';
 
 interface HeroProps {
   onExploreCatalog: () => void;
@@ -25,6 +26,7 @@ export const Hero: React.FC<HeroProps> = ({
   const [searchFilters, setSearchFilters] = useState<CatalogFilters>(
     initialFilters ?? EMPTY_CATALOG_FILTERS
   );
+  const { t } = useTranslation('landing');
 
   // Garde la barre de l'accueil synchronisée avec les filtres partagés du catalogue
   // (pastilles, réinitialisation ou recherche lancée depuis le catalogue).
@@ -50,35 +52,35 @@ export const Hero: React.FC<HeroProps> = ({
             {/* Tagline kicker */}
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-200/80 text-amber-900 text-xs font-semibold tracking-wide shadow-xs">
               <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
-              <span>Louez du matériel pro ou particulier en 3 clics</span>
+              <span>{t('hero.kicker')}</span>
             </div>
 
             {/* Titre principal responsive avec dégradé amber demandé */}
             <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight text-slate-950 leading-[1.12] max-w-2xl text-balance">
-              Faites louer le matériel{' '}
+              {t('hero.titleStart')}{' '}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-600 via-amber-500 to-amber-400">
-                qui dort chez vous
+                {t('hero.titleHighlight')}
               </span>
             </h1>
 
             {/* Texte descriptif demandé avec contraste renforcé en Slate-700 */}
             <p className="text-base sm:text-lg text-slate-700 font-medium leading-relaxed max-w-2xl">
-              Rentabilisez vos équipements inutilisés — BTP, High-Tech, jardin, événementiel, maison, véhicules ou objets personnels — en toute sérénité. Contrat numérique instantané et caution automatique Stripe, sans jamais débiter le locataire.
+              {t('hero.description')}
             </p>
 
             {/* Badges de réassurance */}
             <div className="pt-1 flex flex-wrap items-center gap-2.5 sm:gap-3 text-xs sm:text-sm">
               <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-800 font-medium shadow-xs">
                 <span className="text-amber-500 text-base leading-none">⚡</span>
-                <span>Contrat sous 30 secondes</span>
+                <span>{t('hero.badgeContract')}</span>
               </div>
               <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-800 font-medium shadow-xs">
                 <span className="text-emerald-600 text-base leading-none">🔒</span>
-                <span>Empreinte CB sans débit immédiat</span>
+                <span>{t('hero.badgeBank')}</span>
               </div>
               <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-800 font-medium shadow-xs">
                 <span className="text-blue-600 text-base leading-none">🤝</span>
-                <span>Envoi direct par e-mail</span>
+                <span>{t('hero.badgeEmail')}</span>
               </div>
             </div>
 
@@ -89,7 +91,7 @@ export const Hero: React.FC<HeroProps> = ({
                 onClick={onOpenBooking}
                 className="inline-flex justify-center items-center gap-2.5 px-6 py-3.5 rounded-xl text-sm font-bold uppercase tracking-wider text-slate-950 bg-amber-400 hover:bg-amber-300 active:scale-98 transition-all shadow-md shadow-amber-400/25 cursor-pointer"
               >
-                <span>Réserver un équipement</span>
+                <span>{t('hero.ctaBook')}</span>
                 <ArrowRight className="w-4 h-4 stroke-[2.5]" />
               </button>
 
@@ -100,7 +102,7 @@ export const Hero: React.FC<HeroProps> = ({
                   className="inline-flex justify-center items-center gap-2 px-5 py-3.5 rounded-xl text-sm font-bold text-slate-900 hover:text-amber-950 bg-amber-50 hover:bg-amber-100 border border-amber-300 shadow-xs transition-colors cursor-pointer"
                 >
                   <Plus className="w-4 h-4 text-amber-600 stroke-[2.5]" />
-                  <span>+ Déposer une annonce</span>
+                  <span>{t('hero.ctaAdd')}</span>
                 </button>
               )}
 
@@ -109,7 +111,7 @@ export const Hero: React.FC<HeroProps> = ({
                 onClick={onExploreCatalog}
                 className="inline-flex justify-center items-center gap-2 px-5 py-3.5 rounded-xl text-sm font-semibold text-slate-700 hover:text-slate-950 bg-white hover:bg-slate-50 border border-slate-200 hover:border-slate-300 shadow-xs transition-colors cursor-pointer"
               >
-                <span>Explorer le catalogue</span>
+                <span>{t('hero.ctaExplore')}</span>
                 <ArrowDown className="w-4 h-4 text-amber-500" />
               </button>
             </div>
@@ -118,14 +120,14 @@ export const Hero: React.FC<HeroProps> = ({
             {onSearch && (
               <div className="pt-2 max-w-2xl">
                 <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">
-                  Rechercher un équipement
+                  {t('hero.searchLabel')}
                 </div>
                 <SearchFilterBar
                   filters={searchFilters}
                   onChange={setSearchFilters}
                   categories={EQUIPMENT_CATEGORIES}
                   onSubmit={() => onSearch(searchFilters)}
-                  submitLabel="Rechercher"
+                  submitLabel={t('hero.searchSubmit')}
                   variant="hero"
                 />
               </div>
@@ -142,10 +144,10 @@ export const Hero: React.FC<HeroProps> = ({
                 </div>
                 <div>
                   <div className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
-                    État des lieux photo
+                    {t('hero.inspectionTitle')}
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                   </div>
-                  <div className="text-[10px] text-slate-500">Contradictoire départ & retour</div>
+                  <div className="text-[10px] text-slate-500">{t('hero.inspectionSubtitle')}</div>
                 </div>
               </div>
 
@@ -157,7 +159,7 @@ export const Hero: React.FC<HeroProps> = ({
                   sizes="(min-width: 1024px) 42vw, 100vw"
                   width={1200}
                   height={896}
-                  alt="Showroom de matériel professionnel et particulier : caméra cinéma, drone, système son et outillage"
+                  alt={t('hero.imageAlt')}
                   referrerPolicy="no-referrer"
                   loading="eager"
                   fetchPriority="high"
@@ -171,9 +173,9 @@ export const Hero: React.FC<HeroProps> = ({
                 <div className="absolute bottom-3 left-3 right-3 p-3 rounded-xl bg-slate-900/90 backdrop-blur-md border border-slate-800 text-xs text-slate-200 flex items-center justify-between gap-2 shadow-lg">
                   <div className="flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-amber-400 shrink-0" />
-                    <span className="font-semibold text-white">BTP · High-Tech · Maison · Véhicules · Tout se loue</span>
+                    <span className="font-semibold text-white">{t('hero.imageBanner')}</span>
                   </div>
-                  <span className="text-amber-400 text-xs font-bold">Empreinte Stripe</span>
+                  <span className="text-amber-400 text-xs font-bold">{t('hero.imageBannerTag')}</span>
                 </div>
               </div>
             </div>
@@ -183,24 +185,24 @@ export const Hero: React.FC<HeroProps> = ({
         {/* 4-Column Proof & Performance Strip */}
         <div className="mt-14 pt-8 border-t border-slate-200/90 grid grid-cols-2 lg:grid-cols-4 gap-6">
           <div className="space-y-1">
-            <div className="text-2xl font-bold text-slate-950 tracking-tight tabular-nums">Tout se loue</div>
-            <div className="text-xs text-slate-500 uppercase tracking-wider font-semibold">Sans aucune limite</div>
-            <p className="text-xs text-slate-600">Plus de 20 univers & catégories libres</p>
+            <div className="text-2xl font-bold text-slate-950 tracking-tight tabular-nums">{t('hero.proof1Title')}</div>
+            <div className="text-xs text-slate-500 uppercase tracking-wider font-semibold">{t('hero.proof1Subtitle')}</div>
+            <p className="text-xs text-slate-600">{t('hero.proof1Text')}</p>
           </div>
           <div className="space-y-1">
-            <div className="text-2xl font-bold text-slate-950 tracking-tight tabular-nums">0 € débité</div>
-            <div className="text-xs text-slate-500 uppercase tracking-wider font-semibold">Caution loueur fixée</div>
-            <p className="text-xs text-slate-600">Empreinte bancaire Stripe sécurisée</p>
+            <div className="text-2xl font-bold text-slate-950 tracking-tight tabular-nums">{t('hero.proof2Title')}</div>
+            <div className="text-xs text-slate-500 uppercase tracking-wider font-semibold">{t('hero.proof2Subtitle')}</div>
+            <p className="text-xs text-slate-600">{t('hero.proof2Text')}</p>
           </div>
           <div className="space-y-1">
-            <div className="text-2xl font-bold text-slate-950 tracking-tight tabular-nums">30 sec</div>
-            <div className="text-xs text-slate-500 uppercase tracking-wider font-semibold">Contrat instantané</div>
-            <p className="text-xs text-slate-600">Généré et expédié automatiquement</p>
+            <div className="text-2xl font-bold text-slate-950 tracking-tight tabular-nums">{t('hero.proof3Title')}</div>
+            <div className="text-xs text-slate-500 uppercase tracking-wider font-semibold">{t('hero.proof3Subtitle')}</div>
+            <p className="text-xs text-slate-600">{t('hero.proof3Text')}</p>
           </div>
           <div className="space-y-1">
-            <div className="text-2xl font-bold text-slate-950 tracking-tight tabular-nums">0 SIRET</div>
-            <div className="text-xs text-slate-500 uppercase tracking-wider font-semibold">Pour les particuliers</div>
-            <p className="text-xs text-slate-600">Déposez vos objets en 1 minute</p>
+            <div className="text-2xl font-bold text-slate-950 tracking-tight tabular-nums">{t('hero.proof4Title')}</div>
+            <div className="text-xs text-slate-500 uppercase tracking-wider font-semibold">{t('hero.proof4Subtitle')}</div>
+            <p className="text-xs text-slate-600">{t('hero.proof4Text')}</p>
           </div>
         </div>
       </div>

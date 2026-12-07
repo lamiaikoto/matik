@@ -13,6 +13,7 @@ import {
   FileCheck2,
 } from 'lucide-react';
 import { usePWAInstall } from '../hooks/usePWAInstall';
+import { useTranslation } from 'react-i18next';
 
 interface PWAInstallModalProps {
   isOpen: boolean;
@@ -22,6 +23,7 @@ interface PWAInstallModalProps {
 export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({ isOpen, onClose }) => {
   useModalDismiss(isOpen, onClose);
   const { isInstallable, isInstalled, isIOS, installApp, hasNativePrompt } = usePWAInstall();
+  const { t } = useTranslation('auth');
 
   if (!isOpen) return null;
 
@@ -36,7 +38,7 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({ isOpen, onClos
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Installer l'application"
+      aria-label={t('pwa.modalLabel')}
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto"
     >
       <div className="relative w-full max-w-lg bg-white border border-slate-200/90 rounded-3xl shadow-2xl overflow-hidden my-8 animate-in fade-in zoom-in-95 duration-200">
@@ -55,14 +57,14 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({ isOpen, onClos
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="text-xl font-extrabold text-slate-950 tracking-tight">
-                  Application Matik
+                  {t('pwa.modalTitle')}
                 </h3>
                 <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-900">
-                  PWA Mobile & Desktop
+                  {t('pwa.modalBadge')}
                 </span>
               </div>
               <p className="text-xs text-slate-500 mt-0.5">
-                Location de matériel · Caution Stripe sécurisée
+                {t('pwa.modalTagline')}
               </p>
             </div>
           </div>
@@ -83,8 +85,8 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({ isOpen, onClos
             <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center gap-3 text-emerald-800 text-xs">
               <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
               <div>
-                <strong className="block font-bold">Matik est déjà installée sur cet appareil !</strong>
-                Retrouvez l'application directement sur votre écran d'accueil ou votre lanceur d'applications.
+                <strong className="block font-bold">{t('pwa.installedTitle')}</strong>
+                {t('pwa.installedText')}
               </div>
             </div>
           ) : (
@@ -94,40 +96,40 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({ isOpen, onClos
                 <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
                   <div className="flex items-center gap-2 font-bold text-slate-900">
                     <Zap className="w-4 h-4 text-amber-600" />
-                    <span>Accès ultra-rapide</span>
+                    <span>{t('pwa.fastTitle')}</span>
                   </div>
                   <p className="text-slate-600 text-[11px] leading-relaxed">
-                    Ouverture en 1 clic depuis votre écran d'accueil, sans chargement de navigateur.
+                    {t('pwa.fastText')}
                   </p>
                 </div>
 
                 <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
                   <div className="flex items-center gap-2 font-bold text-slate-900">
                     <BellRing className="w-4 h-4 text-amber-600" />
-                    <span>Alertes en temps réel</span>
+                    <span>{t('pwa.alertsTitle')}</span>
                   </div>
                   <p className="text-slate-600 text-[11px] leading-relaxed">
-                    Suivi instantané des cautions Stripe et confirmations de restitution de matériel.
+                    {t('pwa.alertsText')}
                   </p>
                 </div>
 
                 <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
                   <div className="flex items-center gap-2 font-bold text-slate-900">
                     <FileCheck2 className="w-4 h-4 text-amber-600" />
-                    <span>Contrats hors-ligne</span>
+                    <span>{t('pwa.contractsTitle')}</span>
                   </div>
                   <p className="text-slate-600 text-[11px] leading-relaxed">
-                    Consultez vos attestations et attestations de caution même sans réseau à l'atelier.
+                    {t('pwa.contractsText')}
                   </p>
                 </div>
 
                 <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
                   <div className="flex items-center gap-2 font-bold text-slate-900">
                     <ShieldCheck className="w-4 h-4 text-emerald-600" />
-                    <span>Sécurisé</span>
+                    <span>{t('pwa.secureTitle')}</span>
                   </div>
                   <p className="text-slate-600 text-[11px] leading-relaxed">
-                    Paiements et empreintes traités par Stripe ; contrat numérique horodaté.
+                    {t('pwa.secureText')}
                   </p>
                 </div>
               </div>
@@ -141,10 +143,10 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({ isOpen, onClos
                     className="w-full py-4 px-6 rounded-2xl text-sm font-bold uppercase tracking-wider text-slate-950 bg-amber-400 hover:bg-amber-300 active:scale-98 shadow-md shadow-amber-400/25 flex items-center justify-center gap-3 transition-all cursor-pointer"
                   >
                     <Download className="w-5 h-5 stroke-[2.5]" />
-                    <span>Installer l'application sur cet appareil</span>
+                    <span>{t('pwa.installButton')}</span>
                   </button>
                   <p className="text-[11px] text-center text-slate-500">
-                    Installation PWA · Aucun téléchargement lourd · Moins de 2 Mo
+                    {t('pwa.installNote')}
                   </p>
                 </div>
               ) : isIOS ? (
@@ -152,7 +154,7 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({ isOpen, onClos
                 <div className="p-4 sm:p-5 rounded-2xl bg-amber-50/70 border border-amber-200/90 space-y-3">
                   <div className="flex items-center gap-2 font-bold text-slate-950 text-xs">
                     <Smartphone className="w-4 h-4 text-amber-700" />
-                    <span>Comment installer sur iPhone & iPad (Safari) :</span>
+                    <span>{t('pwa.iosTitle')}</span>
                   </div>
                   <ol className="text-xs text-slate-700 space-y-2.5 pl-1">
                     <li className="flex items-start gap-2.5">
@@ -160,8 +162,10 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({ isOpen, onClos
                         1
                       </span>
                       <span>
-                        Appuyez sur l'icône <strong className="text-slate-900 font-semibold">Partager</strong>{' '}
-                        <Share className="inline w-3.5 h-3.5 text-blue-600 mx-1 align-baseline" /> dans la barre de Safari.
+                        {t('pwa.iosStep1Before')}{' '}
+                        <strong className="text-slate-900 font-semibold">{t('pwa.iosStep1Share')}</strong>{' '}
+                        <Share className="inline w-3.5 h-3.5 text-blue-600 mx-1 align-baseline" />{' '}
+                        {t('pwa.iosStep1After')}
                       </span>
                     </li>
                     <li className="flex items-start gap-2.5">
@@ -169,8 +173,8 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({ isOpen, onClos
                         2
                       </span>
                       <span>
-                        Faites défiler vers le bas et sélectionnez{' '}
-                        <strong className="text-slate-900 font-semibold">« Sur l'écran d'accueil »</strong>{' '}
+                        {t('pwa.iosStep2Before')}{' '}
+                        <strong className="text-slate-900 font-semibold">{t('pwa.iosStep2Label')}</strong>{' '}
                         <PlusSquare className="inline w-3.5 h-3.5 text-slate-700 mx-1 align-baseline" />.
                       </span>
                     </li>
@@ -179,7 +183,9 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({ isOpen, onClos
                         3
                       </span>
                       <span>
-                        Appuyez sur <strong className="text-slate-900 font-semibold">« Ajouter »</strong> en haut à droite. L'icône Matik s'affichera directement sur votre écran !
+                        {t('pwa.iosStep3Before')}{' '}
+                        <strong className="text-slate-900 font-semibold">{t('pwa.iosStep3Label')}</strong>{' '}
+                        {t('pwa.iosStep3After')}
                       </span>
                     </li>
                   </ol>
@@ -189,10 +195,10 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({ isOpen, onClos
                 <div className="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
                   <div className="flex items-center gap-2 font-bold text-slate-950 text-xs">
                     <Smartphone className="w-4 h-4 text-amber-600" />
-                    <span>Installation directe :</span>
+                    <span>{t('pwa.genericTitle')}</span>
                   </div>
                   <p className="text-xs text-slate-600 leading-relaxed">
-                    Sur Android ou ordinateur (Chrome, Edge) : cliquez sur l'icône d'installation dans la barre d'adresse de votre navigateur ou dans le menu des options (trois petits points) puis choisissez <strong>« Installer Matik »</strong> ou <strong>« Ajouter à l'écran d'accueil »</strong>.
+                    {t('pwa.genericBefore')} <strong>{t('pwa.genericInstall')}</strong> {t('pwa.genericOr')} <strong>{t('pwa.genericHome')}</strong>.
                   </p>
                 </div>
               )}
@@ -207,7 +213,7 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({ isOpen, onClos
               onClick={onClose}
               className="text-slate-700 hover:text-slate-950 font-semibold cursor-pointer"
             >
-              Fermer
+              {t('pwa.close')}
             </button>
           </div>
         </div>

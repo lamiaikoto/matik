@@ -2,11 +2,14 @@ import React from 'react';
 import { Mail, MapPin, Smartphone, Video } from 'lucide-react';
 import { PageType } from '../types';
 import { MatikLogo } from './MatikLogo';
+import { useTranslation } from 'react-i18next';
 
 export const Footer: React.FC<{
   onOpenInstallModal?: () => void;
   onNavigate?: (page: PageType) => void;
 }> = ({ onOpenInstallModal, onNavigate }) => {
+  const { t } = useTranslation('landing');
+
   return (
     <footer className="bg-white border-t border-slate-200 text-slate-600 text-xs">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
@@ -21,7 +24,7 @@ export const Footer: React.FC<{
               }}
             />
             <p className="text-slate-600 text-xs leading-relaxed">
-              Plateforme de mise en relation entre particuliers et professionnels pour la location de matériel. Matikilou agit en qualité d'intermédiaire technique.
+              {t('footer.tagline')}
             </p>
             {onOpenInstallModal && (
               <div className="pt-1">
@@ -31,7 +34,7 @@ export const Footer: React.FC<{
                   className="inline-flex items-center gap-2 text-xs font-semibold text-slate-800 hover:text-amber-800 bg-amber-50/80 hover:bg-amber-100/80 px-3 py-1.5 rounded-lg border border-amber-200 transition-colors cursor-pointer"
                 >
                   <Smartphone className="w-3.5 h-3.5 text-amber-600" />
-                  <span>Installer l'application mobile</span>
+                  <span>{t('footer.install')}</span>
                 </button>
               </div>
             )}
@@ -39,7 +42,7 @@ export const Footer: React.FC<{
 
           {/* Navigation Links */}
           <div className="space-y-3">
-            <h5 className="font-semibold text-slate-950 uppercase tracking-wider text-[11px]">Navigation</h5>
+            <h5 className="font-semibold text-slate-950 uppercase tracking-wider text-[11px]">{t('footer.navTitle')}</h5>
             <ul className="space-y-2">
               <li>
                 <button
@@ -50,7 +53,7 @@ export const Footer: React.FC<{
                   }}
                   className="hover:text-slate-950 transition-colors cursor-pointer text-left"
                 >
-                  Accueil
+                  {t('footer.navHome')}
                 </button>
               </li>
               <li>
@@ -62,7 +65,7 @@ export const Footer: React.FC<{
                   }}
                   className="hover:text-slate-950 transition-colors cursor-pointer text-left"
                 >
-                  Catalogue complet
+                  {t('footer.navCatalog')}
                 </button>
               </li>
               <li>
@@ -75,7 +78,7 @@ export const Footer: React.FC<{
                   className="hover:text-slate-950 transition-colors cursor-pointer text-left inline-flex items-center gap-1.5 font-medium"
                 >
                   <Video className="w-3 h-3 text-amber-600" />
-                  État des lieux vidéo
+                  {t('footer.navInspection')}
                 </button>
               </li>
               <li>
@@ -87,7 +90,7 @@ export const Footer: React.FC<{
                   }}
                   className="hover:text-amber-700 transition-colors cursor-pointer text-left font-medium"
                 >
-                  Espace Loueur
+                  {t('footer.navLender')}
                 </button>
               </li>
               <li>
@@ -99,7 +102,7 @@ export const Footer: React.FC<{
                   }}
                   className="hover:text-slate-950 transition-colors cursor-pointer text-left"
                 >
-                  Caution & Contrats
+                  {t('footer.navGuarantees')}
                 </button>
               </li>
             </ul>
@@ -107,18 +110,18 @@ export const Footer: React.FC<{
 
           {/* Guarantees */}
           <div className="space-y-3">
-            <h5 className="font-semibold text-slate-950 uppercase tracking-wider text-[11px]">Engagements</h5>
+            <h5 className="font-semibold text-slate-950 uppercase tracking-wider text-[11px]">{t('footer.commitmentsTitle')}</h5>
             <ul className="space-y-2">
-              <li><span className="text-slate-600">Empreinte Stripe sécurisée</span></li>
-              <li><span className="text-slate-600">État des lieux photo contradictoire</span></li>
-              <li><span className="text-slate-600">Contrat numérique de location</span></li>
-              <li><span className="text-slate-600">Loueurs et locataires identifiés</span></li>
+              <li><span className="text-slate-600">{t('footer.commitment1')}</span></li>
+              <li><span className="text-slate-600">{t('footer.commitment2')}</span></li>
+              <li><span className="text-slate-600">{t('footer.commitment3')}</span></li>
+              <li><span className="text-slate-600">{t('footer.commitment4')}</span></li>
             </ul>
           </div>
 
           {/* Legal */}
           <div className="space-y-3">
-            <h5 className="font-semibold text-slate-950 uppercase tracking-wider text-[11px]">Légal</h5>
+            <h5 className="font-semibold text-slate-950 uppercase tracking-wider text-[11px]">{t('footer.legalTitle')}</h5>
             <ul className="space-y-2">
               <li>
                 <button
@@ -129,7 +132,7 @@ export const Footer: React.FC<{
                   }}
                   className="hover:text-slate-950 transition-colors cursor-pointer text-left"
                 >
-                  Mentions légales
+                  {t('footer.legalNotice')}
                 </button>
               </li>
               <li>
@@ -141,7 +144,7 @@ export const Footer: React.FC<{
                   }}
                   className="hover:text-slate-950 transition-colors cursor-pointer text-left"
                 >
-                  CGU / CGV
+                  {t('footer.legalTerms')}
                 </button>
               </li>
               <li>
@@ -153,7 +156,7 @@ export const Footer: React.FC<{
                   }}
                   className="hover:text-slate-950 transition-colors cursor-pointer text-left"
                 >
-                  Politique de confidentialité
+                  {t('footer.legalPrivacy')}
                 </button>
               </li>
             </ul>
@@ -161,7 +164,7 @@ export const Footer: React.FC<{
 
           {/* Contact */}
           <div className="space-y-3">
-            <h5 className="font-semibold text-slate-950 uppercase tracking-wider text-[11px]">Support & Dépôts</h5>
+            <h5 className="font-semibold text-slate-950 uppercase tracking-wider text-[11px]">{t('footer.supportTitle')}</h5>
             <ul className="space-y-2">
               <li className="flex items-center gap-2">
                 <Mail className="w-3.5 h-3.5 text-amber-600" />
@@ -169,7 +172,7 @@ export const Footer: React.FC<{
               </li>
               <li className="flex items-center gap-2">
                 <MapPin className="w-3.5 h-3.5 text-amber-600" />
-                <span>Réseau de dépôts & ateliers partenaires</span>
+                <span>{t('footer.supportNetwork')}</span>
               </li>
             </ul>
           </div>
@@ -178,12 +181,12 @@ export const Footer: React.FC<{
         {/* Bottom copyright */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-slate-500">
           <div>
-            © {new Date().getFullYear()} Matik. Tous droits réservés. Contrats régis par le droit français.
+            {t('footer.copyright', { year: new Date().getFullYear() })}
           </div>
           <div className="flex items-center gap-4">
-            <span className="text-slate-600">Paiement & Empreinte sécurisés par Stripe</span>
+            <span className="text-slate-600">{t('footer.payment')}</span>
             <span>·</span>
-            <span className="text-slate-600">Contrat numérique de location</span>
+            <span className="text-slate-600">{t('footer.contract')}</span>
           </div>
         </div>
       </div>

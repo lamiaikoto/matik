@@ -10,6 +10,16 @@ import LanguageDetector from 'i18next-browser-languagedetector';
 import fr from './locales/fr.json';
 import en from './locales/en.json';
 
+// Espaces de traduction par zone du site (fr = source, en = traduction).
+import landingFr from './locales/landing.fr.json';
+import landingEn from './locales/landing.en.json';
+import catalogFr from './locales/catalog.fr.json';
+import catalogEn from './locales/catalog.en.json';
+import authFr from './locales/auth.fr.json';
+import authEn from './locales/auth.en.json';
+import bookingFr from './locales/booking.fr.json';
+import bookingEn from './locales/booking.en.json';
+
 export const SUPPORTED_LANGUAGES = ['fr', 'en'] as const;
 export type SupportedLang = (typeof SUPPORTED_LANGUAGES)[number];
 
@@ -46,8 +56,20 @@ i18n
   .use(initReactI18next)
   .init({
     resources: {
-      fr: { translation: fr },
-      en: { translation: en },
+      fr: {
+        translation: fr,
+        landing: landingFr,
+        catalog: catalogFr,
+        auth: authFr,
+        booking: bookingFr,
+      },
+      en: {
+        translation: en,
+        landing: landingEn,
+        catalog: catalogEn,
+        auth: authEn,
+        booking: bookingEn,
+      },
     },
     fallbackLng: 'fr',
     supportedLngs: ['fr', 'en'],

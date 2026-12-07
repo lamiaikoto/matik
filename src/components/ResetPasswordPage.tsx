@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
+import { useTranslation } from 'react-i18next';
 import {
   getInitialRecoveryUrlState,
   requestPasswordResetEmail,
@@ -34,6 +35,7 @@ type PageStatus = 'checking' | 'ready' | 'invalid' | 'saved';
  * saisit son nouveau mot de passe, enregistré via `updateUser({ password })`.
  */
 export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({ onNavigateHome }) => {
+  const { t } = useTranslation('auth');
   const initialUrlState = getInitialRecoveryUrlState();
 
   const [status, setStatus] = useState<PageStatus>(
@@ -68,7 +70,7 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({ onNavigate
       if (cancelled || resolved) return;
       setStatus('invalid');
       setLinkErrorMessage((prev) =>
-        prev || 'Ce lien de réinitialisation est invalide ou a expiré. Demandez un nouvel e-mail.'
+        prev || t('reset.invalidLink')
       );
     };
 
@@ -111,11 +113,11 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({ onNavigate
     setErrorMessage(null);
 
     if (password.length < 6) {
-      setErrorMessage('Le nouveau mot de passe doit contenir au moins 6 caractères.');
+      setErrorMessage(t('reset.shortPassword'));
       return;
     }
     if (password !== passwordConfirm) {
-      setErrorMessage('Les deux mots de passe ne correspondent pas.');
+      setErrorMessage(t('reset.mismatch'));
       return;
     }
 
@@ -124,10 +126,10 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({ onNavigate
       const { error } = await supabase.auth.updateUser({ password });
       if (error) {
         if (/should be different/i.test(error.message)) {
-          throw new Error("Le nouveau mot de passe doit être différent de l'ancien.");
+          throw new Error(t('reset.samePassword'));
         }
         if (/rate limit|too many/i.test(error.message)) {
-          throw new Error('Trop de tentatives. Patientez quelques minutes avant de réessayer.');
+          throw new Error(t('reset.tooManyAttempts'));
         }
         throw error;
       }
@@ -142,7 +144,7 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({ onNavigate
       setStatus('saved');
     } catch (err: any) {
       console.error('[Supabase Update Password Error]', err);
-      setErrorMessage(err?.message || "Le mot de passe n'a pas pu être enregistré. Réessayez.");
+      setErrorMessage(err?.message || t('reset.saveFailed'));
     } finally {
       setIsSaving(false);
     }
@@ -161,9 +163,7 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({ onNavigate
       setResendError(result.error);
       return;
     }
-    setResendMessage(
-      `Si un compte existe avec l'adresse ${resendEmail.trim()}, un nouvel e-mail de réinitialisation vient d'être envoyé. Pensez à vérifier vos indésirables.`
-    );
+    setResendMessage(t('reset.resent', { email: resendEmail.trim() }));
   };
 
   return (
@@ -175,13 +175,13 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({ onNavigate
             type="button"
             onClick={onNavigateHome}
             className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
-            title="Retour à l'accueil"
+            title={t('reset.backHome')}
           >
             <ArrowLeft className="w-4 h-4" />
           </button>
           <div>
-            <h1 className="text-lg font-black text-slate-950">Nouveau mot de passe</h1>
-            <p className="text-xs text-slate-500">Connexion sécurisée</p>
+            <h1 className="text-lg font-black text-slate-950">{t('reset.title')}</h1>
+            <p className="text-xs text-slate-500">{t('reset.subtitle')}</p>
           </div>
         </div>
 
@@ -190,7 +190,7 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({ onNavigate
           {status === 'checking' && (
             <div className="flex items-center gap-3 p-4 rounded-xl bg-slate-50 border border-slate-200 text-slate-600 text-sm">
               <Loader2 className="w-4 h-4 animate-spin text-amber-500 shrink-0" />
-              <span>Vérification de votre lien de réinitialisation…</span>
+              <span>{t('reset.checking')}</span>
             </div>
           )}
 
@@ -205,7 +205,7 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({ onNavigate
               <form onSubmit={handleResend} className="space-y-3">
                 <div className="space-y-1">
                   <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
-                    Adresse e-mail du compte
+                    {t('reset.emailLabel')}
                   </label>
                   <div className="relative">
                     <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
@@ -214,7 +214,7 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({ onNavigate
                       required
                       value={resendEmail}
                       onChange={(e) => setResendEmail(e.target.value)}
-                      placeholder="votre-adresse@domaine.fr"
+                      placeholder={t('reset.emailPlaceholder')}
                       className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
                     />
                   </div>
@@ -243,7 +243,7 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({ onNavigate
                     <Loader2 className="w-4 h-4 animate-spin text-slate-950" />
                   ) : (
                     <>
-                      <span>Recevoir un nouveau lien</span>
+                      <span>{t('reset.resend')}</span>
                       <ArrowRight className="w-4 h-4" />
                     </>
                   )}
@@ -257,10 +257,7 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({ onNavigate
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-600 text-xs flex items-start gap-2">
                 <SealIcon />
-                <span>
-                  Choisissez un nouveau mot de passe pour votre compte Matik. Il remplacera
-                  immédiatement l'ancien.
-                </span>
+                <span>{t('reset.intro')}</span>
               </div>
 
               {errorMessage && (
@@ -272,7 +269,7 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({ onNavigate
 
               <div className="space-y-1">
                 <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
-                  Nouveau mot de passe <span className="text-amber-500">*</span>
+                  {t('reset.newPassword')} <span className="text-amber-500">*</span>
                 </label>
                 <div className="relative">
                   <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
@@ -283,14 +280,14 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({ onNavigate
                     autoComplete="new-password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Minimum 6 caractères"
+                    placeholder={t('reset.passwordPlaceholder')}
                     className="w-full pl-10 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
                     className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
-                    title={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+                    title={showPassword ? t('reset.hidePassword') : t('reset.showPassword')}
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -299,7 +296,7 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({ onNavigate
 
               <div className="space-y-1">
                 <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
-                  Confirmer le mot de passe <span className="text-amber-500">*</span>
+                  {t('reset.confirmPassword')} <span className="text-amber-500">*</span>
                 </label>
                 <div className="relative">
                   <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
@@ -310,7 +307,7 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({ onNavigate
                     autoComplete="new-password"
                     value={passwordConfirm}
                     onChange={(e) => setPasswordConfirm(e.target.value)}
-                    placeholder="Répétez le mot de passe"
+                    placeholder={t('reset.confirmPlaceholder')}
                     className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
                   />
                 </div>
@@ -325,7 +322,7 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({ onNavigate
                   <Loader2 className="w-4 h-4 animate-spin text-slate-950" />
                 ) : (
                   <>
-                    <span>Enregistrer mon nouveau mot de passe</span>
+                    <span>{t('reset.save')}</span>
                     <KeyRound className="w-4 h-4" />
                   </>
                 )}
@@ -339,11 +336,8 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({ onNavigate
               <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm flex items-start gap-2.5">
                 <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5 text-emerald-600" />
                 <div className="space-y-1">
-                  <p className="font-bold">Mot de passe mis à jour</p>
-                  <p className="text-xs leading-relaxed">
-                    Votre nouveau mot de passe est actif. Vous êtes désormais connecté à votre
-                    compte Matik.
-                  </p>
+                  <p className="font-bold">{t('reset.savedTitle')}</p>
+                  <p className="text-xs leading-relaxed">{t('reset.savedText')}</p>
                 </div>
               </div>
 
@@ -352,7 +346,7 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({ onNavigate
                 onClick={onNavigateHome}
                 className="w-full py-3.5 px-4 rounded-xl text-xs font-black uppercase tracking-wider text-slate-950 bg-amber-400 hover:bg-amber-300 active:scale-98 transition-all shadow-md shadow-amber-400/20 cursor-pointer flex items-center justify-center gap-2"
               >
-                <span>Accéder à mon compte</span>
+                <span>{t('reset.goToAccount')}</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>
@@ -361,8 +355,7 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({ onNavigate
       </div>
 
       <p className="mt-5 text-[11px] text-slate-500 text-center max-w-sm leading-relaxed">
-        Si vous n'êtes pas à l'origine de cette demande, ignorez simplement l'e-mail reçu :
-        votre mot de passe actuel reste inchangé.
+        {t('reset.footer')}
       </p>
     </div>
   );

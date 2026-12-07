@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AlertCircle, Loader2, MessageSquare, Send } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import {
   BookingMessage,
   fetchBookingMessages,
@@ -19,9 +20,9 @@ export interface BookingMessagesProps {
 
 const MESSAGE_MAX_LENGTH = 2000;
 
-const formatDate = (value: string): string => {
+const formatDate = (value: string, locale: string): string => {
   try {
-    return new Date(value).toLocaleString('fr-FR', {
+    return new Date(value).toLocaleString(locale, {
       day: '2-digit',
       month: 'short',
       hour: '2-digit',
@@ -46,6 +47,9 @@ export const BookingMessages: React.FC<BookingMessagesProps> = ({
   currentUserRole,
   className = '',
 }) => {
+  const { t, i18n } = useTranslation('booking');
+  const dateLocale = i18n.language?.startsWith('en') ? 'en-GB' : 'fr-FR';
+
   const [messages, setMessages] = useState<BookingMessage[]>([]);
   const [draft, setDraft] = useState('');
   const [loading, setLoading] = useState(false);
@@ -67,7 +71,7 @@ export const BookingMessages: React.FC<BookingMessagesProps> = ({
       setMessages(result.messages);
       setError(null);
     } else {
-      setError(result.error || 'Impossible de charger la messagerie.');
+      setError(result.error || t('messages.errorLoad'));
     }
   }, [bookingId, enabled]);
 
@@ -112,17 +116,13 @@ export const BookingMessages: React.FC<BookingMessagesProps> = ({
     if (!mountedRef.current) return;
 
     if (!result.success) {
-      setError(result.error || "Le message n'a pas pu être envoyé.");
+      setError(result.error || t('messages.errorSend'));
       setSending(false);
       return;
     }
 
     setDraft('');
-    setNotice(
-      result.emailSent
-        ? 'Message envoyé. La contrepartie a reçu une notification par e-mail.'
-        : 'Message envoyé.'
-    );
+    setNotice(result.emailSent ? t('messages.noticeWithEmail') : t('messages.noticeSent'));
     setSending(false);
     await loadMessages();
   };
@@ -130,7 +130,7 @@ export const BookingMessages: React.FC<BookingMessagesProps> = ({
   const rawLabel = counterpartName?.trim() || '';
   const counterpartLabel = rawLabel
     ? resolvePublicDisplayName(rawLabel, rawLabel) || anonymizeFullName(rawLabel) || rawLabel
-    : (isTenant ? 'votre loueur' : 'votre locataire');
+    : (isTenant ? t('messages.counterpartLender') : t('messages.counterpartTenant'));
 
   return (
     <div className={`rounded-2xl border border-slate-200 bg-slate-50/60 ${className}`}>
@@ -140,10 +140,10 @@ export const BookingMessages: React.FC<BookingMessagesProps> = ({
         </div>
         <div className="min-w-0">
           <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-800">
-            Messagerie sécurisée
+            {t('messages.title')}
           </h4>
           <p className="text-[11px] text-slate-500 leading-snug">
-            Échangez avec {counterpartLabel}. Chaque message envoie une notification par e-mail.
+            {t('messages.intro', { name: counterpartLabel })}
           </p>
         </div>
       </div>
@@ -152,11 +152,11 @@ export const BookingMessages: React.FC<BookingMessagesProps> = ({
         {loading && messages.length === 0 ? (
           <div className="flex items-center justify-center py-4 text-xs text-slate-500 gap-2">
             <Loader2 className="w-4 h-4 animate-spin" />
-            <span>Chargement des messages…</span>
+            <span>{t('messages.loading')}</span>
           </div>
         ) : messages.length === 0 ? (
           <p className="text-xs text-slate-500 italic text-center py-3">
-            Aucun message pour le moment. Convenez ici de l&apos;heure et du lieu de remise.
+            {t('messages.empty')}
           </p>
         ) : (
           <ul className="space-y-2 max-h-64 overflow-y-auto pr-1">
@@ -180,7 +180,8 @@ export const BookingMessages: React.FC<BookingMessagesProps> = ({
                         isMine ? 'text-slate-300' : 'text-slate-400'
                       }`}
                     >
-                      {isMine ? 'Vous' : counterpartLabel} · {formatDate(message.createdAt)}
+                      {isMine ? t('messages.you') : counterpartLabel} ·{' '}
+                      {formatDate(message.createdAt, dateLocale)}
                     </span>
                   </div>
                 </li>
@@ -208,7 +209,7 @@ export const BookingMessages: React.FC<BookingMessagesProps> = ({
             onChange={(event) => setDraft(event.target.value)}
             maxLength={MESSAGE_MAX_LENGTH}
             rows={2}
-            placeholder="Écrivez votre message…"
+            placeholder={t('messages.placeholder')}
             className="w-full resize-none rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition-colors"
           />
           <div className="flex items-center justify-between gap-2">
@@ -225,7 +226,7 @@ export const BookingMessages: React.FC<BookingMessagesProps> = ({
               ) : (
                 <Send className="w-3.5 h-3.5" />
               )}
-              <span>{sending ? 'Envoi…' : 'Envoyer'}</span>
+              <span>{sending ? t('messages.sending') : t('messages.send')}</span>
             </button>
           </div>
         </form>

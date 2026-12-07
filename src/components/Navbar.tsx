@@ -84,12 +84,12 @@ export const Navbar: React.FC<NavbarProps> = ({
     }
     if (currentUser.role === 'loueur_particulier') {
       const parts = [currentUser.prenom, currentUser.nom].filter(Boolean).join(' ').trim();
-      return anonymizeFullName(parts || currentUser.name) || 'Mon Compte';
+      return anonymizeFullName(parts || currentUser.name) || t('nav.myAccount');
     }
     const clientParts = [currentUser.prenom, currentUser.nom].filter(Boolean).join(' ').trim();
     return (
       anonymizeFullName(clientParts || currentUser.name) ||
-      'Mon Compte'
+      t('nav.myAccount')
     );
   })();
 
@@ -148,7 +148,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               type="button"
               onClick={onOpenAddEquipment}
               className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-slate-800 hover:text-slate-950 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition-all cursor-pointer whitespace-nowrap shrink-0 group"
-              title="Ajouter un article ou équipement à la location"
+              title={t('nav.addListingTitle')}
             >
               <Plus className="w-3.5 h-3.5 text-amber-600 group-hover:scale-110 transition-transform stroke-[2.5]" />
               <span className="hidden md:inline">{t('nav.listItem')}</span>
@@ -170,7 +170,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 className="w-auto inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-800 transition-colors cursor-pointer shrink-0"
                 aria-expanded={userMenuOpen}
                 aria-haspopup="true"
-                title="Menu du compte utilisateur"
+                title={t('nav.accountMenu')}
               >
                 {currentUser.role === 'loueur_pro' ? (
                   <Building2 className="w-3.5 h-3.5 text-amber-600 shrink-0" />
@@ -199,16 +199,16 @@ export const Navbar: React.FC<NavbarProps> = ({
                       </span>
                       <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 border border-amber-200 uppercase shrink-0">
                         {currentUser.role === 'loueur_pro'
-                          ? 'Pro'
+                          ? t('nav.rolePro')
                           : currentUser.role === 'loueur_particulier'
-                          ? 'Particulier'
-                          : 'Client'}
+                          ? t('nav.roleIndividual')
+                          : t('nav.roleClient')}
                       </span>
                     </div>
                     {currentUser.email && (
-                      <div className="text-[11px] text-slate-400 truncate flex items-center gap-1.5" title="Email de compte protégé">
+                      <div className="text-[11px] text-slate-400 truncate flex items-center gap-1.5" title={t('nav.accountEmail')}>
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
-                        <span>Compte : {maskEmail(currentUser.email)}</span>
+                        <span>{t('nav.account')} : {maskEmail(currentUser.email)}</span>
                       </div>
                     )}
                   </div>
@@ -275,7 +275,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             className="p-2 lg:hidden rounded-lg bg-slate-100 border border-slate-200 text-slate-700 hover:text-slate-950 cursor-pointer shrink-0"
-            aria-label="Menu de navigation"
+            aria-label={t('nav.menu')}
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -325,7 +325,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg text-xs font-bold text-slate-950 bg-amber-400 hover:bg-amber-300 transition-colors shadow-xs"
               >
                 <Plus className="w-4 h-4 stroke-[2.5]" />
-                <span>+ Déposer une annonce</span>
+                <span>{t('nav.addListingShort')}</span>
               </button>
             </div>
           )}
@@ -347,16 +347,16 @@ export const Navbar: React.FC<NavbarProps> = ({
                   </div>
                   <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 border border-amber-200 uppercase shrink-0">
                     {currentUser.role === 'loueur_pro'
-                      ? 'Loueur Pro'
+                      ? t('nav.roleLenderPro')
                       : currentUser.role === 'loueur_particulier'
-                      ? 'Particulier'
-                      : 'Client'}
+                      ? t('nav.roleIndividual')
+                      : t('nav.roleClient')}
                   </span>
                 </div>
                 {currentUser.email && (
-                  <div className="text-[11px] text-slate-400 truncate flex items-center gap-1.5" title="Email de compte protégé">
+                  <div className="text-[11px] text-slate-400 truncate flex items-center gap-1.5" title={t('nav.accountEmail')}>
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
-                    <span>Compte : {maskEmail(currentUser.email)}</span>
+                    <span>{t('nav.account')} : {maskEmail(currentUser.email)}</span>
                   </div>
                 )}
                 <button
@@ -368,7 +368,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   className="w-full py-2 px-3 rounded-lg text-xs font-extrabold text-slate-950 bg-amber-400 hover:bg-amber-300 transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-2xs mt-1"
                 >
                   <Layers className="w-3.5 h-3.5 text-slate-950" />
-                  <span>Accéder à Mes Annonces</span>
+                  <span>{t('nav.accessMyListings')}</span>
                 </button>
                 <button
                   type="button"
@@ -379,7 +379,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   className="w-full py-2 px-3 rounded-lg text-xs font-bold text-red-600 hover:text-red-700 bg-red-50 hover:bg-red-100/80 border border-red-200 transition-colors flex items-center justify-center gap-2 cursor-pointer mt-1"
                 >
                   <LogOut className="w-3.5 h-3.5" />
-                  <span>Déconnexion (changer de compte)</span>
+                  <span>{t('nav.logoutChange')}</span>
                 </button>
               </div>
             ) : (
@@ -392,7 +392,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg text-xs font-bold text-slate-800 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition-colors"
               >
                 <Building2 className="w-3.5 h-3.5 text-amber-600" />
-                <span>Connexion / Inscription</span>
+                <span>{t('nav.loginSignupLong')}</span>
               </button>
             )}
           </div>
@@ -413,7 +413,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             >
               <div className="flex items-center gap-2">
                 <Smartphone className="w-4 h-4 text-amber-600" />
-                <span>Télécharger l&apos;application Matik</span>
+                <span>{t('nav.downloadApp')}</span>
               </div>
               <span className="text-[10px] uppercase font-bold text-amber-700 bg-amber-200/60 px-1.5 py-0.5 rounded">
                 App

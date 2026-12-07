@@ -1,30 +1,33 @@
 import React from 'react';
 import { Search, FileCheck2, CreditCard, Wrench, Shield, ArrowRight } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 export const HowItWorks: React.FC<{ onStartBooking: () => void }> = ({ onStartBooking }) => {
+  const { t } = useTranslation('landing');
+
   const steps = [
     {
       num: '01',
-      title: 'Sélectionnez votre matériel',
-      desc: 'Parcourez notre catalogue d’équipements professionnels BTP, découpe, béton et outillage lourd disponibles.',
+      title: t('how.step1Title'),
+      desc: t('how.step1Desc'),
       icon: Search,
     },
     {
       num: '02',
-      title: 'Contrat numérique horodaté',
-      desc: 'Renseignez vos dates et coordonnées. Notre plateforme génère instantanément un contrat de location numérique, horodaté avec votre réservation.',
+      title: t('how.step2Title'),
+      desc: t('how.step2Desc'),
       icon: FileCheck2,
     },
     {
       num: '03',
-      title: 'Empreinte Stripe sans débit',
-      desc: 'Une empreinte de caution fixée selon le matériel est réservée via Stripe. Aucun montant n\'est débité de votre compte.',
+      title: t('how.step3Title'),
+      desc: t('how.step3Desc'),
       icon: CreditCard,
     },
     {
       num: '04',
-      title: 'Retrait chez le loueur',
-      desc: 'Récupérez l’équipement auprès de votre loueur partenaire ou au dépôt le plus proche, après l’état des lieux de départ.',
+      title: t('how.step4Title'),
+      desc: t('how.step4Desc'),
       icon: Wrench,
     },
   ];
@@ -34,13 +37,13 @@ export const HowItWorks: React.FC<{ onStartBooking: () => void }> = ({ onStartBo
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl space-y-2 mb-12">
           <div className="text-xs font-bold text-amber-700 tracking-wider uppercase">
-            Processus Simplifié
+            {t('how.kicker')}
           </div>
           <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-950 tracking-tight">
-            Comment fonctionne la location en 3 clics
+            {t('how.title')}
           </h2>
           <p className="text-sm text-slate-600">
-            Une expérience fluide sans bureaucratie pour les professionnels du bâtiment et les particuliers exigeants.
+            {t('how.subtitle')}
           </p>
         </div>
 
@@ -64,7 +67,7 @@ export const HowItWorks: React.FC<{ onStartBooking: () => void }> = ({ onStartBo
                 </div>
 
                 <div className="pt-4 border-t border-slate-100 flex items-center gap-1.5 text-[11px] text-slate-500 font-medium">
-                  <span>Temps estimé : ~30 secondes</span>
+                  <span>{t('how.estimate')}</span>
                 </div>
               </div>
             );
@@ -74,9 +77,9 @@ export const HowItWorks: React.FC<{ onStartBooking: () => void }> = ({ onStartBo
         {/* Feature highlight banner */}
         <div className="mt-12 p-6 sm:p-8 rounded-2xl bg-gradient-to-r from-slate-900 to-slate-800 text-white border border-slate-800 flex flex-col md:flex-row items-center justify-between gap-6 shadow-lg">
           <div className="space-y-2 text-center md:text-left">
-            <h4 className="text-lg font-bold text-white">Besoin d'un équipement spécifique ou pour une longue durée ?</h4>
+            <h4 className="text-lg font-bold text-white">{t('how.bannerTitle')}</h4>
             <p className="text-xs sm:text-sm text-slate-300 max-w-xl">
-              Nos artisans et partenaires disposent de parcs complets (mini-pelles, nacelles, compresseurs industriels, matériel cinéma).
+              {t('how.bannerText')}
             </p>
           </div>
           <button
@@ -84,7 +87,7 @@ export const HowItWorks: React.FC<{ onStartBooking: () => void }> = ({ onStartBo
             onClick={onStartBooking}
             className="px-6 py-3 rounded-xl text-xs font-bold uppercase tracking-wider text-slate-950 bg-amber-400 hover:bg-amber-300 transition-all shrink-0 cursor-pointer shadow-md shadow-amber-400/20"
           >
-            Lancer une réservation
+            {t('how.bannerCta')}
           </button>
         </div>
       </div>

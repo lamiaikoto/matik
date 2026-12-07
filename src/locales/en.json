@@ -19,7 +19,18 @@
     "downloadApp": "Download the Matik app",
     "language": "Language",
     "currency": "Currency",
-    "settings": "Preferences"
+    "settings": "Preferences",
+    "menu": "Navigation menu",
+    "accountMenu": "User account menu",
+    "account": "Account",
+    "accountEmail": "Protected account email",
+    "addListingTitle": "Add an item or piece of equipment for rent",
+    "addListingShort": "+ Post a listing",
+    "rolePro": "Pro",
+    "roleIndividual": "Individual",
+    "roleClient": "Client",
+    "roleLenderPro": "Pro lender",
+    "myAccount": "My account"
   },
   "hero": {
     "title": "Equipment rental between individuals and professionals",

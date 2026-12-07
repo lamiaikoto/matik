@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Equipment, LoueurProProfile, LoueurParticulierProfile, ClientProfile, CurrentUser, BookingRecord } from '../types';
+import { PrivacySettings } from './PrivacySettings';
 import { CounterpartContactCard } from './CounterpartContactCard';
 import { BookingMessages } from './BookingMessages';
 import type { VideoInspectionCategory, VideoInspectionPrefill } from '../lib/videoInspectionService';
@@ -1116,6 +1117,8 @@ export const LoueurDashboard: React.FC<LoueurDashboardProps> = ({
             </div>
           </div>
         )}
+
+        <PrivacySettings />
 
         {/* Loueur KPI Cards */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">

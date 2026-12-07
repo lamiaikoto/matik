@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Equipment, BookingRecord } from '../types';
 import {
   Check,
@@ -52,6 +53,19 @@ export const Catalog: React.FC<CatalogProps> = ({
   onViewDetails,
 }) => {
   const [ratingSummaries, setRatingSummaries] = useState<Record<string, RatingSummary>>({});
+  const { t } = useTranslation('catalog');
+
+  // Les libellés d'état viennent de utils/availability (français, partagé avec
+  // d'autres écrans) : on les traduit ici à l'affichage, sans toucher la logique.
+  const translateBadge = (label: string): string => {
+    const keys: Record<string, string> = {
+      Disponible: 'availability.available',
+      Loué: 'availability.rented',
+      Indisponible: 'availability.unavailable',
+      'Annonce suspendue': 'availability.suspended',
+    };
+    return keys[label] ? t(keys[label]) : label;
+  };
 
   // Avis publics + temps réel : la note affichée est toujours la moyenne réelle.
   // Aucun avis ⇒ « Nouveau » (jamais de 4,9/5 ou 5/5 fabriqué).
@@ -162,13 +176,13 @@ export const Catalog: React.FC<CatalogProps> = ({
           <div className="space-y-2">
             <div className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-amber-700 tracking-wider uppercase">
               <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-              <span>Plateforme Universelle · Tout se loue sans limite</span>
+              <span>{t('header.badge')}</span>
             </div>
             <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-950 tracking-tight">
-              Tout se loue sur Matik
+              {t('header.title')}
             </h2>
             <p className="text-sm text-slate-600 max-w-xl">
-              BTP, Jardin, High-Tech, Maison, Événementiel, Bébés, Mode, Véhicules ou objets insolites. Louez ou proposez n'importe quel équipement en toute sécurité avec caution Stripe.
+              {t('header.subtitle')}
             </p>
           </div>
 
@@ -178,10 +192,10 @@ export const Catalog: React.FC<CatalogProps> = ({
               type="button"
               onClick={onAddNewEquipment}
               className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider text-slate-950 bg-amber-400 hover:bg-amber-300 active:scale-98 transition-all shadow-sm shadow-amber-400/25 whitespace-nowrap cursor-pointer shrink-0"
-              title="Ajouter un équipement avec son montant de caution obligatoire"
+              title={t('header.addTitle')}
             >
               <Plus className="w-4 h-4 stroke-[2.5]" />
-              <span>+ Déposer une annonce</span>
+              <span>{t('header.addListing')}</span>
             </button>
           </div>
         </div>
@@ -231,7 +245,7 @@ export const Catalog: React.FC<CatalogProps> = ({
           <div className="mt-4 flex items-center gap-2 text-xs text-slate-500">
             <span className="inline-flex items-center gap-1 text-[11px] text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
               <RefreshCw className="w-3 h-3 animate-spin text-amber-600" />
-              <span>Synchronisation...</span>
+              <span>{t('sync.loading')}</span>
             </span>
           </div>
         )}
@@ -247,13 +261,13 @@ export const Catalog: React.FC<CatalogProps> = ({
             <div className="space-y-2">
               <h3 className="text-xl font-bold text-slate-950">
                 {activeEquipments.length === 0
-                  ? 'Aucun équipement disponible pour le moment. Soyez le premier à déposer une annonce !'
-                  : 'Aucun équipement ne correspond à vos filtres.'}
+                  ? t('empty.noEquipmentTitle')
+                  : t('empty.noMatchTitle')}
               </h3>
               <p className="text-sm text-slate-600 leading-relaxed max-w-md mx-auto">
                 {activeEquipments.length === 0
-                  ? 'Rentabilisez le matériel qui dort chez vous ou à l\'atelier avec contrat numérique et empreinte de caution Stripe.'
-                  : 'Élargissez votre recherche (mot-clé, région ou ville/code postal) ou réinitialisez les filtres pour retrouver toutes les annonces.'}
+                  ? t('empty.noEquipmentText')
+                  : t('empty.noMatchText')}
               </p>
             </div>
             <div className="pt-2">
@@ -264,7 +278,7 @@ export const Catalog: React.FC<CatalogProps> = ({
                   className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-xs font-bold uppercase tracking-wider text-slate-950 bg-amber-400 hover:bg-amber-300 active:scale-98 transition-all shadow-md shadow-amber-400/25 cursor-pointer"
                 >
                   <Plus className="w-4 h-4 stroke-[2.5]" />
-                  <span>Déposer une annonce</span>
+                  <span>{t('empty.addListing')}</span>
                 </button>
               ) : (
                 <button
@@ -273,7 +287,7 @@ export const Catalog: React.FC<CatalogProps> = ({
                   className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-xs font-bold uppercase tracking-wider text-white bg-slate-900 hover:bg-slate-800 active:scale-98 transition-all shadow-md cursor-pointer"
                 >
                   <RotateCcw className="w-4 h-4 stroke-[2.5]" />
-                  <span>Réinitialiser les filtres</span>
+                  <span>{t('empty.resetFilters')}</span>
                 </button>
               )}
             </div>
@@ -329,7 +343,7 @@ export const Catalog: React.FC<CatalogProps> = ({
                           }`}
                         >
                           <ShieldCheck className="w-3.5 h-3.5" />
-                          <span>{isParticulier ? 'Particulier Vérifié' : 'Pro Vérifié'}</span>
+                          <span>{isParticulier ? t('card.privateVerified') : t('card.proVerified')}</span>
                         </span>
                       </div>
 
@@ -341,17 +355,21 @@ export const Catalog: React.FC<CatalogProps> = ({
                             title={`Équipement loué jusqu'au ${availability.formattedEndDate}`}
                           >
                             <span className="w-2 h-2 rounded-full bg-white animate-ping" />
-                            <span>Loué {availability.formattedEndDate ? `· Jusqu'au ${availability.formattedEndDate}` : ''}</span>
+                            <span>
+                              {availability.formattedEndDate
+                                ? t('card.rentedUntil', { date: availability.formattedEndDate })
+                                : t('card.rented')}
+                            </span>
                           </span>
                         ) : !availability.isAvailable ? (
                           <span className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800/90 backdrop-blur-md text-slate-200 border border-slate-700 shadow-xs flex items-center gap-1.5">
                             <span className="w-1.5 h-1.5 rounded-full bg-slate-400" />
-                            <span>{availability.badge.label}</span>
+                            <span>{translateBadge(availability.badge.label)}</span>
                           </span>
                         ) : (
                           <span className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white/95 backdrop-blur-md text-emerald-700 border border-emerald-200/80 shadow-xs flex items-center gap-1.5">
                             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                            <span>Disponible</span>
+                            <span>{t('availability.available')}</span>
                           </span>
                         )}
                       </div>
@@ -360,7 +378,7 @@ export const Catalog: React.FC<CatalogProps> = ({
                       {onViewDetails && (
                         <div className="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg text-[10px] font-bold bg-slate-950/80 text-white backdrop-blur-md border border-slate-700/80 shadow-xs flex items-center gap-1 z-10">
                           <Eye className="w-3 h-3 text-amber-400" />
-                          <span>Fiche & Avis</span>
+                          <span>{t('card.sheetAndReviews')}</span>
                         </div>
                       )}
                     </div>
@@ -404,7 +422,7 @@ export const Catalog: React.FC<CatalogProps> = ({
                       {/* Nom affiché public du loueur (aucun e-mail, aucun état civil complet non consenti) */}
                       <div className="flex items-center gap-1.5 text-xs text-slate-600">
                         <User className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                        <span className="text-slate-500 text-[11px]">Loueur :</span>
+                        <span className="text-slate-500 text-[11px]">{t('card.lenderLabel')}</span>
                         <span className="font-semibold text-slate-800 truncate text-[11px]" title={publicOwnerName}>
                           {publicOwnerName}
                         </span>
@@ -452,19 +470,19 @@ export const Catalog: React.FC<CatalogProps> = ({
                               <span className="text-slate-400 font-normal">/5</span>
                             </>
                           ) : (
-                            <span className="text-slate-500">Nouveau</span>
+                            <span className="text-slate-500">{t('card.new')}</span>
                           )}
                         </div>
                         <div className="flex items-center gap-1 text-emerald-700 font-bold text-[10px]">
                           <ShieldCheck className={`w-3 h-3 ${reviewCount > 0 ? 'text-emerald-600' : 'text-slate-300'}`} />
                           <span>
                             {reviewCount > 0
-                              ? `${reviewCount} avis vérifié${reviewCount > 1 ? 's' : ''}`
-                              : 'Aucun avis'}
+                              ? t('card.reviewCount', { count: reviewCount })
+                              : t('card.noReview')}
                           </span>
                         </div>
                         <span className="text-[10px] text-amber-700 font-semibold underline">
-                          Lire avis
+                          {t('card.readReviews')}
                         </span>
                       </button>
                     </div>
@@ -476,13 +494,13 @@ export const Catalog: React.FC<CatalogProps> = ({
                     <div className="pt-3 border-t border-slate-100 flex items-end justify-between gap-2">
                       <div>
                         <span className="text-[11px] font-medium text-slate-500 block uppercase tracking-wider">
-                          Tarif location
+                          {t('card.rateLabel')}
                         </span>
                         <div className="flex items-baseline gap-1">
                           <span className="text-2xl font-black text-slate-950 tabular-nums">
                             {item.dailyRate} €
                           </span>
-                          <span className="text-xs text-slate-500 font-medium">/ jour</span>
+                          <span className="text-xs text-slate-500 font-medium">{t('card.perDay')}</span>
                         </div>
                       </div>
 
@@ -490,10 +508,10 @@ export const Catalog: React.FC<CatalogProps> = ({
                       <div className="text-right">
                         <div className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-900 bg-amber-50 border border-amber-200/90 px-2.5 py-1 rounded-lg">
                           <ShieldCheck className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-                          <span>Caution Stripe : {item.depositAmount} €</span>
+                          <span>{t('card.deposit', { amount: item.depositAmount })}</span>
                         </div>
                         <span className="text-[10px] text-slate-500 block mt-0.5 font-medium">
-                          Empreinte sans débit
+                          {t('card.depositNote')}
                         </span>
                       </div>
                     </div>
@@ -508,7 +526,11 @@ export const Catalog: React.FC<CatalogProps> = ({
                           title={`Équipement actuellement en cours de location jusqu'au ${availability.formattedEndDate}`}
                         >
                           <Lock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                          <span className="truncate">Loué {availability.formattedEndDate ? `· Retour ${availability.formattedEndDate}` : ''}</span>
+                          <span className="truncate">
+                            {availability.formattedEndDate
+                              ? t('card.rentedReturn', { date: availability.formattedEndDate })
+                              : t('card.rented')}
+                          </span>
                         </button>
                       ) : !availability.isAvailable ? (
                         <button
@@ -532,11 +554,11 @@ export const Catalog: React.FC<CatalogProps> = ({
                           {isSelected ? (
                             <>
                               <Check className="w-4 h-4 stroke-[3]" />
-                              <span>Sélectionné · Remplir formulaire</span>
+                              <span>{t('card.selected')}</span>
                             </>
                           ) : (
                             <>
-                              <span>Réserver cet équipement</span>
+                              <span>{t('card.book')}</span>
                               <ArrowRight className="w-3.5 h-3.5 stroke-[2.5]" />
                             </>
                           )}
@@ -549,7 +571,7 @@ export const Catalog: React.FC<CatalogProps> = ({
                           type="button"
                           onClick={() => onViewDetails(item, 'avis')}
                           className="p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-amber-50 hover:border-amber-300 text-slate-700 hover:text-amber-900 transition-colors cursor-pointer shrink-0"
-                          title="Consulter les avis vérifiés et déposer un avis après location"
+                          title={t('card.reviewsTitle')}
                         >
                           <MessageSquare className="w-4 h-4 text-amber-600" />
                         </button>
@@ -560,7 +582,7 @@ export const Catalog: React.FC<CatalogProps> = ({
                           type="button"
                           onClick={() => onOpenPassportModal(item)}
                           className="p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 hover:text-slate-950 transition-colors cursor-pointer shrink-0"
-                          title="Voir le Passeport QR Code & état des lieux"
+                          title={t('card.passportTitle')}
                         >
                           <QrCode className="w-4 h-4 text-slate-700" />
                         </button>

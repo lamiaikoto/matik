@@ -20,6 +20,7 @@ import {
 } from '../lib/reviewService';
 import { supabase } from '../lib/supabase';
 import { buildPublicDisplayNameSuggestion } from '../lib/publicIdentity';
+import { useTranslation } from 'react-i18next';
 
 interface ReviewSystemProps {
   equipmentId: string;
@@ -34,6 +35,7 @@ export const ReviewSystem: React.FC<ReviewSystemProps> = ({
   currentUser,
   onReviewAdded,
 }) => {
+  const { t } = useTranslation('catalog');
   const [reviews, setReviews] = useState<EquipmentReview[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
@@ -154,7 +156,7 @@ export const ReviewSystem: React.FC<ReviewSystemProps> = ({
     setFormError(null);
 
     if (!isAuthenticated) {
-      setFormError('Connectez-vous pour publier un avis sur une location terminée.');
+      setFormError(t('review.errorLogin'));
       return;
     }
 
@@ -162,9 +164,7 @@ export const ReviewSystem: React.FC<ReviewSystemProps> = ({
       reviewableBookings.find((booking) => booking.id === selectedBookingId) || reviewableBookings[0];
 
     if (!targetBooking) {
-      setFormError(
-        "Vous pourrez déposer un avis après avoir loué cet équipement et une fois la location terminée (statut « restitué »)."
-      );
+      setFormError(t('review.errorNoBooking'));
       return;
     }
 
@@ -186,7 +186,7 @@ export const ReviewSystem: React.FC<ReviewSystemProps> = ({
     setIsSubmitting(false);
 
     if (!result.success || !result.review) {
-      setFormError(result.error || "Impossible de publier l'avis pour le moment.");
+      setFormError(result.error || t('review.errorSubmit'));
       return;
     }
 
@@ -200,11 +200,11 @@ export const ReviewSystem: React.FC<ReviewSystemProps> = ({
 
   const starLabels = [
     '',
-    'Décevant · Problèmes constatés',
-    'Passable · Peut mieux faire',
-    'Correct · Conforme aux attentes',
-    'Très bon · Recommandé',
-    'Excellent · Matériel impeccable & loueur au top',
+    t('review.star1'),
+    t('review.star2'),
+    t('review.star3'),
+    t('review.star4'),
+    t('review.star5'),
   ];
 
   return (
@@ -214,10 +214,10 @@ export const ReviewSystem: React.FC<ReviewSystemProps> = ({
         <div className="p-4 rounded-2xl bg-emerald-500 text-white shadow-lg flex items-center justify-between gap-3 animate-in fade-in slide-in-from-top-2 duration-200">
           <div className="flex items-center gap-2.5 text-xs sm:text-sm font-bold">
             <CheckCircle2 className="w-5 h-5 text-white shrink-0" />
-            <span>Merci pour votre retour ! Votre avis a été enregistré.</span>
+            <span>{t('review.toastTitle')}</span>
           </div>
           <span className="text-[10px] uppercase tracking-wider bg-emerald-600 px-2 py-0.5 rounded-md font-bold">
-            Publié
+            {t('review.toastBadge')}
           </span>
         </div>
       )}
@@ -227,18 +227,18 @@ export const ReviewSystem: React.FC<ReviewSystemProps> = ({
         {/* Left: Overall Score (4 cols) */}
         <div className="md:col-span-5 flex flex-col items-center md:items-start text-center md:text-left space-y-2 border-b md:border-b-0 md:border-r border-slate-200 pb-6 md:pb-0 md:pr-6">
           <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-            Avis Locataires & Restitution
+            {t('review.eyebrow')}
           </span>
 
           {isLoading ? (
             <div className="flex items-center gap-2 py-2 text-slate-500">
               <Loader2 className="w-5 h-5 animate-spin" />
-              <span className="text-xs font-semibold">Chargement des avis…</span>
+              <span className="text-xs font-semibold">{t('review.loading')}</span>
             </div>
           ) : summary.average === null ? (
             <div className="flex items-baseline gap-2">
-              <span className="text-3xl sm:text-4xl font-black text-slate-950">Nouveau</span>
-              <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Aucun avis</span>
+              <span className="text-3xl sm:text-4xl font-black text-slate-950">{t('review.new')}</span>
+              <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">{t('review.noReview')}</span>
             </div>
           ) : (
             <div className="flex items-baseline gap-2">
@@ -264,18 +264,15 @@ export const ReviewSystem: React.FC<ReviewSystemProps> = ({
 
           <p className="text-xs text-slate-600 font-medium">
             {summary.count > 0 ? (
-              <>
-                Basé sur <strong className="text-slate-900 font-bold">{summary.count} avis vérifiés</strong> après
-                restitution de matériel
-              </>
+              t('review.basedOn', { count: summary.count })
             ) : (
-              <span>Nouveau matériel · Aucun avis pour l'instant</span>
+              <span>{t('review.newEquipment')}</span>
             )}
           </p>
 
           <div className="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-800 bg-emerald-100/70 border border-emerald-300 px-2.5 py-1 rounded-full mt-2">
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-            <span>Avis publiés uniquement après location terminée</span>
+            <span>{t('review.verifiedOnly')}</span>
           </div>
         </div>
 
@@ -319,7 +316,7 @@ export const ReviewSystem: React.FC<ReviewSystemProps> = ({
                 onClick={() => setFilterRating('all')}
                 className="text-[11px] text-amber-700 hover:text-amber-800 font-bold underline cursor-pointer"
               >
-                Afficher tous les avis ({reviews.length})
+                {t('review.showAll', { total: reviews.length })}
               </button>
             </div>
           )}
@@ -332,15 +329,15 @@ export const ReviewSystem: React.FC<ReviewSystemProps> = ({
           <div>
             <h3 className="text-lg font-extrabold text-slate-950 flex items-center gap-2">
               <MessageSquare className="w-5 h-5 text-amber-600" />
-              <span>Laisser un avis après location</span>
+              <span>{t('review.leaveTitle')}</span>
             </h3>
             <p className="text-xs text-slate-500">
-              Partagez votre expérience sur <strong>{equipmentName}</strong> pour aider la communauté Matik.
+              {t('review.leaveSubtitle', { name: equipmentName })}
             </p>
           </div>
           <span className="text-[11px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full shrink-0 flex items-center gap-1.5">
             <Lock className="w-3 h-3 text-emerald-600" />
-            <span>Avis Locataire Vérifié</span>
+            <span>{t('review.verifiedBadge')}</span>
           </span>
         </div>
 
@@ -349,12 +346,12 @@ export const ReviewSystem: React.FC<ReviewSystemProps> = ({
             <Lock className="w-5 h-5 text-slate-400 shrink-0 mt-0.5" />
             <div className="space-y-1">
               <p className="text-sm font-bold text-slate-900">
-                {isAuthenticated ? 'Aucune location terminée à évaluer' : 'Connectez-vous pour laisser un avis'}
+                {isAuthenticated ? t('review.noCompleted') : t('review.loginToReview')}
               </p>
               <p className="text-xs text-slate-600 leading-relaxed">
                 {isAuthenticated
-                  ? "Seul un locataire ayant réellement loué cet équipement, avec une location au statut « restitué », peut publier un avis. Chaque location ne peut donner lieu qu'à un seul avis."
-                  : "Les avis Matik sont vérifiés : ils ne peuvent être déposés qu'après une location terminée. Connectez-vous avec le compte utilisé pour réserver."}
+                  ? t('review.noCompletedText')
+                  : t('review.loginText')}
               </p>
             </div>
           </div>
@@ -363,7 +360,7 @@ export const ReviewSystem: React.FC<ReviewSystemProps> = ({
             {/* Booking selector (une seule location terminée par avis) */}
             <div className="space-y-1.5">
               <label className="text-xs font-bold text-slate-800 uppercase tracking-wider block">
-                0. Location concernée *
+                {t('review.stepBooking')}
               </label>
               <select
                 value={selectedBookingId}
@@ -372,7 +369,7 @@ export const ReviewSystem: React.FC<ReviewSystemProps> = ({
               >
                 {reviewableBookings.map((booking) => (
                   <option key={booking.id} value={booking.id}>
-                    {booking.id} · du {booking.startDate} au {booking.endDate}
+                    {t('review.bookingOption', { id: booking.id, start: booking.startDate, end: booking.endDate })}
                   </option>
                 ))}
               </select>
@@ -381,7 +378,7 @@ export const ReviewSystem: React.FC<ReviewSystemProps> = ({
             {/* Rating Stars Selector */}
             <div className="space-y-1.5">
               <label className="text-xs font-bold text-slate-800 uppercase tracking-wider block">
-                1. Votre note globale (de 1 à 5 étoiles) *
+                {t('review.stepRating')}
               </label>
               <div className="flex flex-wrap items-center gap-3">
                 <div className="flex items-center gap-1.5 p-2 bg-slate-50 rounded-2xl border border-slate-200">
@@ -395,7 +392,7 @@ export const ReviewSystem: React.FC<ReviewSystemProps> = ({
                         onMouseLeave={() => setHoverRating(0)}
                         onClick={() => setRating(star)}
                         className="p-1 rounded-lg transition-transform hover:scale-110 cursor-pointer focus:outline-none"
-                        aria-label={`Noter ${star} sur 5`}
+                        aria-label={t('review.rateAria', { star })}
                       >
                         <Star
                           className={`w-7 h-7 sm:w-8 sm:h-8 transition-colors ${
@@ -420,7 +417,7 @@ export const ReviewSystem: React.FC<ReviewSystemProps> = ({
               {/* Author Name */}
               <div className="space-y-1.5">
                 <label className="text-xs font-bold text-slate-800 uppercase tracking-wider block">
-                  Votre nom ou prénom *
+                  {t('review.authorNameLabel')}
                 </label>
                 <div className="relative">
                   <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
@@ -429,7 +426,7 @@ export const ReviewSystem: React.FC<ReviewSystemProps> = ({
                     required
                     value={authorName}
                     onChange={(e) => setAuthorName(e.target.value)}
-                    placeholder="Ex: Maxime R. ou Thomas"
+                    placeholder={t('review.authorNamePlaceholder')}
                     className="w-full h-12 pl-10 pr-4 text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-amber-500 text-slate-900"
                   />
                 </div>
@@ -438,7 +435,7 @@ export const ReviewSystem: React.FC<ReviewSystemProps> = ({
               {/* Rental Duration Context */}
               <div className="space-y-1.5">
                 <label className="text-xs font-bold text-slate-800 uppercase tracking-wider block">
-                  Durée de la location
+                  {t('review.durationLabel')}
                 </label>
                 <div className="relative">
                   <Clock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
@@ -447,10 +444,10 @@ export const ReviewSystem: React.FC<ReviewSystemProps> = ({
                     onChange={(e) => setRentalDuration(e.target.value)}
                     className="w-full h-12 pl-10 pr-4 text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-amber-500 text-slate-900"
                   >
-                    <option value="Location 1 journée">Location 1 journée</option>
-                    <option value="Location week-end (2-3 jours)">Location week-end (2-3 jours)</option>
-                    <option value="Location 1 semaine">Location 1 semaine</option>
-                    <option value="Location longue durée (15+ jours)">Location longue durée (15+ jours)</option>
+                    <option value="Location 1 journée">{t('review.durationDay')}</option>
+                    <option value="Location week-end (2-3 jours)">{t('review.durationWeekend')}</option>
+                    <option value="Location 1 semaine">{t('review.durationWeek')}</option>
+                    <option value="Location longue durée (15+ jours)">{t('review.durationLong')}</option>
                   </select>
                 </div>
               </div>
@@ -459,14 +456,14 @@ export const ReviewSystem: React.FC<ReviewSystemProps> = ({
             {/* Comment Textarea */}
             <div className="space-y-1.5">
               <label className="text-xs font-bold text-slate-800 uppercase tracking-wider block">
-                2. Votre commentaire détaillé *
+                {t('review.stepComment')}
               </label>
               <textarea
                 required
                 rows={3}
                 value={comment}
                 onChange={(e) => setComment(e.target.value)}
-                placeholder="Décrivez l'état de l'équipement, la facilité de prise en main, la réactivité du loueur et le bon déroulement de la restitution..."
+                placeholder={t('review.commentPlaceholder')}
                 className="w-full p-4 text-xs font-medium text-slate-900 bg-slate-50 border border-slate-200 rounded-2xl focus:bg-white focus:outline-none focus:border-amber-500 leading-relaxed placeholder-slate-400"
               />
             </div>
@@ -481,12 +478,11 @@ export const ReviewSystem: React.FC<ReviewSystemProps> = ({
                   className="w-4 h-4 text-amber-500 rounded focus:ring-amber-400"
                 />
                 <span>
-                  <strong>Caution Stripe sans débit :</strong> J'atteste que le matériel a été restitué en bon état et
-                  que la caution a été libérée sans débit bancaire.
+                  <strong>{t('review.cautionAttestTitle')}</strong> {t('review.cautionAttestText')}
                 </span>
               </label>
               <span className="text-[10px] font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-md shrink-0 hidden sm:inline-block">
-                Empreinte Stripe · 0 € prélevé
+                {t('review.cautionBadge')}
               </span>
             </div>
 
@@ -504,7 +500,7 @@ export const ReviewSystem: React.FC<ReviewSystemProps> = ({
                 className="px-6 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-50 text-slate-950 text-xs font-extrabold uppercase tracking-wider shadow-sm transition-all flex items-center gap-2 cursor-pointer disabled:cursor-not-allowed"
               >
                 {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4 stroke-[2.5]" />}
-                <span>{isSubmitting ? 'Publication…' : 'Publier mon avis'}</span>
+                <span>{isSubmitting ? t('review.submitting') : t('review.submit')}</span>
               </button>
             </div>
           </form>
@@ -515,7 +511,7 @@ export const ReviewSystem: React.FC<ReviewSystemProps> = ({
       <div className="space-y-4">
         <div className="flex items-center justify-between pb-2">
           <h4 className="text-base font-extrabold text-slate-950 flex items-center gap-2">
-            <span>Tous les avis locataires</span>
+            <span>{t('review.allReviews')}</span>
             <span className="text-xs bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-full font-bold">
               {filteredReviews.length}
             </span>
@@ -525,15 +521,15 @@ export const ReviewSystem: React.FC<ReviewSystemProps> = ({
         {isLoading ? (
           <div className="p-8 text-center rounded-2xl border border-slate-200 bg-white space-y-2">
             <Loader2 className="w-7 h-7 text-slate-300 mx-auto animate-spin" />
-            <p className="text-xs text-slate-500">Chargement des avis…</p>
+            <p className="text-xs text-slate-500">{t('review.loading')}</p>
           </div>
         ) : filteredReviews.length === 0 ? (
           <div className="p-8 text-center rounded-2xl border border-slate-200 bg-white space-y-2">
             <MessageSquare className="w-8 h-8 text-slate-300 mx-auto" />
             <p className="text-xs text-slate-500">
               {reviews.length === 0
-                ? "Aucun avis pour cet équipement pour l'instant. Il est noté « Nouveau »."
-                : "Aucun avis pour cette note pour l'instant."}
+                ? t('review.emptyAll')
+                : t('review.emptyFilter')}
             </p>
           </div>
         ) : (
@@ -590,7 +586,7 @@ export const ReviewSystem: React.FC<ReviewSystemProps> = ({
                 {rev.cautionRestituee && (
                   <div className="pt-2 flex items-center gap-2 text-[11px] font-semibold text-emerald-800">
                     <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                    <span>Caution Stripe restituée sans débit après contrôle conforme</span>
+                    <span>{t('review.cautionRefunded')}</span>
                   </div>
                 )}
               </div>

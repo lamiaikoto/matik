@@ -19,7 +19,18 @@
     "downloadApp": "Télécharger l'application Matik",
     "language": "Langue",
     "currency": "Devise",
-    "settings": "Préférences"
+    "settings": "Préférences",
+    "menu": "Menu de navigation",
+    "accountMenu": "Menu du compte utilisateur",
+    "account": "Compte",
+    "accountEmail": "Email de compte protégé",
+    "addListingTitle": "Ajouter un article ou équipement à la location",
+    "addListingShort": "+ Déposer une annonce",
+    "rolePro": "Pro",
+    "roleIndividual": "Particulier",
+    "roleClient": "Client",
+    "roleLenderPro": "Loueur Pro",
+    "myAccount": "Mon Compte"
   },
   "hero": {
     "title": "Location de matériel entre particuliers et professionnels",

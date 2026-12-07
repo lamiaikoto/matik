@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Search, MapPin, RotateCcw } from 'lucide-react';
 import { FRENCH_REGIONS } from '../data/regions';
 import { CatalogFilters, hasActiveCatalogFilters } from '../data/catalogFilters';
@@ -22,13 +23,15 @@ export const SearchFilterBar: React.FC<SearchFilterBarProps> = ({
   onChange,
   categories,
   onSubmit,
-  submitLabel = 'Rechercher',
+  submitLabel,
   resultCount,
   totalCount,
   variant = 'catalog',
   className = '',
 }) => {
+  const { t } = useTranslation('catalog');
   const isActive = hasActiveCatalogFilters(filters);
+  const resolvedSubmitLabel = submitLabel || t('search.submit');
 
   const update = (patch: Partial<CatalogFilters>) => {
     onChange({ ...filters, ...patch });
@@ -73,7 +76,7 @@ export const SearchFilterBar: React.FC<SearchFilterBarProps> = ({
         {/* Mot-clé */}
         <div className={spanClass('keyword')}>
           <label htmlFor={`catalogSearch-${variant}`} className={labelClass}>
-            Mot-clé
+            {t('search.keyword')}
           </label>
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
@@ -82,7 +85,7 @@ export const SearchFilterBar: React.FC<SearchFilterBarProps> = ({
               type="search"
               value={filters.keyword}
               onChange={(e) => update({ keyword: e.target.value })}
-              placeholder="Titre ou description de l'équipement…"
+              placeholder={t('search.keywordPlaceholder')}
               className={`${fieldClass} pl-9 pr-3`}
             />
           </div>
@@ -91,7 +94,7 @@ export const SearchFilterBar: React.FC<SearchFilterBarProps> = ({
         {/* Catégorie synchronisée avec les pastilles du catalogue */}
         <div className={spanClass('category')}>
           <label htmlFor={`catalogCategory-${variant}`} className={labelClass}>
-            Catégorie
+            {t('search.category')}
           </label>
           <select
             id={`catalogCategory-${variant}`}
@@ -101,7 +104,7 @@ export const SearchFilterBar: React.FC<SearchFilterBarProps> = ({
           >
             {categories.map((category) => (
               <option key={category} value={category}>
-                {category}
+                {category === 'Tous' ? t('search.allCategories') : category}
               </option>
             ))}
           </select>
@@ -110,7 +113,7 @@ export const SearchFilterBar: React.FC<SearchFilterBarProps> = ({
         {/* Région */}
         <div className={spanClass('region')}>
           <label htmlFor={`catalogRegion-${variant}`} className={labelClass}>
-            Région
+            {t('search.region')}
           </label>
           <select
             id={`catalogRegion-${variant}`}
@@ -118,7 +121,7 @@ export const SearchFilterBar: React.FC<SearchFilterBarProps> = ({
             onChange={(e) => update({ region: e.target.value })}
             className={`${fieldClass} cursor-pointer`}
           >
-            <option value="Toutes">Toutes les régions</option>
+            <option value="Toutes">{t('search.allRegions')}</option>
             {FRENCH_REGIONS.map((region) => (
               <option key={region} value={region}>
                 {region}
@@ -131,9 +134,9 @@ export const SearchFilterBar: React.FC<SearchFilterBarProps> = ({
         <div className={spanClass('location')}>
           <div className="flex items-center justify-between mb-1.5">
             <label htmlFor={`catalogLocation-${variant}`} className={labelClass}>
-              Ville ou code postal
+              {t('search.location')}
             </label>
-            <span className="text-[10px] text-slate-400 font-medium">Zone approx.</span>
+            <span className="text-[10px] text-slate-400 font-medium">{t('search.approxArea')}</span>
           </div>
           <div className="relative">
             <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
@@ -142,22 +145,22 @@ export const SearchFilterBar: React.FC<SearchFilterBarProps> = ({
               type="text"
               value={filters.location}
               onChange={(e) => update({ location: e.target.value })}
-              placeholder="Ex : Lyon, 69003, Bordeaux…"
+              placeholder={t('search.locationPlaceholder')}
               className={`${fieldClass} pl-9 pr-3`}
             />
           </div>
           {filters.location.trim().length > 0 && (
             <div className="mt-1.5 flex items-center gap-1.5 text-[11px] text-slate-600">
-              <span className="text-[10px] font-bold text-slate-500 uppercase">Rayon :</span>
+              <span className="text-[10px] font-bold text-slate-500 uppercase">{t('search.radius')}</span>
               <select
                 id={`catalogRadius-${variant}`}
                 value={filters.radius || 'all'}
                 onChange={(e) => update({ radius: e.target.value as any })}
                 className="bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg px-2 py-0.5 text-[11px] text-slate-700 font-semibold cursor-pointer focus:outline-none focus:border-amber-500"
               >
-                <option value="all">Tout le secteur</option>
-                <option value="dept">Rayon ~25 km (département)</option>
-                <option value="exact">Commune exacte</option>
+                <option value="all">{t('search.radiusAll')}</option>
+                <option value="dept">{t('search.radiusDept')}</option>
+                <option value="exact">{t('search.radiusExact')}</option>
               </select>
             </div>
           )}
@@ -167,13 +170,11 @@ export const SearchFilterBar: React.FC<SearchFilterBarProps> = ({
       <div className="mt-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
         {typeof resultCount === 'number' && typeof totalCount === 'number' ? (
           <p className="text-[11px] text-slate-500">
-            <strong className="text-slate-900 font-bold">{resultCount}</strong> résultat
-            {resultCount > 1 ? 's' : ''} sur {totalCount} annonce
-            {totalCount > 1 ? 's' : ''} publiée{totalCount > 1 ? 's' : ''}
+            {t('search.results', { count: resultCount, total: totalCount })}
           </p>
         ) : (
           <p className="text-[11px] text-slate-500">
-            Recherche par mot-clé, catégorie, région ou ville / code postal.
+            {t('search.hint')}
           </p>
         )}
 
@@ -189,7 +190,7 @@ export const SearchFilterBar: React.FC<SearchFilterBarProps> = ({
             }`}
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            <span>Réinitialiser les filtres</span>
+            <span>{t('search.reset')}</span>
           </button>
 
           {onSubmit && (
@@ -202,7 +203,7 @@ export const SearchFilterBar: React.FC<SearchFilterBarProps> = ({
               }`}
             >
               <Search className="w-4 h-4" />
-              <span>{submitLabel}</span>
+              <span>{resolvedSubmitLabel}</span>
             </button>
           )}
         </div>

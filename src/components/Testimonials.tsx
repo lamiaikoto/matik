@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Star, ShieldCheck, CheckCircle2 } from 'lucide-react';
 import { computeRatingSummary, fetchAllReviews, subscribeToReviews } from '../lib/reviewService';
 import type { EquipmentReview } from '../types';
+import { useTranslation } from 'react-i18next';
 
 interface TestimonialsProps {
   onStartBooking?: () => void;
@@ -24,6 +25,7 @@ const getInitials = (name: string): string =>
  * aucun témoignage, nom ou note ne doit être inventé.
  */
 export const Testimonials: React.FC<TestimonialsProps> = ({ onStartBooking }) => {
+  const { t } = useTranslation('landing');
   const [reviews, setReviews] = useState<EquipmentReview[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -76,13 +78,13 @@ export const Testimonials: React.FC<TestimonialsProps> = ({ onStartBooking }) =>
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
           <div className="space-y-2">
             <div className="text-xs font-bold text-amber-700 tracking-wider uppercase">
-              Retours d'Expérience
+              {t('testimonials.kicker')}
             </div>
             <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-950 tracking-tight">
-              Ce que disent les locataires Matik
+              {t('testimonials.title')}
             </h2>
             <p className="text-sm text-slate-600 max-w-xl">
-              Avis publiés par des locataires après une location terminée sur la plateforme.
+              {t('testimonials.subtitle')}
             </p>
           </div>
 
@@ -105,7 +107,7 @@ export const Testimonials: React.FC<TestimonialsProps> = ({ onStartBooking }) =>
                 {average.toFixed(1).replace('.', ',')} / 5
               </div>
               <div className="text-[10px] text-slate-500 mt-0.5">
-                {count} avis {count > 1 ? 'vérifiés' : 'vérifié'}
+                {t('testimonials.verified', { count })}
               </div>
             </div>
           </div>
@@ -137,7 +139,7 @@ export const Testimonials: React.FC<TestimonialsProps> = ({ onStartBooking }) =>
                 {/* Rental duration tag */}
                 {rev.rentalDuration && (
                   <div className="text-xs text-slate-500 font-medium pt-2 border-t border-slate-200/80">
-                    <span className="text-amber-800 font-semibold">Durée de location :</span>{' '}
+                    <span className="text-amber-800 font-semibold">{t('testimonials.durationLabel')}</span>{' '}
                     {rev.rentalDuration}
                   </div>
                 )}
@@ -152,12 +154,12 @@ export const Testimonials: React.FC<TestimonialsProps> = ({ onStartBooking }) =>
                   <div className="overflow-hidden">
                     <div className="text-sm font-bold text-slate-950 leading-tight flex items-center gap-1.5 truncate">
                       <span>{rev.authorName}</span>
-                      <span title="Location terminée sur Matik" className="inline-flex items-center">
+                      <span title={t('testimonials.verifiedTooltip')} className="inline-flex items-center">
                         <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                       </span>
                     </div>
                     <div className="text-[11px] text-slate-600 truncate">
-                      {rev.authorRole || 'Locataire'}
+                      {rev.authorRole || t('testimonials.defaultRole')}
                     </div>
                   </div>
                 </div>
@@ -171,8 +173,7 @@ export const Testimonials: React.FC<TestimonialsProps> = ({ onStartBooking }) =>
           <div className="flex items-center gap-3 text-center sm:text-left">
             <ShieldCheck className="w-5 h-5 text-emerald-600 shrink-0" />
             <span>
-              Un avis ne peut être publié qu'après une location terminée : la plateforme vérifie
-              la réservation correspondante avant l'enregistrement.
+              {t('testimonials.trust')}
             </span>
           </div>
           {onStartBooking && (
@@ -181,7 +182,7 @@ export const Testimonials: React.FC<TestimonialsProps> = ({ onStartBooking }) =>
               onClick={onStartBooking}
               className="px-4 py-2 rounded-lg text-xs font-semibold text-slate-950 bg-amber-400 hover:bg-amber-300 transition-colors whitespace-nowrap cursor-pointer shrink-0"
             >
-              Trouver un matériel
+              {t('testimonials.cta')}
             </button>
           )}
         </div>

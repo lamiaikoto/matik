@@ -3,6 +3,7 @@ import { Equipment, BookingPayload, CurrentUser, BookingRecord } from '../types'
 import { submitBooking } from '../services/booking';
 import { supabase } from '../lib/supabase';
 import { getEquipmentAvailability } from '../utils/availability';
+import { useTranslation } from 'react-i18next';
 import {
   Calendar,
   Clock,
@@ -72,6 +73,8 @@ export const BookingForm: React.FC<BookingFormProps> = ({
   currentUser,
   onOpenAuthModal,
 }) => {
+  const { t } = useTranslation('booking');
+
   // Today's date in YYYY-MM-DD
   const today = new Date().toISOString().split('T')[0];
 
@@ -155,9 +158,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({
 
     // Blocage si l'équipement est actuellement loué
     if (availability.isRented) {
-      setSubmitError(
-        `Cet équipement est actuellement loué jusqu'au ${availability.formattedEndDate}. Vous ne pouvez pas effectuer de nouvelle réservation pour le moment.`
-      );
+      setSubmitError(t('form.errors.rentedUntil', { date: availability.formattedEndDate }));
       return;
     }
 
@@ -167,12 +168,12 @@ export const BookingForm: React.FC<BookingFormProps> = ({
     try {
       const { data: authData } = await supabase.auth.getUser();
       if (!authData?.user?.id) {
-        setSubmitError('Connectez-vous ou créez un compte pour réserver cet équipement.');
+        setSubmitError(t('form.errors.loginRequired'));
         onOpenAuthModal?.();
         return;
       }
     } catch {
-      setSubmitError('Impossible de vérifier votre session. Reconnectez-vous puis réessayez.');
+      setSubmitError(t('form.errors.sessionCheck'));
       return;
     }
 
@@ -235,7 +236,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({
             ? String((result.message as any).message)
             : typeof result.message === 'object' && result.message !== null
             ? JSON.stringify(result.message)
-            : 'Le serveur n\'a pas pu valider votre réservation. Veuillez réessayer.';
+            : t('form.errors.submit');
         setSubmitError(errMsg);
         return;
       }
@@ -293,7 +294,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({
       setSubmitError(
         err instanceof Error && err.message
           ? err.message
-          : 'Une erreur inattendue est survenue. Veuillez vérifier votre connexion et réessayer.'
+          : t('form.errors.unexpected')
       );
     } finally {
       setIsSubmitting(false);
@@ -306,13 +307,13 @@ export const BookingForm: React.FC<BookingFormProps> = ({
         {/* Section Heading */}
         <div className="text-center max-w-3xl mx-auto space-y-3 mb-12">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-amber-50 border border-amber-200 text-amber-900 text-xs font-mono font-semibold">
-            Formulaire de Réservation Instantané
+            {t('form.badge')}
           </div>
           <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-950 tracking-tight">
-            Réservez votre équipement en 3 clics
+            {t('form.title')}
           </h2>
           <p className="text-sm sm:text-base text-slate-600">
-            Contrat généré immédiatement, envoi direct par e-mail et empreinte de caution Stripe sans débit immédiat.
+            {t('form.subtitle')}
           </p>
         </div>
 
@@ -322,13 +323,13 @@ export const BookingForm: React.FC<BookingFormProps> = ({
           <div className="lg:col-span-7 bg-white border border-slate-200/90 rounded-2xl p-6 sm:p-8 shadow-sm">
             <div className="flex items-center justify-between pb-6 border-b border-slate-200 mb-6">
               <div>
-                <h3 className="text-lg font-bold text-slate-950">Vos coordonnées de location</h3>
-                <p className="text-xs text-slate-500">Utilisées pour la rédaction automatique de votre contrat légal</p>
+                <h3 className="text-lg font-bold text-slate-950">{t('form.contactTitle')}</h3>
+                <p className="text-xs text-slate-500">{t('form.contactSubtitle')}</p>
               </div>
               <div className="text-right">
                 <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
                   <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-                  Contrat horodaté & empreinte Stripe
+                  {t('form.contractBadge')}
                 </span>
               </div>
             </div>
@@ -341,11 +342,11 @@ export const BookingForm: React.FC<BookingFormProps> = ({
                   <div className="space-y-1">
                     <span className="font-bold uppercase tracking-wider text-rose-800 text-[11px] flex items-center gap-1.5">
                       <Lock className="w-3.5 h-3.5 text-rose-600" />
-                      Matériel actuellement indisponible à la location
+                      {t('form.rentedTitle')}
                     </span>
                     <p className="leading-relaxed text-rose-700">
-                      « <strong>{selectedEquipment.name}</strong> » fait actuellement l'objet d'une réservation active jusqu'au{' '}
-                      <strong>{availability.formattedEndDate}</strong>. La validation de réservation est désactivée tant que la période de location en cours n'est pas terminée.
+                      « <strong>{selectedEquipment.name}</strong> »{' '}
+                      {t('form.rentedBody', { date: availability.formattedEndDate })}
                     </p>
                   </div>
                 </div>
@@ -358,27 +359,32 @@ export const BookingForm: React.FC<BookingFormProps> = ({
                     <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                     <div>
                       <span className="font-bold">
-                        Session active ({currentUser.role === 'loueur_pro' ? currentUser.companyName : `${clientPrenom} ${clientNom}`.trim() || currentUser.email}) :
+                        {t('form.sessionActive', {
+                          name:
+                            currentUser.role === 'loueur_pro'
+                              ? currentUser.companyName
+                              : `${clientPrenom} ${clientNom}`.trim() || currentUser.email,
+                        })}
                       </span>{' '}
-                      Vos coordonnées sont pré-remplies automatiquement.
+                      {t('form.sessionAutoFilled')}
                     </div>
                   </div>
                   <span className="text-[10px] uppercase font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded border border-emerald-300 shrink-0">
-                    Auto-rempli
+                    {t('form.autoFilled')}
                   </span>
                 </div>
               ) : onOpenAuthModal ? (
                 <div className="p-3 rounded-xl bg-amber-50/90 border border-amber-200 text-xs text-amber-950 flex items-center justify-between gap-3 animate-in fade-in duration-200">
                   <div className="flex items-center gap-2">
                     <Sparkles className="w-4 h-4 text-amber-600 shrink-0" />
-                    <span>Déjà inscrit ? Connectez-vous pour pré-remplir instantanément vos coordonnées.</span>
+                    <span>{t('form.loginPrompt')}</span>
                   </div>
                   <button
                     type="button"
                     onClick={onOpenAuthModal}
                     className="text-xs font-bold text-amber-900 hover:text-amber-700 underline cursor-pointer shrink-0"
                   >
-                    Connexion 1-clic
+                    {t('form.oneClickLogin')}
                   </button>
                 </div>
               ) : null}
@@ -387,7 +393,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <label htmlFor="clientPrenom" className="block text-xs font-semibold text-slate-700 uppercase tracking-wider">
-                    Prénom
+                    {t('form.firstName')}
                   </label>
                   <div className="relative">
                     <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
@@ -405,7 +411,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({
 
                 <div className="space-y-2">
                   <label htmlFor="clientNom" className="block text-xs font-semibold text-slate-700 uppercase tracking-wider">
-                    Nom de famille
+                    {t('form.lastName')}
                   </label>
                   <div className="relative">
                     <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
@@ -426,7 +432,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <label htmlFor="clientEmail" className="block text-xs font-semibold text-slate-700 uppercase tracking-wider">
-                    Adresse e-mail (Réception contrat)
+                    {t('form.emailLabel')}
                   </label>
                   <div className="relative">
                     <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
@@ -441,13 +447,13 @@ export const BookingForm: React.FC<BookingFormProps> = ({
                     />
                   </div>
                   <span className="text-[11px] text-slate-500 block">
-                    Le contrat PDF et le lien Stripe sécurisé y seront adressés.
+                    {t('form.emailHint')}
                   </span>
                 </div>
 
                 <div className="space-y-2">
                   <label htmlFor="clientTelephone" className="block text-xs font-semibold text-slate-700 uppercase tracking-wider">
-                    Numéro de mobile
+                    {t('form.phoneLabel')}
                   </label>
                   <div className="relative">
                     <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
@@ -461,7 +467,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({
                     />
                   </div>
                   <span className="text-[11px] text-slate-500 block">
-                    Pour le SMS de mise à disposition en agence.
+                    {t('form.phoneHint')}
                   </span>
                 </div>
               </div>
@@ -469,7 +475,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({
               {/* Equipment Selector */}
               <div className="space-y-2 pt-2 border-t border-slate-200">
                 <label htmlFor="equipmentSelect" className="block text-xs font-semibold text-slate-700 uppercase tracking-wider">
-                  Matériel sélectionné (<span className="text-amber-700 font-mono">nom_matiere</span>)
+                  {t('form.equipmentLabel')} (<span className="text-amber-700 font-mono">nom_matiere</span>)
                 </label>
                 <select
                   id="equipmentSelect"
@@ -484,8 +490,14 @@ export const BookingForm: React.FC<BookingFormProps> = ({
                     const itemAvail = getEquipmentAvailability(item, bookingList);
                     return (
                       <option key={item.id} value={item.id}>
-                        {item.name} — {item.dailyRate} € / jour (Caution : {item.depositAmount} €)
-                        {itemAvail.isRented ? ` [LOUÉ jusqu'au ${itemAvail.formattedEndDate}]` : ''}
+                        {t('form.equipmentOption', {
+                          name: item.name,
+                          rate: item.dailyRate,
+                          deposit: item.depositAmount,
+                        })}
+                        {itemAvail.isRented
+                          ? t('form.equipmentRentedSuffix', { date: itemAvail.formattedEndDate })
+                          : ''}
                       </option>
                     );
                   })}
@@ -495,7 +507,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({
               {/* Artisan / Partner / Point de retrait */}
               <div className="space-y-2">
                 <label htmlFor="artisanSelect" className="block text-xs font-semibold text-slate-700 uppercase tracking-wider">
-                  Point de retrait / Propriétaire (<span className="text-amber-700 font-mono">artisan_nom</span>)
+                  {t('form.pickupLabel')} (<span className="text-amber-700 font-mono">artisan_nom</span>)
                 </label>
                 <div className="relative">
                   <Building className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
@@ -504,7 +516,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({
                     type="text"
                     value={artisanNom}
                     onChange={(e) => setArtisanNom(e.target.value)}
-                    placeholder="Nom du loueur ou adresse de remise"
+                    placeholder={t('form.pickupPlaceholder')}
                     className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition-colors"
                   />
                 </div>
@@ -514,7 +526,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-200">
                 <div className="space-y-2">
                   <label htmlFor="startDate" className="block text-xs font-semibold text-slate-700 uppercase tracking-wider">
-                    Date de début de location
+                    {t('form.startDateLabel')}
                   </label>
                   <div className="relative">
                     <Calendar className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
@@ -532,7 +544,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({
 
                 <div className="space-y-2">
                   <label htmlFor="dureeJours" className="block text-xs font-semibold text-slate-700 uppercase tracking-wider">
-                    Durée de location (<span className="text-amber-700 font-mono">duree_jours</span>)
+                    {t('form.durationLabel')} (<span className="text-amber-700 font-mono">duree_jours</span>)
                   </label>
                   <div className="flex items-center gap-2">
                     <button
@@ -543,7 +555,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({
                       -
                     </button>
                     <div className="flex-1 text-center bg-slate-50 border border-slate-200 rounded-lg py-2 text-sm font-mono font-bold text-slate-900 tabular-nums">
-                      {dureeJours} {dureeJours > 1 ? 'jours' : 'jour'}
+                      {t('form.days', { count: dureeJours })}
                     </div>
                     <button
                       type="button"
@@ -584,22 +596,22 @@ export const BookingForm: React.FC<BookingFormProps> = ({
                   {availability.isRented ? (
                     <>
                       <Lock className="w-4 h-4 text-slate-400" />
-                      <span>Matériel actuellement loué · Réservation indisponible</span>
+                      <span>{t('form.submitRented')}</span>
                     </>
                   ) : isSubmitting ? (
                     <>
                       <div className="w-5 h-5 border-2 border-slate-950 border-t-transparent rounded-full animate-spin" />
-                      <span>Génération du contrat et empreinte Stripe en cours...</span>
+                      <span>{t('form.submitLoading')}</span>
                     </>
                   ) : (
                     <>
                       <Send className="w-4 h-4" />
-                      <span>Valider ma réservation & générer mon contrat</span>
+                      <span>{t('form.submit')}</span>
                     </>
                   )}
                 </button>
                 <p className="mt-2 text-center text-xs text-slate-500">
-                  En validant, votre contrat de location horodaté et votre lien d'empreinte Stripe sont générés instantanément.
+                  {t('form.submitHint')}
                 </p>
               </div>
             </form>
@@ -609,9 +621,9 @@ export const BookingForm: React.FC<BookingFormProps> = ({
           <div className="lg:col-span-5 space-y-6">
             <div className="bg-white border border-slate-200/90 rounded-2xl p-6 sm:p-8 shadow-sm space-y-6">
               <div className="flex items-center justify-between pb-4 border-b border-slate-200">
-                <h3 className="text-base font-bold text-slate-950">Récapitulatif dynamique des coûts</h3>
+                <h3 className="text-base font-bold text-slate-950">{t('form.summaryTitle')}</h3>
                 <span className="text-xs font-mono px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-700 font-medium">
-                  Devis instantané
+                  {t('form.summaryBadge')}
                 </span>
               </div>
 
@@ -631,7 +643,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({
                     {selectedEquipment.name}
                   </div>
                   <div className="text-xs text-slate-600 font-mono tabular-nums">
-                    {selectedEquipment.dailyRate} € / jour
+                    {t('form.perDay', { rate: selectedEquipment.dailyRate })}
                   </div>
                 </div>
               </div>
@@ -639,17 +651,19 @@ export const BookingForm: React.FC<BookingFormProps> = ({
               {/* Dates & Timeline recap */}
               <div className="text-xs space-y-1.5 p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-700">
                 <div className="flex justify-between">
-                  <span className="text-slate-500">Période réservée :</span>
+                  <span className="text-slate-500">{t('form.period')}</span>
                   <span className="font-semibold text-slate-900 font-mono">
-                    {startDate} au {endDate}
+                    {t('form.periodValue', { start: startDate, end: endDate })}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-500">Durée comptabilisée :</span>
-                  <span className="font-bold text-amber-700 font-mono">{dureeJours} jours</span>
+                  <span className="text-slate-500">{t('form.durationCounted')}</span>
+                  <span className="font-bold text-amber-700 font-mono">
+                    {t('form.days', { count: dureeJours })}
+                  </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-500">Lieu de retrait :</span>
+                  <span className="text-slate-500">{t('form.pickup')}</span>
                   <span className="font-semibold text-slate-900 truncate max-w-[200px]">{artisanNom}</span>
                 </div>
               </div>
@@ -658,7 +672,11 @@ export const BookingForm: React.FC<BookingFormProps> = ({
               <div className="space-y-3 pt-3 border-t border-slate-200 text-sm">
                 <div className="flex justify-between items-center text-slate-700">
                   <span>
-                    Location matériel ({selectedEquipment.dailyRate} € × {dureeJours} {dureeJours > 1 ? 'jours' : 'jour'})
+                    {t('form.lineRental', {
+                      rate: selectedEquipment.dailyRate,
+                      count: dureeJours,
+                      days: t('form.days', { count: dureeJours }),
+                    })}
                   </span>
                   <span className="font-mono font-bold text-slate-950 tabular-nums">{sousTotal} €</span>
                 </div>
@@ -667,7 +685,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({
                 <div className="flex justify-between items-center p-2.5 rounded-xl bg-amber-50/80 border border-amber-200/90 text-amber-950">
                   <div className="flex items-center gap-1.5 font-semibold text-xs sm:text-sm">
                     <Sparkles className="w-4 h-4 text-amber-600 shrink-0" />
-                    <span>Frais de service Matik (10%)</span>
+                    <span>{t('form.serviceFee')}</span>
                   </div>
                   <span className="font-mono font-bold tabular-nums">
                     +{fraisService.toFixed(2).replace('.00', '')} €
@@ -675,25 +693,28 @@ export const BookingForm: React.FC<BookingFormProps> = ({
                 </div>
 
                 <div className="flex justify-between items-center text-slate-700 text-xs">
-                  <span>État des lieux photo contradictoire</span>
-                  <span className="font-mono text-emerald-700 font-bold">Inclus</span>
+                  <span>{t('form.inventory')}</span>
+                  <span className="font-mono text-emerald-700 font-bold">{t('form.included')}</span>
                 </div>
 
                 <div className="flex justify-between items-center text-slate-700 text-xs">
-                  <span>Contrat numérique horodaté</span>
-                  <span className="font-mono text-emerald-700 font-bold">Offert</span>
+                  <span>{t('form.contract')}</span>
+                  <span className="font-mono text-emerald-700 font-bold">{t('form.offered')}</span>
                 </div>
 
                 {/* Total final à payer */}
                 <div className="pt-3 border-t border-slate-200 flex justify-between items-baseline">
                   <div>
                     <span className="text-xs font-bold uppercase tracking-wider text-slate-900">
-                      Total à payer par le client
+                      {t('form.total')}
                     </span>
-                    <p className="text-[11px] text-slate-500">Location ({sousTotal} €) + Frais de service 10% ({fraisService} €)</p>
+                    <p className="text-[11px] text-slate-500">
+                      {t('form.totalHint', { subtotal: sousTotal, fee: fraisService })}
+                    </p>
                   </div>
                   <div className="text-2xl font-black text-slate-950 font-mono tabular-nums">
-                    {totalLocation.toFixed(2).replace('.00', '')} € <span className="text-xs font-normal text-slate-500">TTC</span>
+                    {totalLocation.toFixed(2).replace('.00', '')} €{' '}
+                    <span className="text-xs font-normal text-slate-500">{t('form.ttc')}</span>
                   </div>
                 </div>
 
@@ -702,15 +723,14 @@ export const BookingForm: React.FC<BookingFormProps> = ({
                   <div className="flex items-center justify-between text-xs font-bold text-slate-900">
                     <div className="flex items-center gap-2">
                       <CreditCard className="w-4 h-4 text-amber-600" />
-                      <span>Caution Stripe non débitée : {montantCaution} €</span>
+                      <span>{t('form.cautionLine', { amount: montantCaution })}</span>
                     </div>
                     <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-amber-100 text-amber-900 border border-amber-300">
-                      0 € DÉBITÉ
+                      {t('form.zeroDebited')}
                     </span>
                   </div>
                   <p className="text-[11px] text-slate-600 leading-relaxed">
-                    Caution Stripe non débitée : <strong className="text-slate-950 font-mono">{montantCaution} €</strong>.
-                    Simple empreinte bancaire sans prélèvement immédiat sur votre compte, levée par le loueur après l'état des lieux de retour.
+                    {t('form.cautionBody', { amount: montantCaution })}
                   </p>
                 </div>
               </div>
@@ -718,7 +738,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({
               {/* Safety bullet reassurance */}
               <div className="pt-2 border-t border-slate-200 flex items-center gap-3 text-xs text-slate-600">
                 <ShieldCheck className="w-5 h-5 text-emerald-600 shrink-0" />
-                <span>Paiement et empreinte traités par Stripe ; authentification 3D Secure selon votre banque.</span>
+                <span>{t('form.securityNote')}</span>
               </div>
             </div>
           </div>

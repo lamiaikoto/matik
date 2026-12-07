@@ -18,6 +18,7 @@ import { Equipment, CurrentUser, BookingRecord } from '../types';
 import { ReviewSystem } from './ReviewSystem';
 import { getEquipmentAvailability } from '../utils/availability';
 import { resolvePublicDisplayName } from '../lib/publicIdentity';
+import { useTranslation } from 'react-i18next';
 
 interface EquipmentDetailsProps {
   equipment: Equipment | null;
@@ -39,6 +40,18 @@ export const EquipmentDetails: React.FC<EquipmentDetailsProps> = ({
   currentUser,
 }) => {
   const [activeTab, setActiveTab] = useState<'details' | 'avis'>('details');
+  const { t } = useTranslation('catalog');
+
+  // Libellés d'état hérités de utils/availability (français) → traduction ici.
+  const translateBadge = (label: string): string => {
+    const keys: Record<string, string> = {
+      Disponible: 'availability.available',
+      Loué: 'availability.rented',
+      Indisponible: 'availability.unavailable',
+      'Annonce suspendue': 'availability.suspended',
+    };
+    return keys[label] ? t(keys[label]) : label;
+  };
 
   if (!isOpen || !equipment) return null;
 
@@ -60,14 +73,14 @@ export const EquipmentDetails: React.FC<EquipmentDetailsProps> = ({
                 isParticulier ? 'bg-emerald-500 text-white' : 'bg-amber-400 text-slate-950'
               }`}
             >
-              {isParticulier ? 'Particulier Vérifié' : 'Pro Vérifié'}
+              {isParticulier ? t('card.privateVerified') : t('card.proVerified')}
             </span>
             <div className="min-w-0">
               <h2 className="text-base sm:text-lg font-extrabold text-white truncate">
                 {equipment.name}
               </h2>
               <p className="text-xs text-slate-400 truncate">
-                {equipment.category} · Loueur : {publicDisplayName}
+                {t('details.lenderLine', { category: equipment.category, name: publicDisplayName })}
               </p>
             </div>
           </div>
@@ -75,7 +88,7 @@ export const EquipmentDetails: React.FC<EquipmentDetailsProps> = ({
           <button
             onClick={onClose}
             className="w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0 ml-3"
-            aria-label="Fermer la fiche"
+            aria-label={t('details.close')}
           >
             <X className="w-5 h-5" />
           </button>
@@ -93,7 +106,7 @@ export const EquipmentDetails: React.FC<EquipmentDetailsProps> = ({
             }`}
           >
             <Layers className="w-4 h-4 text-amber-600" />
-            <span>Fiche descriptive & Tarifs</span>
+            <span>{t('details.tabDetails')}</span>
           </button>
 
           <button
@@ -106,7 +119,7 @@ export const EquipmentDetails: React.FC<EquipmentDetailsProps> = ({
             }`}
           >
             <Star className="w-4 h-4 text-amber-500 fill-amber-400" />
-            <span>Avis Locataires & Notes</span>
+            <span>{t('details.tabReviews')}</span>
           </button>
         </div>
 
@@ -130,17 +143,21 @@ export const EquipmentDetails: React.FC<EquipmentDetailsProps> = ({
                       {availability.isRented ? (
                         <div className="px-3 py-1.5 rounded-xl bg-rose-600/95 backdrop-blur-md text-white text-xs font-black border border-rose-500 shadow-md flex items-center gap-1.5 tracking-wide animate-pulse">
                           <span className="w-2 h-2 rounded-full bg-white" />
-                          <span>Loué {availability.formattedEndDate ? `· Jusqu'au ${availability.formattedEndDate}` : ''}</span>
+                          <span>
+                            {availability.formattedEndDate
+                              ? t('card.rentedUntil', { date: availability.formattedEndDate })
+                              : t('card.rented')}
+                          </span>
                         </div>
                       ) : !availability.isAvailable ? (
                         <div className="px-3 py-1.5 rounded-xl bg-slate-900/90 backdrop-blur-md text-slate-200 text-xs font-bold border border-slate-700 shadow-sm flex items-center gap-1.5">
                           <span className="w-1.5 h-1.5 rounded-full bg-slate-400" />
-                          <span>{availability.badge.label}</span>
+                          <span>{translateBadge(availability.badge.label)}</span>
                         </div>
                       ) : (
                         <div className="px-3 py-1.5 rounded-xl bg-white/95 backdrop-blur-md text-emerald-800 text-xs font-bold border border-emerald-200 shadow-sm flex items-center gap-1.5">
                           <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                          <span>Disponible immédiatement</span>
+                          <span>{t('details.availableNow')}</span>
                         </div>
                       )}
                     </div>
@@ -150,11 +167,11 @@ export const EquipmentDetails: React.FC<EquipmentDetailsProps> = ({
                   {equipment.photos && equipment.photos.length > 1 && equipment.photos[1] && (
                     <div className="space-y-1.5">
                       <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                        Vue complémentaire
+                        {t('details.extraPhoto')}
                       </span>
                       <img
                         src={equipment.photos[1]}
-                        alt={`${equipment.name} — vue complémentaire`}
+                        alt={t('details.extraPhotoAlt', { name: equipment.name })}
                         referrerPolicy="no-referrer"
                         loading="lazy"
                         className="w-full aspect-[4/3] object-cover rounded-xl border border-slate-200 bg-slate-100"
@@ -166,7 +183,7 @@ export const EquipmentDetails: React.FC<EquipmentDetailsProps> = ({
                   <div className="p-3.5 rounded-2xl bg-amber-50/80 border border-amber-200/90 text-xs text-amber-900 flex items-start gap-2.5">
                     <ShieldCheck className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
                     <div>
-                      <strong>Empreinte Stripe sans débit immédiat :</strong> L'empreinte de caution Stripe ({equipment.depositAmount} €) est une pré-autorisation, sans prélèvement au moment de la réservation.
+                      <strong>{t('details.depositBannerTitle')}</strong> {t('details.depositBannerText', { amount: equipment.depositAmount })}
                     </div>
                   </div>
                 </div>
@@ -176,13 +193,13 @@ export const EquipmentDetails: React.FC<EquipmentDetailsProps> = ({
                   <div className="space-y-4">
                     <div>
                       <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                        Tarif de location
+                        {t('details.rateLabel')}
                       </span>
                       <div className="flex items-baseline gap-1 mt-0.5">
                         <span className="text-4xl font-black text-slate-950 tabular-nums">
                           {equipment.dailyRate} €
                         </span>
-                        <span className="text-sm font-semibold text-slate-500">/ jour</span>
+                        <span className="text-sm font-semibold text-slate-500">{t('card.perDay')}</span>
                       </div>
                     </div>
 
@@ -191,31 +208,31 @@ export const EquipmentDetails: React.FC<EquipmentDetailsProps> = ({
                       <div className="flex items-center justify-between text-xs font-bold">
                         <span className="text-slate-600 flex items-center gap-1.5">
                           <Lock className="w-3.5 h-3.5 text-amber-600" />
-                          Caution Stripe non débitée :
+                          {t('details.depositLabel')}
                         </span>
                         <span className="text-slate-950 font-black text-sm">
                           {equipment.depositAmount} €
                         </span>
                       </div>
                       <p className="text-[11px] text-slate-500">
-                        Caution Stripe non débitée : simple empreinte bancaire levée par le loueur après état des lieux de retour. Frais de service Matik (10%) appliqués à la commande.
+                        {t('details.depositText')}
                       </p>
                     </div>
 
                     {/* Quick Specs summary */}
                     <div className="space-y-1.5 text-xs text-slate-600">
                       <div className="flex justify-between py-1 border-b border-slate-200">
-                        <span>Catégorie</span>
+                        <span>{t('details.category')}</span>
                         <strong className="text-slate-900">{equipment.category}</strong>
                       </div>
                       <div className="flex justify-between py-1 border-b border-slate-200">
-                        <span>Loueur (nom affiché)</span>
+                        <span>{t('details.lender')}</span>
                         <strong className="text-slate-900">{publicDisplayName}</strong>
                       </div>
                       {(equipment.city || equipment.region) && (
                         <div className="py-1.5 border-b border-slate-200 space-y-1">
                           <div className="flex justify-between items-center gap-3">
-                            <span>Zone de retrait (approx.)</span>
+                            <span>{t('details.pickupArea')}</span>
                             <strong className="text-slate-900 flex items-center gap-1 text-right">
                               <MapPin className="w-3 h-3 text-amber-500 shrink-0" />
                               <span>
@@ -226,13 +243,13 @@ export const EquipmentDetails: React.FC<EquipmentDetailsProps> = ({
                             </strong>
                           </div>
                           <p className="text-[10px] text-slate-400 leading-snug">
-                            Zone approximative · Adresse exacte et point de remise transmis après confirmation du paiement.
+                            {t('details.pickupNote')}
                           </p>
                         </div>
                       )}
                       <div className="flex justify-between py-1">
-                        <span>État des lieux</span>
-                        <strong className="text-emerald-700">Photos contradictoires incluses</strong>
+                        <span>{t('details.inspection')}</span>
+                        <strong className="text-emerald-700">{t('details.inspectionIncluded')}</strong>
                       </div>
                     </div>
                   </div>
@@ -244,10 +261,10 @@ export const EquipmentDetails: React.FC<EquipmentDetailsProps> = ({
                         type="button"
                         disabled
                         className="w-full py-3.5 px-4 rounded-xl text-xs font-extrabold uppercase tracking-wider text-slate-400 bg-slate-100 border border-slate-200 cursor-not-allowed flex items-center justify-center gap-2 select-none"
-                        title={`Matériel actuellement loué jusqu'au ${availability.formattedEndDate}`}
+                        title={t('details.rentedTitle', { date: availability.formattedEndDate })}
                       >
                         <Lock className="w-4 h-4 text-slate-400" />
-                        <span>Matériel loué · Retour le {availability.formattedEndDate}</span>
+                        <span>{t('details.rentedButton', { date: availability.formattedEndDate })}</span>
                       </button>
                     ) : !availability.isAvailable ? (
                       <button
@@ -267,7 +284,7 @@ export const EquipmentDetails: React.FC<EquipmentDetailsProps> = ({
                         }}
                         className="w-full py-3.5 px-4 rounded-xl text-xs font-extrabold uppercase tracking-wider text-slate-950 bg-amber-400 hover:bg-amber-300 active:scale-98 shadow-md shadow-amber-400/25 transition-all flex items-center justify-center gap-2 cursor-pointer"
                       >
-                        <span>Réserver cet équipement</span>
+                        <span>{t('card.book')}</span>
                         <ArrowRight className="w-4 h-4 stroke-[2.5]" />
                       </button>
                     )}
@@ -282,7 +299,7 @@ export const EquipmentDetails: React.FC<EquipmentDetailsProps> = ({
                         className="w-full py-2.5 px-3 rounded-xl text-xs font-bold text-slate-700 hover:text-slate-950 bg-white hover:bg-slate-100 border border-slate-200 transition-colors flex items-center justify-center gap-2 cursor-pointer"
                       >
                         <QrCode className="w-3.5 h-3.5 text-slate-600" />
-                        <span>Voir le Passeport QR Code</span>
+                        <span>{t('details.passport')}</span>
                       </button>
                     )}
                   </div>
@@ -293,7 +310,7 @@ export const EquipmentDetails: React.FC<EquipmentDetailsProps> = ({
               <div className="space-y-6 pt-4 border-t border-slate-200">
                 <div className="space-y-2">
                   <h3 className="text-base font-extrabold text-slate-950">
-                    Description de l'équipement
+                    {t('details.description')}
                   </h3>
                   <p className="text-xs sm:text-sm text-slate-600 leading-relaxed whitespace-pre-line">
                     {equipment.description}
@@ -303,7 +320,7 @@ export const EquipmentDetails: React.FC<EquipmentDetailsProps> = ({
                 {equipment.specs && equipment.specs.length > 0 && (
                   <div className="space-y-3">
                     <h3 className="text-base font-extrabold text-slate-950">
-                      Caractéristiques techniques
+                      {t('details.specs')}
                     </h3>
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                       {equipment.specs.map((spec, index) => (
@@ -326,7 +343,7 @@ export const EquipmentDetails: React.FC<EquipmentDetailsProps> = ({
                 {equipment.tags && equipment.tags.length > 0 && (
                   <div className="space-y-2.5">
                     <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-500">
-                      Équipement & inclus
+                      {t('details.included')}
                     </h3>
                     <div className="flex flex-wrap gap-2">
                       {equipment.tags.map((tag, i) => (
@@ -348,10 +365,10 @@ export const EquipmentDetails: React.FC<EquipmentDetailsProps> = ({
                 <div className="space-y-1">
                   <div className="flex items-center gap-1.5 font-extrabold text-slate-950 text-sm">
                     <Star className="w-4 h-4 text-amber-500 fill-amber-400" />
-                    <span>Avis vérifiés après location</span>
+                    <span>{t('details.reviewsTeaserTitle')}</span>
                   </div>
                   <p className="text-xs text-slate-500">
-                    Consultez les retours d'expérience des locataires ayant loué cet équipement avec restitution de caution.
+                    {t('details.reviewsTeaserText')}
                   </p>
                 </div>
                 <button
@@ -359,7 +376,7 @@ export const EquipmentDetails: React.FC<EquipmentDetailsProps> = ({
                   onClick={() => setActiveTab('avis')}
                   className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer shrink-0"
                 >
-                  Lire & Laisser un avis
+                  {t('details.readLeaveReview')}
                 </button>
               </div>
             </div>

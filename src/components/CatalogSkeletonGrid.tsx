@@ -1,15 +1,18 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 
 interface CatalogSkeletonGridProps {
   count?: number;
 }
 
 export const CatalogSkeletonGrid: React.FC<CatalogSkeletonGridProps> = ({ count = 8 }) => {
+  const { t } = useTranslation('catalog');
+
   return (
     <div
       data-testid="catalog-skeleton-grid"
       className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 animate-pulse"
-      aria-label="Chargement du catalogue..."
+      aria-label={t('skeleton.loading')}
     >
       {Array.from({ length: count }).map((_, idx) => (
         <div
