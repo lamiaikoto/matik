@@ -29,7 +29,7 @@
     "tabLogin": "Connexion (Déjà inscrit)",
     "roleLabel": "Type de compte souhaité",
     "roleParticulier": "Particulier",
-    "rolePro": "Pro SIRET",
+    "rolePro": "Professionnel",
     "roleClient": "Client"
   },
   "fields": {
@@ -41,6 +41,8 @@
     "cityZip": "Ville & CP",
     "company": "Raison Sociale / Société",
     "siret": "SIRET (14 chiffres)",
+    "siretOptional": "facultatif",
+    "siretHint": "Vous pouvez ajouter votre SIRET plus tard depuis votre espace loueur.",
     "depotCity": "Ville du dépôt",
     "proEmail": "E-mail professionnel",
     "phone": "Téléphone",
@@ -79,7 +81,7 @@
     "clientNameRequired": "Votre prénom et votre nom sont obligatoires.",
     "phoneRequired": "Le numéro de téléphone est obligatoire.",
     "companyRequired": "Le nom de l'entreprise est obligatoire.",
-    "siretRequired": "Le numéro SIRET doit comporter exactement 14 chiffres.",
+    "siretRequired": "Le numéro SIRET doit comporter exactement 14 chiffres. Laissez le champ vide si vous ne l'avez pas encore.",
     "userExists": "Un compte existe déjà avec cette adresse e-mail. Connectez-vous.",
     "rateLimit": "Trop d'e-mails envoyés en peu de temps par le service d'authentification. Patientez quelques minutes avant de réessayer.",
     "confirmationEmail": "Le compte n'a pas pu être finalisé : l'e-mail de confirmation n'a pas pu être envoyé. Réessayez dans quelques minutes.",

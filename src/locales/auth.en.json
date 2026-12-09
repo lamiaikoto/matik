@@ -29,7 +29,7 @@
     "tabLogin": "Sign in (Already registered)",
     "roleLabel": "Account type",
     "roleParticulier": "Individual",
-    "rolePro": "Business (VAT no.)",
+    "rolePro": "Business",
     "roleClient": "Renter"
   },
   "fields": {
@@ -41,6 +41,8 @@
     "cityZip": "City & postcode",
     "company": "Company name",
     "siret": "Company ID (14 digits)",
+    "siretOptional": "optional",
+    "siretHint": "You can add your company ID later from your owner space.",
     "depotCity": "Pickup city",
     "proEmail": "Business email",
     "phone": "Phone",
@@ -79,7 +81,7 @@
     "clientNameRequired": "Your first and last name are required.",
     "phoneRequired": "A phone number is required.",
     "companyRequired": "The company name is required.",
-    "siretRequired": "The company ID must contain exactly 14 digits.",
+    "siretRequired": "The company ID must contain exactly 14 digits. Leave the field empty if you do not have one yet.",
     "userExists": "An account already exists with this email address. Please sign in.",
     "rateLimit": "Too many emails sent by the authentication service in a short time. Please wait a few minutes before trying again.",
     "confirmationEmail": "The account could not be finalised: the confirmation email could not be sent. Please try again in a few minutes.",

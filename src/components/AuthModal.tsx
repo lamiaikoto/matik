@@ -300,8 +300,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             setIsSubmitting(false);
             return;
           }
+          // Le SIRET est facultatif à l'inscription : s'il est renseigné,
+          // il doit comporter 14 chiffres ; laissé vide, il n'est pas bloquant.
           const cleanSiret = siret.replace(/\D/g, '');
-          if (cleanSiret.length !== 14) {
+          if (cleanSiret.length > 0 && cleanSiret.length !== 14) {
             setErrorMessage(t('errors.siretRequired'));
             setIsSubmitting(false);
             return;
@@ -946,17 +948,20 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1">
                     <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
-                      {t('fields.siret')} <span className="text-amber-500">*</span>
+                      {t('fields.siret')}{' '}
+                      <span className="text-slate-400 normal-case font-medium">({t('fields.siretOptional')})</span>
                     </label>
                     <input
                       type="text"
-                      required
                       maxLength={14}
                       value={siret}
                       onChange={(e) => setSiret(e.target.value.replace(/\D/g, ''))}
                       placeholder="12345678900012"
                       className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
                     />
+                    <p className="text-[11px] text-slate-500 leading-snug">
+                      {t('fields.siretHint')}
+                    </p>
                   </div>
                   <div className="space-y-1">
                     <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
